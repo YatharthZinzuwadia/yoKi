@@ -1,5 +1,5 @@
-"""
-preview.py — render quick turnaround previews of a .glb (front / three-quarter / side), headless.
+﻿"""
+preview.py â€” render quick turnaround previews of a .glb (front / three-quarter / side), headless.
 
     blender -b -P tools/blender/preview.py -- public/models/yoki-body.glb tools/qa/out/body
 

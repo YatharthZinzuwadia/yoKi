@@ -1,22 +1,22 @@
-"""
-make_body.py — build a rigged human (or just their right arm) from a JSON preset, headless.
+﻿"""
+make_body.py â€” build a rigged human (or just their right arm) from a JSON preset, headless.
 
     blender -b -P tools/blender/make_body.py -- tools/blender/presets/yoki.json
 
 HOW IT WORKS (read this to learn the technique)
-1. MPFB2 (MakeHuman's Blender extension, installed once — see docs/guides/05) creates the
+1. MPFB2 (MakeHuman's Blender extension, installed once â€” see docs/guides/05) creates the
    MakeHuman base mesh. Its "macro" sliders (gender, age, muscle, weight, height, proportions,
    ethnicity mix) are shape keys blended from scanned target sets. Extra "targets" (e.g. a little
    stomach) are more shape keys we add on top.
 2. We add the "game_engine" skeleton (53 bones incl. every finger joint). MPFB places each bone
    using invisible "joint cubes" inside the mesh, so the rig fits *this* body exactly.
 3. We bake all shape keys into the mesh, then delete the helper geometry (joint cubes, tights,
-   skirt, hair helpers) — they only exist to help fitting clothes/rigs.
+   skirt, hair helpers) â€” they only exist to help fitting clothes/rigs.
 4. For POV arms we keep only the vertices that belong to the right arm bones, subdivide once for
    smooth close-ups (applying a Subdivision modifier interpolates the bone weights too), and
    delete everything else.
 5. Export glTF binary (.glb) with the skin (bone weights) so three.js can pose fingers by name:
-   bones are called upperarm_r, lowerarm_r, hand_r, thumb_01_r … pinky_03_r.
+   bones are called upperarm_r, lowerarm_r, hand_r, thumb_01_r â€¦ pinky_03_r.
 
 The output mesh is CC0 (MakeHuman assets are CC0). The MPFB2 code itself is GPL, but we don't ship it.
 """
@@ -28,9 +28,9 @@ import sys
 
 import bpy
 
-from bl_ext.user_default.mpfb.services.humanservice import HumanService
-from bl_ext.user_default.mpfb.services.locationservice import LocationService
-from bl_ext.user_default.mpfb.services.targetservice import TargetService
+from bl_ext.blender_org.mpfb.services.humanservice import HumanService
+from bl_ext.blender_org.mpfb.services.locationservice import LocationService
+from bl_ext.blender_org.mpfb.services.targetservice import TargetService
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 if not argv:
@@ -39,10 +39,10 @@ preset_path = os.path.abspath(argv[0])
 preset = json.load(open(preset_path))
 root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-# ── 0. empty scene ──────────────────────────────────────────────────────────
+# â”€â”€ 0. empty scene â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
-# ── 1. the body ─────────────────────────────────────────────────────────────
+# â”€â”€ 1. the body â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 macro = TargetService.get_default_macro_info_dict()
 for k, v in preset["macro"].items():
     if k == "race":
@@ -58,11 +58,11 @@ for rel, weight in preset.get("targets", {}).items():
     TargetService.load_target(body, path, weight=weight)
     print(f"[make_body] target {rel} = {weight}")
 
-# ── 2. the skeleton (fitted to this body) ───────────────────────────────────
+# â”€â”€ 2. the skeleton (fitted to this body) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 rig = HumanService.add_builtin_rig(body, "game_engine", import_weights=True)
 rig.name = preset["name"] + "_rig"
 
-# ── 3. bake shape keys, remove helper geometry ──────────────────────────────
+# â”€â”€ 3. bake shape keys, remove helper geometry â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 bpy.context.view_layer.objects.active = body
 TargetService.bake_targets(body)
 for m in list(body.modifiers):
@@ -71,7 +71,7 @@ for m in list(body.modifiers):
 
 
 def delete_vertices(obj, keep):
-    """Delete every vertex for which keep(vertex) is False (object mode → bmesh-free)."""
+    """Delete every vertex for which keep(vertex) is False (object mode â†’ bmesh-free)."""
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -100,7 +100,7 @@ for g in list(body.vertex_groups):
 for p in body.data.polygons:
     p.use_smooth = True
 
-# ── 4. optional: right arm only (POV) ───────────────────────────────────────
+# â”€â”€ 4. optional: right arm only (POV) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 part = preset.get("part", "full")
 if part == "arm_r":
     arm_bones = {"upperarm_r", "lowerarm_r", "hand_r"} | {b for b in bone_names if b.endswith("_r") and b.split("_")[0] in ("thumb", "index", "middle", "ring", "pinky")}
@@ -125,7 +125,7 @@ if subdiv:
         bpy.ops.object.modifier_apply(modifier="Subdiv")
     print(f"[make_body] after subdivision: {len(body.data.vertices)} verts")
 
-# ── 5. export ───────────────────────────────────────────────────────────────
+# â”€â”€ 5. export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 out = os.path.join(root, preset["out"])
 os.makedirs(os.path.dirname(out), exist_ok=True)
 bpy.ops.object.select_all(action="DESELECT")
