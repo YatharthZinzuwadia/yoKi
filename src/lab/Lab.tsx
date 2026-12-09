@@ -1,13 +1,17 @@
 // The lab: isolated test benches for building blocks, outside the film.
 //   /?lab=arm    — the four POV arms in poses (hands, kada, IK)
 //   /?lab=tex    — triplanar texture sets on spheres and boxes
+//   /?lab=pic    — the five cave paintings as flat textures on sandstone colour
+//   /?lab=fig    — whole-body figures in every named pose, side view, as black shadows
 // Used by tools/qa (screenshots) and by you, to see one thing at a time.
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useMemo } from 'react'
-import { Vector3 } from 'three'
+import { MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three'
 import { sceneLights } from '../engine/fx'
 import { mixPose, newPose, POSES, useArm, type ArmAge } from '../gl/parts/arm'
+import { buildFigure, FIG, useFigureSource, walk } from '../gl/parts/figure'
+import { PICTOGRAPHS, pictographTexture } from '../gl/parts/pictographs'
 import { painted, triSet, sharedUniforms } from '../gl/materials/painted'
 
 function Lights() {
@@ -30,7 +34,7 @@ function Lights() {
 
 // One arm at a time, placed as in the film: camera at the origin looking down −Z, the
 // shoulder just below/behind the camera on the right, the hand out in front.
-//   /?lab=arm&age=teen&pose=write
+//   /?lab=arm&age=teen&pose=write&sleeve=1   (sleeve=1 adds the hoodie sleeve)
 const Q = new URLSearchParams(location.search)
 const AGE = (Q.get('age') ?? 'adult') as ArmAge
 const POSE = (Q.get('pose') ?? 'point') as keyof typeof POSES
@@ -38,7 +42,7 @@ const POSE = (Q.get('pose') ?? 'point') as keyof typeof POSES
 const CLOSE = Q.get('cam') === 'close'
 
 function ArmBench() {
-  const arm = useArm(AGE)
+  const arm = useArm(AGE, { sleeve: Q.get('sleeve') ? '#1b1a1d' : '' })
   const pose = useMemo(newPose, [])
   const camera = useThree((s) => s.camera)
   useFrame(() => {
@@ -53,10 +57,10 @@ function ArmBench() {
       palm: new Vector3(-0.3, -1, -0.1),
     })
     if (CLOSE) {
-      // look at the hand from the thumb side, 28 cm away
+      // look down at the back of the hand from ~14 cm (nails, knuckles, pores)
       const h = arm.bones.hand_r.getWorldPosition(new Vector3())
-      camera.position.set(h.x - 0.22, h.y + 0.05, h.z + 0.12)
-      camera.lookAt(h.x + 0.02, h.y, h.z - 0.06)
+      camera.position.set(h.x - 0.1, h.y + 0.09, h.z + 0.02)
+      camera.lookAt(h.x - 0.02, h.y - 0.01, h.z - 0.1)
     }
   })
   return <primitive object={arm.root} />
@@ -81,12 +85,56 @@ function TexBench() {
   )
 }
 
+// Every pose in FIG in a row, plus a walk, in profile (facing right), as flat black shapes —
+// exactly how they will read as shadows on the frosted glass. &who=mother|child|toddler
+const WHO = Q.get('who') ?? 'father'
+const NAMES = [...Object.keys(FIG), 'walk']
+function FigBench() {
+  const src = useFigureSource()
+  const camera = useThree((s) => s.camera)
+  const figs = useMemo(() => {
+    const material = new MeshBasicMaterial({ color: '#000000' })
+    const o = { father: {}, mother: { scale: 0.93, sari: true }, child: { scale: 0.74, head: 1.15 }, toddler: { scale: 0.5, head: 1.32 } }[WHO] ?? {}
+    return NAMES.map(() => buildFigure(src, { material, ...o }))
+  }, [src])
+  useFrame(() => {
+    // far away with a narrow lens ≈ orthographic, so every figure is seen in true profile
+    const cam = camera as PerspectiveCamera
+    cam.fov = 4.2
+    cam.far = 400
+    cam.updateProjectionMatrix()
+    cam.position.set((NAMES.length - 1) * 0.6, 0.9, 120)
+    cam.lookAt((NAMES.length - 1) * 0.6, 0.9, 0)
+    figs.forEach((f, i) => f.pose(NAMES[i] === 'walk' ? walk(0.9) : FIG[NAMES[i]], new Vector3(i * 1.2, 0, 0), new Vector3(1, 0, 0)))
+  })
+  return <>{figs.map((f, i) => <primitive key={i} object={f.root} />)}</>
+}
+
+// The five paintings side by side, unlit, on a sandstone colour, to judge what they say.
+function PicBench() {
+  const camera = useThree((s) => s.camera)
+  useFrame(() => {
+    camera.position.set(0, 0, 7.2)
+    camera.lookAt(0, 0, 0)
+  })
+  return (
+    <>
+      {PICTOGRAPHS.map((p, i) => (
+        <mesh key={p.id} position={[(i - 2) * 2.2, 0, 0]}>
+          <planeGeometry args={[2.1, 2.1]} />
+          <meshBasicMaterial map={pictographTexture(p)} transparent color="#ffffff" />
+        </mesh>
+      ))}
+    </>
+  )
+}
+
 export function Lab({ name }: { name: string }) {
   return (
     <Canvas className="stage" camera={{ fov: 55, position: [0, 0, 0], near: 0.01, far: 50 }} onCreated={({ camera }) => camera.lookAt(0, -0.05, -1)} gl={{ antialias: true }} flat>
-      <color attach="background" args={['#18181c']} />
+      <color attach="background" args={[name === 'fig' ? '#e9dcc4' : name === 'pic' ? '#b49a7a' : '#18181c']} />
       <Lights />
-      <Suspense fallback={null}>{name === 'arm' ? <ArmBench /> : <TexBench />}</Suspense>
+      <Suspense fallback={null}>{name === 'arm' ? <ArmBench /> : name === 'fig' ? <FigBench /> : name === 'pic' ? <PicBench /> : <TexBench />}</Suspense>
     </Canvas>
   )
 }
