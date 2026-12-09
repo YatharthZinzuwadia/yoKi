@@ -1,6 +1,10 @@
-// The sigil — a monoline three-quarter bust of yoKi, right hand raised twirling
-// his moustache (moonch pe taav). Every marker is its own layer so it can be
-// traced, lit and dimmed independently. viewBox 0 0 400 480.
+// The sigil — a monoline PROFILE bust of yoKi, facing left like a king on a coin: short
+// swept-back hair, a heavy straight brow, a straight nose, the Rajwadi moustache with its
+// upturned point, a full groomed beard, a thick neck and high shoulders, a tailored jacket,
+// arms crossed with the right forearm in front (the kada on its wrist). Stoic, fit, rich.
+// Every marker is its own layer so it can be traced, lit and dimmed independently.
+// Profile facing left shows his LEFT side, so the scar (under the left eye) and the bite
+// (left shoulder) are on the near side. viewBox 0 0 400 480.
 // The wordmark — `yoKi` as a single-line signature, strokes in pen order.
 //
 // To replace with hand-drawn versions: see docs/guides/03-edit-content.md.
@@ -20,81 +24,112 @@ export type SigilPart =
 
 /** Paths per part. Each string is one stroke (traced in order). */
 export const SIGIL: Record<SigilPart, string[]> = {
-  // head, face profile, near ear, shoulders, raised right arm, torso edge
+  // head, face, ear, neck, shoulders, crossed arms, jacket
   contour: [
-    // back of head → crown → hairline → forehead → brow → nose → philtrum
-    'M 281 176 C 292 140 288 96 258 74 C 228 52 182 56 158 80 C 142 96 138 116 141 134 C 142 144 139 151 134 158 C 130 166 132 172 136 176 C 128 186 121 194 122 200 C 123 206 130 207 138 206',
-    // hair: hairline and strands swept back
-    'M 143 126 C 148 108 166 96 188 94 C 214 92 238 100 256 114',
-    'M 160 84 C 184 74 216 72 244 82',
-    'M 192 96 C 212 88 238 90 258 102',
-    'M 236 72 C 256 84 270 102 276 126',
-    // near ear
-    'M 276 176 C 286 170 294 180 291 194 C 289 206 282 212 274 210',
-    // near eye (his left) + brow
-    'M 186 150 C 196 144 208 144 216 150',
-    'M 190 162 C 197 157 207 157 213 162 C 207 166 197 166 190 162 Z',
-    // far eye (his right), smaller, foreshortened
-    'M 146 152 C 151 149 157 149 160 152',
-    'M 148 163 C 152 160 157 160 160 163',
-    // neck (near side) → near shoulder → down the near arm (outer edge)
-    'M 266 262 C 268 280 272 296 290 306 C 322 318 350 330 360 360 C 368 384 370 420 372 470',
-    // inner line of near arm / armpit
-    'M 318 380 C 320 410 322 440 324 470',
-    // tee neckline
-    'M 172 300 C 196 320 238 320 264 298',
-    // far side neck → far shoulder (partly hidden by the raised arm)
-    'M 168 270 C 166 288 160 300 146 308',
-    // raised right arm: upper arm from far shoulder down to elbow, forearm up to the hand
-    'M 146 308 C 112 320 82 346 70 380 C 62 404 66 424 86 426 C 104 428 112 410 116 392',
-    // forearm (two edges) rising to the wrist
-    'M 86 426 C 76 380 80 320 96 278',
-    'M 116 392 C 112 350 112 310 118 282',
-    // hand: knuckles, index finger and thumb pinching the moustache tip
-    'M 96 278 C 90 266 88 252 93 241 C 96 232 101 224 107 218 C 110 214 115 214 116 219 C 116 224 112 229 111 234 C 116 234 121 238 120 244 C 126 246 127 254 122 258 C 127 262 125 270 119 272 C 119 276 118 279 118 282',
-    // thumb pressing up against the index fingertip (the twirl)
-    'M 120 244 C 127 240 129 230 124 222 C 121 217 117 217 116 220',
+    // hair: nape → back of the head → crown → swept-back quiff → hairline
+    'M 276 182 C 291 164 297 132 289 104 C 281 78 256 64 228 62 C 200 60 176 64 164 74 C 154 82 151 94 156 106 C 158 112 160 119 162 126',
+    // face in profile: forehead → brow ridge → straight nose → under the nose
+    'M 162 126 C 159 137 157 147 152 155 C 151 160 153 164 156 168 C 151 176 144 186 136 195 C 131 199 130 203 133 206 C 136 208 143 208 149 208',
+    // nostril wing
+    'M 136 202 C 139 198 145 198 147 204',
+    // hair texture, swept back
+    'M 173 96 C 197 88 231 88 261 100',
+    'M 167 110 C 194 102 227 102 257 114',
+    // side fade
+    'M 229 142 C 245 133 262 135 278 146',
+    // brow: low, straight, heavy (the stern look)
+    'M 158 157 C 169 152 183 152 195 156',
+    // eye: upper lid
+    'M 164 167 C 169 163 176 163 181 166',
+    // eye: lower lid
+    'M 166 173 C 172 174 177 173 180 169',
+    // eye: lid crease (depth under the brow)
+    'M 162 162 C 169 159 178 159 185 162',
+    // cheekbone
+    'M 187 186 C 195 190 204 197 210 206',
+    // ear
+    'M 238 176 C 246 167 261 172 259 190 C 258 204 252 213 241 214',
+    // inner ear
+    'M 245 183 C 250 181 254 186 250 195',
+    // back of the neck → high trapezius → shoulder → down the near (left) arm
+    'M 276 180 C 279 206 284 226 294 242 C 310 262 336 274 360 288 C 380 302 388 330 389 370 C 390 410 390 440 390 470',
+    // near arm below the crossed forearm
+    'M 330 432 C 331 446 332 458 333 470',
+    // jacket collar round the neck
+    'M 284 246 C 262 266 232 290 206 306',
+    // collar point
+    'M 206 306 L 190 336 L 220 318',
+    // throat under the beard
+    'M 204 284 C 204 294 204 304 204 312',
+    // shirt front down to the crossed arms
+    'M 204 312 C 192 334 184 362 178 401',
+    // right forearm crossed in front of the chest (top edge, tapering to the wrist)
+    'M 176 400 C 212 390 256 388 296 390',
+    // right forearm (bottom edge)
+    'M 180 430 C 216 428 256 420 296 416',
+    // the elbow end of the crossed forearm
+    'M 176 400 C 168 408 170 424 180 430',
+    // right hand gripping the near bicep (knuckles)
+    'M 306 384 C 318 374 336 376 344 386 C 352 396 352 410 344 418 C 336 426 318 426 306 422',
+    // finger
+    'M 322 384 C 326 392 326 402 322 410',
+    // finger
+    'M 334 388 C 338 396 338 406 334 414',
+    // lapel of a tailored jacket
+    'M 220 318 C 232 342 242 364 250 386',
   ],
-  // the kada on the right wrist (an ellipse in perspective)
-  kada: ['M 92 292 C 92 284 120 284 122 292 C 122 300 92 302 92 292 Z', 'M 93 298 C 100 304 116 304 121 298'],
-  // Hanumanji's black thread hanging from the neck
-  thread: ['M 176 276 C 184 306 200 326 214 334 C 228 326 246 304 258 272'],
+  // the kada on the right wrist, where the crossed forearm meets the hand (a ring seen edge-on)
+  kada: [
+    'M 298 384 C 291 384 289 422 298 422 C 306 422 308 386 301 384 Z',
+    'M 306 388 C 310 398 310 410 306 418',
+  ],
+  // Hanumanji's black thread, from the back of the neck down to the chest
+  thread: [
+    'M 268 258 C 246 290 216 318 192 338',
+  ],
   // the capsule trinket: a cylinder with domed ends
-  capsule: ['M 209 336 C 209 330 219 330 219 336 L 219 358 C 219 364 209 364 209 358 Z', 'M 209 343 L 219 343'],
-  // scar under the left (near) eye
-  scar: ['M 196 176 L 214 171', 'M 200 172 L 202 178', 'M 207 170 L 209 176'],
-  // bite on the left shoulder/tricep: two dotted arcs
+  capsule: [
+    'M 184 340 C 184 334 196 334 196 340 L 196 362 C 196 368 184 368 184 362 Z',
+    'M 184 347 L 196 347',
+  ],
+  // scar under the left (near) eye, with stitch marks
+  scar: [
+    'M 171 183 L 183 180',
+    'M 174 179 L 175 184',
+    'M 180 178 L 180 184',
+  ],
+  // bite on the left shoulder: two dotted arcs
   bite: [
-    'M 336 352 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
-    'M 342 348 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
-    'M 349 347 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
-    'M 355 349 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
-    'M 337 366 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
-    'M 343 370 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
-    'M 350 371 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
-    'M 356 369 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 342 322 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 349 318 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 356 318 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 362 322 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 343 336 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 350 340 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 357 340 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
+    'M 363 336 m -1.6 0 a 1.6 1.6 0 1 0 3.2 0 a 1.6 1.6 0 1 0 -3.2 0',
   ],
-  // Rajwadi moustache: two sweeps from under the nose, tips curling upward
+  // Rajwadi moustache: from under the nose, swept forward, the tip turned up to a point
   moustache: [
-    // near half — top edge sweeping out and up into a curl
-    'M 142 205 C 162 203 190 206 212 213 C 226 217 236 211 238 201 C 240 193 233 187 228 191 C 225 194 227 199 231 198',
-    // near half — lower edge
-    'M 142 214 C 164 221 192 225 214 224 C 226 223 234 218 237 209',
-    // far half — top edge, tip curling up between the fingers
-    'M 138 205 C 128 205 118 209 112 213 C 106 216 102 212 103 207 C 104 202 109 201 110 205',
-    // far half — lower edge
-    'M 138 214 C 128 218 119 221 112 220',
+    // top edge, ending in the upturned point
+    'M 166 218 C 160 212 154 208 148 208 C 137 208 127 211 118 214 C 110 216 104 213 102 207 C 100 202 101 197 104 193',
+    // lower edge
+    'M 166 222 C 155 224 141 225 129 221 C 122 220 114 218 111 214',
   ],
-  // full beard: from the near ear along the jaw to the chin and up the far side
+  // full groomed beard along the jaw to the chin
   beard: [
-    'M 274 212 C 276 240 268 262 248 280 C 226 298 196 304 172 294 C 150 284 136 262 132 238 C 131 230 133 224 136 222',
-    // beard texture strokes
-    'M 200 240 C 202 254 200 268 196 278',
-    'M 226 236 C 230 250 230 262 226 274',
-    'M 174 240 C 172 254 174 266 178 276',
+    // outline: below the moustache → chin → jaw → up to the ear
+    'M 143 223 C 136 235 134 251 137 265 C 141 278 158 285 178 285 C 194 285 210 279 218 269 C 229 255 236 235 239 216',
+    // sideburn into the beard
+    'M 232 177 C 236 190 238 202 239 214',
+    // flow lines
+    'M 192 236 C 190 250 184 264 174 276',
+    'M 214 230 C 214 246 208 260 198 272',
   ],
   // crescent moon (finale only)
-  moon: ['M 318 26 C 300 26 288 40 290 56 C 292 70 304 78 318 76 C 308 70 302 60 304 48 C 306 36 312 30 318 26 Z'],
+  moon: [
+    'M 340 30 C 322 30 310 44 312 60 C 314 74 326 82 340 80 C 330 74 324 64 326 52 C 328 40 334 34 340 30 Z',
+  ],
 }
 
 export const WORDMARK_VIEWBOX = '0 0 250 150'
