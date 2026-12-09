@@ -28,9 +28,16 @@ import sys
 
 import bpy
 
-from bl_ext.blender_org.mpfb.services.humanservice import HumanService
-from bl_ext.blender_org.mpfb.services.locationservice import LocationService
-from bl_ext.blender_org.mpfb.services.targetservice import TargetService
+# MPFB2's package path depends on where the extension was installed: the official
+# extensions repo gives bl_ext.blender_org, a manual install from disk gives bl_ext.user_default.
+try:
+    from bl_ext.blender_org.mpfb.services.humanservice import HumanService
+    from bl_ext.blender_org.mpfb.services.locationservice import LocationService
+    from bl_ext.blender_org.mpfb.services.targetservice import TargetService
+except ImportError:
+    from bl_ext.user_default.mpfb.services.humanservice import HumanService
+    from bl_ext.user_default.mpfb.services.locationservice import LocationService
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 if not argv:
