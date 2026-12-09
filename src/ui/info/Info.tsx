@@ -161,8 +161,8 @@ function ChartSVG({ c }: { c: Chart }) {
     return (
       <>
         <line x1={pad} y1={14 + ih * 0.5} x2={VB.w - pad} y2={14 + ih * 0.5} className="chart-mid" />
-        <text className="chart-tick" x={pad - 4} y={18} textAnchor="start">comfortable</text>
-        <text className="chart-tick" x={pad - 4} y={ih + 12} textAnchor="start">debt</text>
+        <text className="chart-tick" x={pad - 4} y={18} textAnchor="start">enough</text>
+        <text className="chart-tick" x={pad - 4} y={ih + 12} textAnchor="start">not enough</text>
         <polyline className="chart-line" points={pts} pathLength={1} />
         {c.data.map(([l], i) =>
           i % 2 === 0 ? (

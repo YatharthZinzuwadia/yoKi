@@ -26,7 +26,7 @@ export const PHASES: PhaseDef[] = [
   { index: 2, id: 'p2', name: 'The Many', subtitle: 'every extreme, the same man' },
   { index: 3, id: 'p3', name: 'The Law of Force', subtitle: 'the centre of the room' },
   { index: 4, id: 'p4', name: 'Love, Loyalty & the Cost of Staying', subtitle: 'the ones who left' },
-  { index: 5, id: 'p5', name: 'The Quiet Throne', subtitle: 'the man who chooses what remains' },
+  { index: 5, id: 'p5', name: 'The Throne', subtitle: 'everything won, everyone lost' },
 ]
 
 export const SCENES: SceneDef[] = [
@@ -70,7 +70,7 @@ export const SCENES: SceneDef[] = [
   { id: 'p5.carry', phase: 5, title: 'What is worth carrying', length: 4, source: 'SYMBOLIC' },
   { id: 'p5.cut', phase: 5, title: 'The cut', length: 6, source: 'SYMBOLIC' },
   { id: 'p5.climb', phase: 5, title: 'The climb through the discarded', length: 9, source: 'SYMBOLIC' },
-  { id: 'p5.summit', phase: 5, title: 'The summit', length: 9, source: 'SYMBOLIC' },
+  { id: 'p5.summit', phase: 5, title: 'The throne', length: 9, source: 'SYMBOLIC' },
 ]
 
 /** Scroll distance per unit, as a fraction of the viewport height. */
