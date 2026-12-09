@@ -1,6 +1,6 @@
 // Visual QA: opens the site in Chromium, enters, seeks to film times, saves screenshots.
-//   yarn shots                      → every scene's start + middle
-//   yarn shots 0,1.5,3.2            → specific film times
+//   yarn shots                      -> every scene's start + middle
+//   yarn shots 0,1.5,3.2            -> specific film times
 //   URL=http://localhost:4173 yarn shots   (default: dev server on :5173)
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
@@ -11,9 +11,19 @@ mkdirSync(OUT, { recursive: true })
 const URL_ = (process.env.URL || 'http://localhost:5173') + '/?debug'
 const W = Number(process.env.W || 1600), H = Number(process.env.H || 900)
 
+// Chromium launch flags per OS. Windows: ANGLE on D3D11 (the native, fastest GPU path).
+// Linux: ANGLE on desktop GL plus NVIDIA PRIME env so the dGPU renders, not the iGPU.
+const isLinux = process.platform === 'linux'
+const gpuArgs = ['--enable-gpu', '--ignore-gpu-blocklist', '--use-gl=angle', isLinux ? '--use-angle=gl' : '--use-angle=d3d11']
+// Hybrid laptops (Intel iGPU + RTX): ask Chromium for the high-performance adapter, else it picks the iGPU.
+if (!isLinux) gpuArgs.push('--force_high_performance_gpu')
+// PRIME offload vars only mean something on Linux; elsewhere pass the env through unchanged.
+const gpuEnv = isLinux
+  ? { __NV_PRIME_RENDER_OFFLOAD: '1', __GLX_VENDOR_LIBRARY_NAME: 'nvidia', __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' }
+  : {}
 const browser = await chromium.launch({
-  args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl', '--autoplay-policy=no-user-gesture-required'],
-  env: { ...process.env, __NV_PRIME_RENDER_OFFLOAD: '1', __GLX_VENDOR_LIBRARY_NAME: 'nvidia', __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' },
+  args: [...gpuArgs, '--autoplay-policy=no-user-gesture-required'],
+  env: { ...process.env, ...gpuEnv },
 })
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })
 const errors = []
@@ -40,7 +50,9 @@ await page.mouse.click(W / 2, H / 2)
 await page.waitForFunction(() => window.__yoki?.film.intro >= 1, null, { timeout: 15000 })
 await page.waitForTimeout(2200)
 
-let times = process.argv[2]?.split(',').map(Number)
+// PowerShell turns `0,1.5,3` into the single arg "0 1.5 3", so accept commas and spaces across all args.
+let times = process.argv.slice(2).join(' ').split(/[\s,]+/).filter(Boolean).map(Number)
+if (!times.length) times = undefined
 if (!times) {
   const ranges = await page.evaluate(() => window.__yoki.film.total)
   times = Array.from({ length: Math.ceil(ranges / 3) }, (_, i) => i * 3)
