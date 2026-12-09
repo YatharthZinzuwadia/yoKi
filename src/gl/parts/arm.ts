@@ -19,10 +19,11 @@
 
 import { useLoader } from '@react-three/fiber'
 import { useMemo } from 'react'
-import { Bone, Group, Matrix4, Mesh, Object3D, Quaternion, SkinnedMesh, TorusGeometry, Vector3 } from 'three'
+import { Bone, CylinderGeometry, Group, Matrix4, Mesh, Object3D, Quaternion, SkinnedMesh, TorusGeometry, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { painted, type PaintedMaterial } from '../materials/painted'
+import { SkinMaterial } from '../materials/skin'
 
 export type ArmAge = 'adult' | 'teen' | 'child' | 'baby'
 const URLS: Record<ArmAge, string> = {
@@ -109,12 +110,16 @@ function setWorldQuat(o: Object3D, q: Quaternion) {
   o.updateMatrixWorld(true)
 }
 
-export function useArm(age: ArmAge, { skin = '#e3b597', kada = true } = {}): ArmRig {
+/**
+ * A POV arm. `sleeve` (a colour) dresses it in a long sleeve pushed up to mid-forearm, so
+ * the arm belongs to someone instead of floating on its own.
+ */
+export function useArm(age: ArmAge, { skin = '#b3907a', kada = true, sleeve = '' } = {}): ArmRig {
   const gltf = useLoader(GLTFLoader, URLS[age])
-  return useMemo(() => buildArm(gltf.scene, age, skin, kada), [gltf, age, skin, kada])
+  return useMemo(() => buildArm(gltf.scene, age, skin, kada, sleeve), [gltf, age, skin, kada, sleeve])
 }
 
-function buildArm(src: Object3D, _age: ArmAge, skin: string, withKada: boolean): ArmRig {
+function buildArm(src: Object3D, age: ArmAge, skin: string, withKada: boolean, sleeve: string): ArmRig {
   const scene = skeletonClone(src)
   const root = new Group()
   root.add(scene)
@@ -129,11 +134,14 @@ function buildArm(src: Object3D, _age: ArmAge, skin: string, withKada: boolean):
     if ((o as Bone).isBone) bones[o.name] = o as Bone
   })
   mesh.frustumCulled = false
-  // Fair Gujju skin: warm wheat base, soft wrap light, a little pore/crease detail.
-  const material = painted({
+  // Fair Gujju skin: warm wheat base. SkinMaterial adds nails, palms, knuckle redness,
+  // creases, pores and the red subsurface bleed from the baked regions (skin_maps.py).
+  // Smaller hands get finer pore noise so pores stay the same real size.
+  const material = new SkinMaterial({
     color: skin,
-    roughness: 0.55,
-    rim: [1.0, 0.6, 0.45, 0.45],
+    roughness: 0.5,
+    rim: [1.0, 0.62, 0.5, 0.22],
+    poreScale: { baby: 1500, child: 1200, teen: 1000, adult: 900 }[age],
   })
   mesh.material = material
   mesh.castShadow = true
@@ -234,6 +242,36 @@ function buildArm(src: Object3D, _age: ArmAge, skin: string, withKada: boolean):
   kadaMesh.position.set(foreLen * 0.012, foreLen * 0.955, 0)
   kadaMesh.rotation.set(Math.PI / 2, 0, 0.2)
   fore.add(kadaMesh)
+
+  // ── the sleeve (optional): a hoodie sleeve pushed up to mid-forearm ─────────
+  // Tubes parented to the arm bones (so they bend with them): the upper arm fully covered,
+  // the forearm to ~55% with a bunched, ribbed cuff where it was pushed up. A fine knit
+  // bump (painted detail) keeps it from reading as plastic.
+  if (sleeve) {
+    const cloth = painted({ color: sleeve, roughness: 0.96, detail: [0.15, 300, 0.2, 0.06], rim: [0.6, 0.6, 0.65, 0.15] })
+    const rib = painted({ color: sleeve, roughness: 0.98, detail: [0.25, 520, 0.25, 0.05] })
+    const tube = (bone: Bone, len: number, r0: number, r1: number, from: number, m = cloth) => {
+      const g = new CylinderGeometry(r1, r0, len, 28, 6, true)
+      // start at `from` along the bone (the bone runs along its local +Y)
+      g.translate(0, from + len / 2, 0)
+      const mesh = new Mesh(g, m)
+      mesh.frustumCulled = false
+      bone.add(mesh)
+      return mesh
+    }
+    // the upper arm, wide at the shoulder
+    tube(upper, upperLen * 1.06, foreLen * 0.23, foreLen * 0.21, -upperLen * 0.02)
+    // the forearm up to the pushed-up cuff
+    tube(fore, foreLen * 0.55, foreLen * 0.205, foreLen * 0.17, -foreLen * 0.04)
+    // the bunch: two soft rolls of fabric where the sleeve was shoved up
+    for (const [at, r] of [[0.5, 0.175], [0.55, 0.165]] as const) {
+      const roll = new Mesh(new TorusGeometry(foreLen * r, foreLen * 0.024, 10, 32), rib)
+      roll.position.set(0, foreLen * at, 0)
+      roll.rotation.set(Math.PI / 2, 0, 0)
+      roll.frustumCulled = false
+      fore.add(roll)
+    }
+  }
 
   const pose: ArmPose = { ...POSES.relaxed }
   const applyFingers = () => {
