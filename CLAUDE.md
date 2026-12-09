@@ -7,11 +7,20 @@
 - The creator is on a limited plan: **document and plan before big work**, commit often, keep `docs/phases/p1-polish.md` progress ticked so any session can resume.
 - Never touch `yoki-mythobiography-v2.0-final-vision-pack.zip` (the creator's backup).
 
-## Tooling
-- **Yarn only** (never npm/pnpm commands in instructions). Free/open-source only.
-- `yarn dev` (:5173), `yarn build`, `yarn typecheck`, `yarn shots [times]` (needs dev server running).
-- Visual QA must use the GPU: `tools/qa/shots.mjs` launches Chromium with `--use-gl=angle --use-angle=gl` + NVIDIA PRIME env. Always look at the PNGs after visual changes.
-- Images: `tools/imagegen/run.sh tools/imagegen/prompts/<file>.json` (local RealVisXL, ~40 s/img on the RTX 5050). Blender 5.2 headless: `blender -b -P tools/blender/<script>.py`.
+## Roles and code rules
+- **Claude owns all development and code decisions** (design of the code, fixes, refactors, checking changes, committing). The creator owns creative direction, storyline and instructions, runs the result and checks it. Decide and build; the creator will say if they dislike something. Still flag real risks (perf, compatibility, data loss) in one line.
+- **Comment rule (hard, every code change):** put a short comment above every important block, function, variable or line saying what it does and why, precisely. Enough to understand the code without reading all of it; no padding, no restating the obvious. Keep existing comments accurate when code changes.
+- Commit finished, working changes in small commits with clear messages; run `yarn typecheck` (and `yarn build` for risky changes) first.
+
+## Skill routing (use only when the task matches)
+Code edit → `code-comment-discipline`. New feature → `feature-dev`. Risky change before commit → `code-review` + `security-guidance`. Bug → `superpowers`. Library docs → Context7. 3D/shader/perf → `threejs-*` skills. Visual check → `playwright-cli`. Frame/memory/load traces → `chrome-devtools-mcp`. 2D UI/a11y → `web-design-guidelines`. Blender → `blender-agent-skills`. Full table: `tools/setup/global-claude-md.md`. Don't load skills for trivial edits or docs.
+
+## Tooling (machine: Windows, HP Victus, RTX 5050, PowerShell)
+- **Yarn only** for project dependencies and scripts (never npm/pnpm in instructions). Free/open-source only. Global CLIs (e.g. Playwright CLI) are installed with npm.
+- `yarn dev` (:5173, add `?debug`), `yarn build`, `yarn typecheck`, `yarn shots [times]` (needs dev server running).
+- Visual QA: use Playwright CLI (skill in `.claude/skills/playwright-cli`). `tools/qa/shots.mjs` still has Linux-only flags (PRIME env, `--use-angle=gl`) and needs porting to Windows. Always look at the screenshots after visual changes.
+- Images: the old Linux RealVisXL scripts (`tools/imagegen/*.sh`) do not run on Windows. Use prompts for Perchance or set up a Windows generator. Blender 5.3 headless: `blender -b -P tools/blender/<script>.py` (MPFB2 imports from `bl_ext.blender_org.mpfb`).
+- Installed agent skills live in `.claude/skills` (three.js/R3F, Playwright CLI, Web Interface Guidelines). Setup script: `tools/setup/install-agent-tools.ps1`.
 
 ## Architecture in one breath
 `content/film.ts` lists every scene (length in units) → `engine/director.ts` keeps one film clock `t` from Lenis scroll → each scene in `scenes/pN/*.tsx` exports a `SceneSpec`. A spec has the component, camera keys (world space, scene-local `u`) and look keys. `scenes/index.ts` stitches them into one camera track, look track and fog track. Scenes are always mounted; `SceneRoot` toggles visibility; `useSceneFrame` runs only near the scene. The light count is fixed (`engine/fx.ts` sceneLights pool + hemi + one sun), so shaders never recompile mid-film. `Stage` compiles everything during the loader. DOM overlays read `film.onAfterFrame`.

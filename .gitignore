@@ -15,3 +15,5 @@ tools/imagegen/.hf/
 tools/imagegen/out/
 tools/qa/out/
 tools/blender/out/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
