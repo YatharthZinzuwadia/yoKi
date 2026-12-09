@@ -12,7 +12,9 @@
 - the betrayal that pushed him off a cliff into madness;
 - the deliberate cut, and the climb over the dead.
 
-At the summit the camera leaves his eyes for the first time. It rises out of his skull and turns around, and we finally see him: a man standing at ease on a mountain of corpses, moustache tips catching a cold moon, who has cut away what he didn't want and kept the silence he chose.
+At the summit the camera leaves his eyes for the first time. It rises out of his skull and turns around, and we finally see him: **a beaten, battered king on a throne** that stands on a gory mountain of bodies, the abandoned relations of his life. He won everything and lost everyone. The atmosphere is dark and grim, a cold moon above. Then he stands and moves on, forging his own path.
+
+> **Story update (creator, 2026-12-09).** He is alone now: the latest relationship has ended. He is hungry for work, motivated, and wants success, money and power, and the film should show that drive. The finale is the throne above the bodies (see `phases/p5-the-quiet-throne.md`). The creator has said the story will keep changing; this file follows his latest word.
 
 **Name:** `yoKi`. Nothing else: no subtitle, no "interactive mythobiography".
 
@@ -47,13 +49,13 @@ The entry screen carries one quiet content line: `18+ · violence · gore · sex
 - A portfolio, résumé, dashboard, skills grid or product landing page.
 - A game: no puzzles, inventories, free-roam or objectives.
 - A redemption arc or a sermon. It presents; it doesn't plead.
-- A cartoon villain fantasy. He is not crowned, robed or throned. Grandeur comes from scale, posture, the moustache and the moon.
+- A cartoon villain fantasy. There IS a throne now (creator, 2026-12-09), but no crown, robe or glamour: the king is beaten and battered, the throne is crude and earned, and grandeur comes from scale, posture, the moustache and the moon.
 
 ## The emotional line
 
-**Recognition → range → force → bonds and their wounds → betrayal → madness → the cut → the climb → chosen solitude.**
+**Recognition → range → force → bonds and their wounds → betrayal → madness → the cut → hunger (work, money, power) → the climb → the throne → moving on, alone.**
 
-The ending is not "he lost everyone and must live with what's left." It is: **he cut the bad and gained the want. Loneliness isn't the curse. It's the requirement, and he's satisfied with it.** The mountain keeps the cost visible. Viewers can judge him; the work doesn't.
+The ending (2026-12-09): **he won everything and lost everyone.** The throne is the reward and the bodies under it are the price: every relation he abandoned or that abandoned him. He is battered, not broken, and he does not stay seated: he rises and keeps forging his path. The hunger for money and power is planted in Phase 01 (money was "the third voice" in his parents' arguments). The mountain keeps the cost visible. Viewers can judge him; the work doesn't.
 
 ## Parallels (thematic, not copied)
 

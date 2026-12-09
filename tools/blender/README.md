@@ -35,8 +35,22 @@ Everything here runs **without opening Blender's window**: `blender -b` (backgro
 - A **2-bone IK** solver (shoulder → elbow → wrist) puts the hand exactly where a scene asks, e.g. the fingertip on the mirror stroke.
 - Try it on its own: `http://localhost:5173/?lab=arm`.
 
+## The Phase 01 prop kit (`props_p1.py`)
+
+`blender -b -P tools/blender/props_p1.py` (or `python tools/blender/props_p1.py` with the `bpy` package from PyPI) models the flat and the bathroom in code and writes `public/models/p1-props.glb`: door, almirah, shoe_rack, switchboard, clock, calendar, photo_frame, mandir (with diya), tube_light, basin (with tap), bucket (with mug), geyser, shelf, towel_rail, bulb_holder. No add-ons, no downloads.
+
+- Each prop is an empty with its parts under it; the film clones one by name (`<Prop name="door" />`, `src/gl/parts/propKit.tsx`).
+- Origins: floor props stand on theirs; wall props hang from the point that touches the wall. Fronts face Blender −Y (three.js +Z).
+- Techniques: bevels on every hard edge (light catches edges, which reads as real), lathe for round things, subdivision for soft things, separate parts for panels and seams.
+- Material names are stable (`wood_dark`, `steel_paint`, `chrome`…); the film swaps each one for its own painted material by name, so props are lit and graded like the rest.
+- To add a prop: write a builder function, add it to `BUILDERS`, re-run, then place it with `<Prop>`.
+
+## Skin regions for the arms (`../models/skin_maps.py`)
+
+`python tools/models/skin_maps.py public/models/arm-*.glb` bakes nails, palm side, knuckle/fingertip redness and crease cavity into each arm as vertex colours (numpy only; also runs in Blender's Python). Run it again after re-making an arm with `make_body.py` (it skips files that already have it). The film's `SkinMaterial` (`src/gl/materials/skin.ts`) reads it.
+
 ## Planned scripts
 
 - `cast.py`: Sukki, Panditaein, Shivi, Kshitij, the group, from the descriptions in `docs/03-cast.md`.
 - `pile.py`: a rigid-body physics pile of posed bodies → the Phase 05 mountain (instancing-ready GLB + LODs).
-- `props.py`: Hunter 350, beige PC/CRT, guitar, harmonium.
+- `props_p2.py`…: Hunter 350, beige PC/CRT, guitar, harmonium (same approach as `props_p1.py`).

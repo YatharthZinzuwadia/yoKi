@@ -18,7 +18,7 @@ Code edit → `code-comment-discipline`. New feature → `feature-dev`. Risky ch
 ## Tooling (machine: Windows, HP Victus, RTX 5050, PowerShell)
 - **Yarn only** for project dependencies and scripts (never npm/pnpm in instructions). Free/open-source only. Global CLIs (e.g. Playwright CLI) are installed with npm.
 - `yarn dev` (:5173, add `?debug`), `yarn build`, `yarn typecheck`, `yarn shots [times]` (needs dev server running).
-- Visual QA: use Playwright CLI (skill in `.claude/skills/playwright-cli`). `tools/qa/shots.mjs` still has Linux-only flags (PRIME env, `--use-angle=gl`) and needs porting to Windows. Always look at the screenshots after visual changes.
+- Visual QA: use Playwright CLI (skill in `.claude/skills/playwright-cli`) or `yarn shots` (Windows-ready). Benches: `?lab=arm`, `?lab=tex`, `?lab=fig` (posed figures), `?lab=pic` (cave paintings). Always look at the screenshots after visual changes.
 - Images: the old Linux RealVisXL scripts (`tools/imagegen/*.sh`) do not run on Windows. Use prompts for Perchance or set up a Windows generator. Blender 5.3 headless: `blender -b -P tools/blender/<script>.py` (MPFB2 imports from `bl_ext.blender_org.mpfb`).
 - Installed agent skills live in `.claude/skills` (three.js/R3F, Playwright CLI, Web Interface Guidelines). Setup script: `tools/setup/install-agent-tools.ps1`.
 
@@ -27,6 +27,9 @@ Code edit → `code-comment-discipline`. New feature → `feature-dev`. Risky ch
 
 ## Shader rules
 No `pow()` of possibly negative bases; clamp `1 - dot()` before `pow`; guard `atan(0,0)`. A single NaN pixel blacks the frame through bloom. Debug with `tools/qa/nan*.mjs`.
+
+## Words
+All on-screen text follows `docs/11-voice.md` (calm, poetic, concrete; no codes or shock lines).
 
 ## Where things are
 - **Resume here:** `docs/phases/p1-polish.md` (Phase 01 punch list + progress), then `docs/00-action-plan.md`.

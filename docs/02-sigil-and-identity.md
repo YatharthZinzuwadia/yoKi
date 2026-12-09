@@ -30,7 +30,7 @@ These are the marks and objects of utmost significance to yoKi. Wherever his bod
 
 **Clothing (present day):** plain dark contemporary: black/charcoal tee or shirt, dark jeans or trousers, worn boots or sneakers. No costume, crown or cape. At the summit everything is dusted with ash, and the hems are dark with dried blood that isn't his.
 
-**Build and look (creator, 2026-10-12):** 5'9"–5'10". An *akhaada*-type desi medium build: solid wrestler-ish frame, not gym-athletic, with **good upright posture** and a little softness at the stomach from Indian food and habits. **Fair-skinned**, above-average handsome, with a classic Gujju look. Short dark hair, often pushed back. Every figure, silhouette, hand and the sigil follows this.
+**Build and look (creator, 2026-10-12; updated 2026-12-09):** 5'9"–5'10". **Fit**, solid, with **good upright posture** (2026-12-09: he wants to read as a badass, stoic, fit, rich man; the earlier "slight belly" note is dropped for drawings of him). **Fair-skinned**, above-average handsome, with a classic Gujju look. Short dark hair, often pushed back. Every figure, silhouette, hand and the sigil follows this.
 
 ## 2. The Sigil: an emblem that becomes him
 
@@ -38,14 +38,14 @@ The sigil is a **minimal monoline portrait of yoKi**. It is used as the logo and
 
 ### Drawing
 
-- **Pose:** a three-quarter bust facing slightly toward screen-left. The **right hand is raised to the moustache, twirling its tip** (*moonch pe taav*, the classic gesture of pride). This one pose shows every marker at once:
-  - the kada on the raised right wrist;
-  - the thread and capsule on the chest;
+- **Pose (v2, 2026-12-09):** a **profile bust facing left, like a king on a coin**. The creator found v1 (three-quarter, hand twirling the moustache) cartoonish; he wants a badass, stoic, fit, rich man. v2: short swept-back hair with a side fade, a heavy straight brow, a straight nose, the Rajwadi moustache ending in an upturned point, a full groomed beard, a thick neck and high trapezius, a tailored jacket with an open collar and lapel, **arms crossed** with the right forearm in front. Facing left shows his left side, so every marker is on the near side:
+  - the kada on the right wrist, where the crossed forearm meets the hand;
+  - the thread from the back of the neck down to the capsule on the chest;
   - the scar under the near (left) eye;
-  - the bite on the near (left) upper arm;
+  - the bite on the near (left) shoulder;
   - the moustache and beard.
 - **Line:** one continuous stroke weight, slightly calligraphic. Drawn as if by the same pencil as Phase 02. Closed contours are allowed, but the outline should read in one glance at 32 px.
-- **Construction:** SVG paths, one group per marker (`contour`, `kada`, `thread`, `capsule`, `scar`, `bite`, `moustache`, `beard`, `moon`), so each part animates and lights independently. File: `src/ui/sigil/sigil.svg.ts`.
+- **Construction:** SVG paths, one group per marker (`contour`, `kada`, `thread`, `capsule`, `scar`, `bite`, `moustache`, `beard`, `moon`), so each part animates and lights independently. File: `src/ui/sigil/paths.ts`.
 
 ### States (the progression)
 

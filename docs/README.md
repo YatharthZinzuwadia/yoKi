@@ -20,7 +20,7 @@
 | 02 · The Many | [`phases/p2-the-many.md`](phases/p2-the-many.md) |
 | 03 · The Law of Force | [`phases/p3-the-law-of-force.md`](phases/p3-the-law-of-force.md) |
 | 04 · Love, Loyalty & the Cost of Staying | [`phases/p4-love-loyalty.md`](phases/p4-love-loyalty.md) |
-| 05 · The Quiet Throne | [`phases/p5-the-quiet-throne.md`](phases/p5-the-quiet-throne.md) |
+| 05 · The Throne | [`phases/p5-the-quiet-throne.md`](phases/p5-the-quiet-throne.md) |
 
 ## Craft
 
@@ -32,6 +32,7 @@
 | [`08-tech-architecture.md`](08-tech-architecture.md) | Stack, folders, the film clock, no-hitch rules, budgets, QA |
 | [`09-assets-and-sourcing.md`](09-assets-and-sourcing.md) | Generated / scripted / CC0 / creator-supplied, licences |
 | [`10-life-source-map.md`](10-life-source-map.md) | The biography mapped to scenes |
+| [`11-voice.md`](11-voice.md) | How every on-screen word is written (tone, density, formats) |
 
 ## Guides (copy-paste)
 

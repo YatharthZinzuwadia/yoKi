@@ -42,7 +42,9 @@
 - **Timeline:** overlaps Sukki's period, and the work shows that overlap honestly as an infographic, without explaining it.
 - **Visual signature:** warm peach and tungsten pink fading to grey. Two parallel lines of light that run together for a long time and then stop aligning.
 
-## Shivi — the present relationship
+## Shivi — the latest relationship (ended)
+
+> **2026-12-09:** this relationship has ended. He is alone now. Phase 04 shows her as the last of the bonds, not as the present; she is among the relations the finale's throne stands on (symbolically).
 
 - **Look:**
   - 5'7". Medium-length dark hair with **red ends**, and the hottest body in the film: toned, curved and confident.
@@ -50,7 +52,7 @@
   - **Long stiletto nails**, always done. Sharp eyeliner, rings.
   - Styling that is never accidental.
 - **The relationship:**
-  - Affection, intimacy, play, care and responsibility, alongside **reservations and moral disappointment**. Present tense and unresolved.
+  - Affection, intimacy, play, care and responsibility, alongside **reservations and moral disappointment**. Now over.
   - She **bit his left shoulder** playfully; the mark stays.
   - **She told him:** *"You're not a bad person. You're just misunderstood."* (Reconstructed wording of a real moment.)
   - The friend group's collapse was tangled up with events around her.

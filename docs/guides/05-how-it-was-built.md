@@ -83,6 +83,25 @@ Our painted shader loops over a **fixed 12 lights** (a changing count would reco
 | Sigil | SVG paths with `pathLength=1`, so "draw 0→1" is just `stroke-dashoffset`. Glow is a duplicated, blurred layer. | `src/ui/sigil/` |
 | Sound | Everything is synthesised once at entry into buffers (Karplus-Strong plucks, filtered noise winds, impulse-response reverb), then played by scroll position. | `src/audio/synth.ts`, `src/audio/engine.ts`, `src/audio/cues.ts` |
 
+## 5b. Real people as shadows (the house, 2026-12-09)
+
+The house used to draw its people with signed-distance "capsules" in a shader: quick, but they looked like stick figures. Now the shadows come from real bodies.
+
+- **The bodies.** `public/models/yoki-body.glb` is a rigged MakeHuman body (CC0) made by `tools/blender/make_body.py`. `gl/parts/figure.ts` clones it per character and changes only a few things: overall scale (the child is 0.74, the toddler 0.5), a bigger head for children, and for the mother a sari (one tapered tube per thigh and shin, so the cloth follows her when she sits) and a hair bun.
+- **Aim posing.** A pose is not a list of angles. It is a list of *directions*: "the right upper arm points forward", "the shin points down and a little back". Each frame every bone is reset to rest, then, from the hips outward, each bone is turned the shortest way from where it points now to where the pose says. Because only directions are compared, it never matters how the exporter rolled the bones. Two poses blend by mixing their directions, so `poseAt()` can ease between keys on the scroll. Last, the figure is "grounded": its lowest point (toes, heels or seat) is put on the floor, so a slide down a wall stays on the floor by itself.
+- **The shadow.** Behind each pane stands a lamp, 5 m deep. Every frame the room is rendered *from the lamp* into a small 512×512 texture: bodies white, and in the green channel how far each body is from the glass. When the pane is drawn, every point of the glass asks: "seen from the lamp, is a body between us?" (it projects itself with the lamp camera's matrix and reads the texture). That is exactly the geometry of a real shadow, so a hand thrown toward the glass grows and sharpens as it approaches.
+- **Frosted blur.** Frosted glass blurs what is far from it more than what touches it. The texture has mipmaps (smaller, blurrier copies). The shader first reads a very blurry copy to learn how far the nearby body is, then reads 9 samples from a sharper or blurrier copy to match.
+- **Cost.** Four small renders a frame, only while the house is on screen; the programs are compiled during the loader, so nothing stutters when you arrive.
+- **See it alone:** `/?lab=fig` (and `&who=mother`, `child`, `toddler`) shows every pose in profile as black shapes.
+
+## 5c. Hands that look human, and rooms that look lived in (2026-12-09, evening)
+
+**Skin.** The arms were one smooth colour, so they read as plastic. Real skin varies: pale glossy nails, redder fingertips and knuckles, lighter palms, darker creases, pores, and light that scatters under the surface. `tools/models/skin_maps.py` works out those regions from the skeleton (where each finger's last bone is, which side is the back of the hand) and the mesh (how concave each point is), and stores them in the model as vertex colours. `src/gl/materials/skin.ts` turns them into colour, gloss and a pore bump, and adds a red glow just past the edge of every shadow (subsurface scattering, faked cheaply). Pores are computed from each vertex's rest position, so they move with the skin.
+
+**Props.** `tools/blender/props_p1.py` builds the flat's furniture in Blender from code (bevelled edges, lathed bowls and buckets, subdivided cloth) and exports one GLB. `src/gl/parts/propKit.tsx` clones a prop by name and swaps its materials for ours by name, so the light pool, wood grain and grading apply. The corridor got walls everywhere, a ceiling, skirting, tube lights (one flickering), doors, the almirah, a shoe rack, switchboards, a calendar, a clock, a garlanded photo and a shrine with a breathing diya; the bathroom got a real basin and tap, a shelf, the geyser, a towel, the bucket and mug.
+
+**Grim, not black.** Every scene's ambient floor was raised (`env.hemiSky`/`hemiGround` in `src/engine/fx.ts`), the house got a little warm shadow lift and lighter fog, and the tube lights give a cold fill. Shadows stay deep; nothing drops to pure black.
+
 ## 6. Making images locally (no money, no cloud)
 
 - `tools/imagegen/` runs **RealVisXL V5.0** (a Stable Diffusion XL model) with Hugging Face `diffusers` on your RTX 5050.

@@ -18,7 +18,7 @@ One camera, one unbroken take, five phases. This is the master overview; each ph
 | 02 | **THE MANY** — *every extreme, the same man* | 8 → 22 | A paper world that unfolds into instruments, a court, a stage and a machine | **Moebius brights:** paper, graphite, court orange, teal, cobalt, sun yellow | One line becoming graphite, string, court line, dance arc, circuit | **thread** |
 | 03 | **THE LAW OF FORCE** — *the centre of the room* | 17 → 24 | Night street → Ballers Club → doors of people who call → a fight → the treatment ward | Sodium orange, deep blue, club magenta, blood red | A shadow bigger than the man; blood on sodium-lit asphalt; faces in the ward walls | — |
 | 04 | **LOVE, LOYALTY & THE COST OF STAYING** — *the ones who left* | 18 → now | Corridor of doors → Sukki → the crash → Panditaein → the group → Shivi → the clearing → the cliff | Per thread: dawn blue/gold, peach/tungsten, sick green, crimson; the clearing overexposed gold-green | Shoes at the airport glass; asphalt dragging skin; two lines diverging; empty seats; a bite; a woman's two hands on his chest | **eye scar**, **bite** |
-| 05 | **THE QUIET THRONE** — *the man who chooses what remains* | now | Madness pit → landing → fragments → the cut → the climb over the dead → the summit | Negative/inverted → ash grey → Gita cream with Krishna-blue → rust and bone → moon cyan | Mountain of corpses, him at ease on top, crescent moon, ash falling | shattered → **moustache + beard + all** |
+| 05 | **THE THRONE** — *everything won, everyone lost* | now | Madness pit → landing → fragments → the cut → the hunger (work, money, power) → the climb over the dead → the throne | Negative/inverted → ash grey → Gita cream with Krishna-blue → rust and bone → moon cyan | A beaten, battered king on a throne atop a gory mountain of bodies (abandoned relations), crescent moon, ash falling; he rises and walks on | shattered → **moustache + beard + all** |
 
 ## Transitions (the take never breaks)
 
@@ -41,7 +41,7 @@ One camera, one unbroken take, five phases. This is the master overview; each ph
 | Inside 04 | Each door is entered and exited through its own frame; the crash ends in a white-out, and the camera wakes in Panditaein's corridor (the "after"). |
 | 04 → 05 | She pushes; the camera tumbles over the cliff; the line snaps; there is a fall through dark. The **shattered sigil** flickers mid-fall. Impact. |
 | 05.x | Madness ends in a single breath (the camera's own blink). The landing is a slow settle. The climb is continuous. |
-| 05 → finale | The camera rises out of his eyes, orbits and reveals him. Pull back. The **full sigil** forms in the sky beside the moon. |
+| 05 → finale | The camera rises out of his eyes, orbits and reveals him on the throne above the bodies. He stands. Pull back as he walks on. The **full sigil** forms in the sky beside the moon. |
 
 ## Pacing
 
@@ -66,7 +66,7 @@ One camera, one unbroken take, five phases. This is the master overview; each ph
   | 02 | the convergence |
   | 03 | the fight |
   | 04 | the push |
-  | 05 | the reveal |
+  | 05 | the throne reveal |
 
 ## The line (the motif that carries the take)
 

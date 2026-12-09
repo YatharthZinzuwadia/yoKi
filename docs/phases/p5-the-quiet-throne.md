@@ -1,4 +1,13 @@
-# Phase 05 — THE QUIET THRONE · *the man who chooses what remains*
+# Phase 05 — THE THRONE · *everything won, everyone lost*
+
+> **Creator direction, 2026-12-09 (wins over everything below).** He is alone now, hungry for work, success, money and power. The finale is **a beaten and battered king on a throne after winning everything and losing everyone**: a dark, grim atmosphere; the throne stands on top of a gory pile of bodies; the bodies symbolise **abandoned relations** (the people he left and the people who left him: family distance, Sukki, Panditaein, the group, Kshitij, Shivi); then he **moves forward to forge his own path**. Old "at ease on the mountain" staging below is replaced by this.
+>
+> **Staging notes for when this phase is built:**
+> - **The hunger:** before the climb, a beat of work: desk light at night, numbers, contracts, a city below. Money and power as wants, not apologies (seeded in Phase 01: money was "the third voice" at home).
+> - **The throne:** crude, built from what he won (trophies, the cabinet's medals melted and fused, contracts, a car door, gold) rather than a palace chair. It sits on the summit of the corpse mountain.
+> - **The king:** bruised, cut, blood on the knuckles and the hem, the kada scratched, the moustache still turned up. Not a crown: the moustache is the crown. Stoic, fit, unbowed.
+> - **The bodies:** posed MPFB figures (the same pipeline as the Phase 01 house shadows, `gl/parts/figure.ts`), each pile carrying a token that names a relation (a sari border, a school tie, a helmet, a bracelet, red-tipped nails). Gory up close, a silhouette from afar.
+> - **The end:** he stands, steps down the far side, and walks on into the dark under the moon. The last shot is the path, not the throne.
 
 **Age:** now  
 **Job:** Madness first: the bottom of the fall is the inside of his head. Then breath. Then the choosing: what to carry, what to cut. Then the climb, over everyone. Then the summit: the camera leaves his eyes, and for the first time we see him, at ease on a mountain of the dead. He cut the bad and gained the want. Loneliness isn't the curse; it's the requirement.  

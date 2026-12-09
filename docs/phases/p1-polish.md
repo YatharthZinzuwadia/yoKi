@@ -5,28 +5,29 @@
 
 ## 0. Creator feedback (2026-10-12), condensed
 
-| Area | Verdict |
-|---|---|
-| Loader | Subtle and good. The sigil **doesn't look like him** yet, but the direction is right. Wants subtle life: fingers curling the moustache, a professional idle movement. |
-| Entry | **Abrupt.** One click and you're in the cave. Needs a smooth transition. |
-| Cave | **Illumination loved.** Drips and their sounds loved. Rock looks **bland, over-textured, unpolished, shiny**; needs refinement and more elements. The sandal, crayon and tooth feel **random and don't resonate**. |
-| Cave → frame | Frame **pops up suddenly** while the scroll still rolls. |
-| First frame | The anchor should be the **modelling** photo, not Colgate (Colgate moves to the wall showcase). The surroundings are **too blank and black**: show something. |
-| Frame → gallery | The flash white-out feels **forced, a novice transition**. Concept fine, execution lacking. |
-| Gallery room | Wall, floor and ceiling look **disconnected**, "what a base model thinks a wall is, not a room". Needs definition. |
-| Gallery photos | The snap and progression need refining and smoothing. **Add a cabinet holding medals, certificates and trophies** ("maegiri"), with movement and physics. "Smile. Again. Bigger." is good. |
-| Eyes | **Loved**: they match what he has felt ("Somebody's Watching Me" vibe). But **buggy and identical**, one eye copy-pasted. Wants variety: different animated eyes, anime eyes, etc. |
-| House | **Didn't understand what it's trying to say.** Sounds and visuals don't make sense; morbid but not conveying anything. |
-| "Be the elder" | Needs refinement. **Remove "doctor?"**: he's an engineer, and his brother studies commerce / CA. |
-| The name | **Most buggy**: camera all over the place, unclear what's happening. The chapter end is okay-ish: smooth but unpolished. |
-| Everywhere | **Text and infographics are too scarce.** Add them wherever feasible. |
-| Hands | Procedural hands must be replaced. **The kada is on the right hand everywhere, at every age.** |
+| Area            | Verdict                                                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Loader          | Subtle and good. The sigil **doesn't look like him** yet, but the direction is right. Wants subtle life: fingers curling the moustache, a professional idle movement.                                              |
+| Entry           | **Abrupt.** One click and you're in the cave. Needs a smooth transition.                                                                                                                                           |
+| Cave            | **Illumination loved.** Drips and their sounds loved. Rock looks **bland, over-textured, unpolished, shiny**; needs refinement and more elements. The sandal, crayon and tooth feel **random and don't resonate**. |
+| Cave → frame    | Frame **pops up suddenly** while the scroll still rolls.                                                                                                                                                           |
+| First frame     | The anchor should be the **modelling** photo, not Colgate (Colgate moves to the wall showcase). The surroundings are **too blank and black**: show something.                                                      |
+| Frame → gallery | The flash white-out feels **forced, a novice transition**. Concept fine, execution lacking.                                                                                                                        |
+| Gallery room    | Wall, floor and ceiling look **disconnected**, "what a base model thinks a wall is, not a room". Needs definition.                                                                                                 |
+| Gallery photos  | The snap and progression need refining and smoothing. **Add a cabinet holding medals, certificates and trophies** ("maegiri"), with movement and physics. "Smile. Again. Bigger." is good.                         |
+| Eyes            | **Loved**: they match what he has felt ("Somebody's Watching Me" vibe). But **buggy and identical**, one eye copy-pasted. Wants variety: different animated eyes, anime eyes, etc.                                 |
+| House           | **Didn't understand what it's trying to say.** Sounds and visuals don't make sense; morbid but not conveying anything.                                                                                             |
+| "Be the elder"  | Needs refinement. **Remove "doctor?"**: he's an engineer, and his brother studies commerce / CA.                                                                                                                   |
+| The name        | **Most buggy**: camera all over the place, unclear what's happening. The chapter end is okay-ish: smooth but unpolished.                                                                                           |
+| Everywhere      | **Text and infographics are too scarce.** Add them wherever feasible.                                                                                                                                              |
+| Hands           | Procedural hands must be replaced. **The kada is on the right hand everywhere, at every age.**                                                                                                                     |
 
 ## 1. Task list (in order)
 
 Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 
 ### P1-01 · Real hands with the kada (A, shared system)
+
 - **Problem:** procedural capsule hands look like a mannequin.
 - **Solution:** a rigged, anatomically correct hand mesh, posed per beat (child scale and adult scale), with the kada attached to the wrist bone. Skin: fair Gujju tone, subsurface-ish wrap lighting, knuckle creases and nails via the painted material's detail term.
 - **Source:**
@@ -36,6 +37,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Done when:** a close-up hand screenshot reads as a real hand, and the kada is visible in every Phase 01 hand shot.
 
 ### P1-02 · Entry transition: through the sigil's eye (A)
+
 - **Problem:** click → instantly in the cave.
 - **Solution:** a 2.8 s auto sequence on click, with scroll locked during it.
   1. **0–0.6 s:** the wordmark and prompt fade. The sigil's moustache-twirl idle completes one last curl. Sound swells.
@@ -46,6 +48,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Done when:** recorded at 60 fps there is no jump, and the filament looks like one object across DOM → WebGL.
 
 ### P1-03 · Sigil likeness and idle life (A)
+
 - **Problem:** it doesn't look like him.
 - **Solution:**
   1. Generate 4–6 reference portraits with `tools/imagegen`: a fair Gujarati man, 29, akhaada medium build, upright posture, slight belly, Rajwadi upturned moustache, full beard, three-quarter view, right hand twirling the moustache, kada on the right wrist, black thread with a capsule tabeez, plain background.
@@ -55,6 +58,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Files:** `src/ui/sigil/paths.ts` (+ `paths.idle.ts` keyframe B), `src/ui/sigil/Sigil.tsx` (morph), `tools/sigil/trace.sh` (documented pipeline).
 
 ### P1-04 · Cave v2: cave art and refined stone (A)
+
 - **Keep:** the filament, the illumination, the drips and their sounds.
 - **Stone:**
   - Replace the noisy shiny look with CC0 PBR rock (ambientCG / Poly Haven), **triplanar-mapped** in the painted material, roughness 0.85–0.95.
@@ -63,20 +67,21 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
   - Add stalagmites and flowstone, a shallow **puddle** with a mirror reflection (reflector plane), and fine roots in the ceiling cracks.
 - **Replace the random objects with cave paintings.** Ochre and charcoal pictographs on the walls (Lascaux / Bhimbetka style; Bhimbetka is Indian, a fitting ancestor for a mythobiography), revealed by the filament as you pass. Each one tells the earliest myth of him:
 
-  | # | Pictograph | Catalogue label |
-  |---|---|---|
-  | I | A mother holding an infant inside a ring of rays | `pictograph I — born` |
-  | II | A small figure ringed by many eyes | `pictograph II — the gaze` |
-  | III | A figure with an enormous smile and a box-camera with rays | `pictograph III — the smile` |
-  | IV | Four figures (two tall, two small), a jagged line between the tall ones | `pictograph IV — home` |
-  | V | A child's right-hand stencil in red ochre, with a **ring gap at the wrist** (the kada) | `pictograph V — mark` (the signature) |
-
+  | #   | Pictograph                                                                             | Catalogue label                       |
+  | --- | -------------------------------------------------------------------------------------- | ------------------------------------- |
+  | I   | A mother holding an infant inside a ring of rays                                       | `pictograph I — born`                 |
+  | II  | A small figure ringed by many eyes                                                     | `pictograph II — the gaze`            |
+  | III | A figure with an enormous smile and a box-camera with rays                             | `pictograph III — the smile`          |
+  | IV  | Four figures (two tall, two small), a jagged line between the tall ones                | `pictograph IV — home`                |
+  | V   | A child's right-hand stencil in red ochre, with a **ring gap at the wrist** (the kada) | `pictograph V — mark` (the signature) |
   - **Annotation style:** archaeological catalogue (`pictograph II — the gaze · ochre on limestone · est. age: 1990s`).
   - **Build:** SVG pictographs → canvas textures → `DecalGeometry` (three/examples) projected onto the tunnel, revealed by distance to the filament head (shader mask), with a slight paint bleed into the stone.
+
 - **More text:** the age ruler starts here (`age 0`), and a first statement before the paintings.
 - **Files:** `src/scenes/p1/Cave.tsx`, `src/gl/parts/caveArt.ts` (new), `src/gl/materials/painted.ts` (triplanar map support).
 
 ### P1-05 · Cave → chamber with no pop (A)
+
 - **Cause:** the frame scene's lights and photo snap on at its `useSceneFrame` margin (−1.25 u) while its geometry is already visible from −3.5 u; the cold key light jumps from 0 to 1.2.
 - **Fix:**
   - Fade every frame-scene light in over `u ∈ [−3.5, 0]`, and match the `useSceneFrame` margin to the `SceneRoot` margin.
@@ -85,6 +90,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Rule for every scene from now on:** nothing may change state at a visibility margin. Everything fades on `u`.
 
 ### P1-06 · The first frame: the modelling portrait, plus a studio (A)
+
 - **Anchor image:** the **child modelling portfolio** photo (studio, navy blazer). The Colgate "best smile" print ad moves to the gallery wall.
 - **Chamber dressing:**
   - film **contact sheets and negative strips** hanging from the dark like laundry, back-lit;
@@ -98,6 +104,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
   - A contact-sheet grease-pencil circle around the chosen frame.
 
 ### P1-07 · Frame → gallery: walk through the photograph (A)
+
 - **Replace the white-out cut with a continuous move.** The gallery is moved **physically behind the frame**.
 - **The move:**
   1. The portrait is printed on a **back-lit scrim**.
@@ -107,6 +114,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **World change:** re-base `GALLERY`/`HOUSE`/`GLASS` to start at z ≈ −66. All later scene keys become relative to a phase origin (`P1_ORIGIN` in `world.ts`), so layout changes never break cameras again.
 
 ### P1-08 · The gallery as a real room (A)
+
 - **Architecture** (a hybrid of a museum hall and a school assembly hall):
   - polished **parquet** floor with soft reflections;
   - **wainscot** panelling to 1.2 m, a picture rail, plaster walls with a **cornice**;
@@ -117,6 +125,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Done when:** a still reads instantly as a room.
 
 ### P1-09 · The gallery choreography, the cabinet and physics (B)
+
 - **Photographers:** silhouettes step out of the dark between pilasters and **fire flashes** (flash heads, a pop, smoke wisps).
 - **Photos develop** when flashed, from darkroom white to the image over 0.6 s, so the progression reads as being photographed over and over. They are ordered by **age plaques** (4, 6, 8, 9, 11, 13) and include the **Colgate "best smile" print ad** (magazine page, torn edge, annotation `featured · colgate · "best smile"`).
 - **The cabinet ("maegiri", interpreted as the medal/trophy display cabinet):**
@@ -127,6 +136,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Physics:** a tiny custom verlet solver (`src/engine/verlet.ts`) for ribbons, cords, paper corners and pendulums. Rapier (Apache-2.0) only if we need rigid piles (Phase 05).
 
 ### P1-10 · Eyes v2 (B)
+
 - **Variety:** five styles in one instanced shader via `aStyle`:
   1. **realistic** (wet, veined, lashes, tear line);
   2. **anime** (oversized iris, double highlight, flat cel shading);
@@ -135,45 +145,50 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
   5. **CCTV dome** (with a red dot).
 
   Sizes vary from 3 cm to 60 cm. Some are bloodshot, some weeping, some half-lidded.
+
 - **Behaviour:**
   - independent **saccades** and smooth pursuit of the camera;
   - blinks with variable timing;
   - eyes open in **waves** on beats of an original paranoid synth-funk motif. It's in the spirit of "Somebody's Watching Me", but we **cannot use the actual song** (copyright). The creator can license it later if he wants it.
-- **Fix the "floating" look:** every eye gets a **socket** (an eyelid ring mesh, plus a skin patch decal blending into the plaster), so eyes sit *in* the wall instead of floating in black.
+- **Fix the "floating" look:** every eye gets a **socket** (an eyelid ring mesh, plus a skin patch decal blending into the plaster), so eyes sit _in_ the wall instead of floating in black.
 - **Text:**
   - `eyes: 1 … 260 … ∞`
   - Whispered wall text: `look at him`, `smile`, `again`.
 
 ### P1-11 · The house, made legible (A)
+
 **Intent, stated plainly:** home, ages 7–12. His parents fought; he was the eldest; he became his mother's support and his brother's shield; and the expectations were written on the walls.
 
 - **Make it read:**
   - **Context card** at entry: `home · age 7–12 · the eldest` (annotation style).
   - **Real silhouettes:** 3D figures (MPFB2/MakeHuman CC0, or the summit-figure pipeline) behind frosted glass, lit from inside, so the shadows look like people rather than SDF stick-figures. Body language: father pointing, mother's hands up, the child stepping between them.
-  - **Words through the glass:** argument fragments appear as condensation-text on the frosted panes in Gujarati / Hindi / English (authored, `FICTION`): `paisa kya thi lavsu?` · `tame kai j nathi karta` · `bas karo` · `chhokra sambhde chhe` (*the kids can hear*). The audio is filtered voices (formant synthesis now; local Piper TTS later) that are briefly intelligible.
+  - **Words through the glass:** argument fragments appear as condensation-text on the frosted panes in Gujarati / Hindi / English (authored, `FICTION`): `paisa kya thi lavsu?` · `tame kai j nathi karta` · `bas karo` · `chhokra sambhde chhe` (_the kids can hear_). The audio is filtered voices (formant synthesis now; local Piper TTS later) that are briefly intelligible.
 - **Infographics:**
   - a pencil **line graph on the hallway wall**: `family money` swinging between `comfortable` and `debt` (the source's "large swings");
   - a **role diagram**: a small figure in the centre with arrows labelled `mother's support`, `brother's shield`, `the elder`, `the example`.
 - **The child:** his small **right hand with its kada** on the mother's shoulder (the brother's moment moves later).
 
 ### P1-12 · "Be the elder. Don't cry." refined (A)
+
 - **New height marks:**
 
-  | Height | Mark |
-  |---|---|
-  | 4'1" | `top 3` |
-  | 4'6" | `engineer.` |
-  | 5'0" | `be the elder` |
-  | 5'4" | `don't cry` |
-  | 5'8" | `set the example` |
+  | Height | Mark              |
+  | ------ | ----------------- |
+  | 4'1"   | `top 3`           |
+  | 4'6"   | `engineer.`       |
+  | 5'0"   | `be the elder`    |
+  | 5'4"   | `don't cry`       |
+  | 5'8"   | `set the example` |
 
   A second, lower column in a different pencil shows the **brother's** marks: `commerce`, `CA` (expectation handed down). Annotation: `brother · 8 yrs younger · commerce → CA`.
+
 - **The brother's hand:** his tiny hand grips our finger. Our child hand wears the kada. Real hand meshes (P1-01). A warm bulb overhead, the only warm light in the house.
 
 ### P1-13 · The name, rebuilt: the steamed mirror (A)
+
 - **New staging** (replaces the black glass): a dim **bathroom at night**, age 14–15. A **mirror fogged with steam**. The camera is **locked** (tripod-steady, one slow 10 cm push, no orbit).
 - **The writing:** the right hand (kada, real mesh) rises and **writes `yoKi` with a fingertip in the condensation**, stroke by stroke with scroll. The cleared strokes **reveal the reflection behind the fog**: a fair Gujju teenager with the first shadow of a moustache, looking at himself.
-- **After the writing:** droplets run down from the letters (verlet drips). The statement *"They gave me a frame. I gave myself a name."*, then the kada sigil threshold.
+- **After the writing:** droplets run down from the letters (verlet drips). The statement _"They gave me a frame. I gave myself a name."_, then the kada sigil threshold.
 - **Build:**
   - a fog shader on the mirror with a **mask render-target** painted by the fingertip path (wordmark strokes in pen order);
   - the reflection is a generated teen portrait on a plane behind the mirror, with parallax;
@@ -181,23 +196,27 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Files:** `src/scenes/p1/Name.tsx` (rewrite), `src/gl/parts/fogMirror.ts`.
 
 ### P1-14 · Text and infographics layer (A, shared system)
+
 - **Components** (DOM/SVG, all scroll-driven, in `src/ui/info/`):
 
-  | Component | What it is |
-  |---|---|
-  | `AgeRuler` | A persistent hairline ruler bottom-left during a phase (`age 0 ━━●━━ 15`) that advances with the take |
-  | `CatalogueTag` | Archive catalogue numbers (`YK-01-007`) on objects |
-  | `MiniChart` | SVG bar/line drawn on scroll |
-  | `DrawnDiagram` | Stroke-animated diagram from authored paths |
-  | `Marginalia` | Handwritten-style notes in Fraunces italic, slightly rotated |
-  | `Redaction` | Black bars that wipe |
+  | Component      | What it is                                                                                            |
+  | -------------- | ----------------------------------------------------------------------------------------------------- |
+  | `AgeRuler`     | A persistent hairline ruler bottom-left during a phase (`age 0 ━━●━━ 15`) that advances with the take |
+  | `CatalogueTag` | Archive catalogue numbers (`YK-01-007`) on objects                                                    |
+  | `MiniChart`    | SVG bar/line drawn on scroll                                                                          |
+  | `DrawnDiagram` | Stroke-animated diagram from authored paths                                                           |
+  | `Marginalia`   | Handwritten-style notes in Fraunces italic, slightly rotated                                          |
+  | `Redaction`    | Black bars that wipe                                                                                  |
+
 - **Density target:** at least one piece of text or infographic on screen in every ~1 unit of scroll, never on the highest-motion moment. Copy lives in `src/content/copy.ts`.
 
 ### P1-15 · The kada sigil threshold, polished (B)
+
 - Tighter timing, real glow, the kada's steel sheen sweeping across.
 - The dissolve hands over to Phase 02's graphite line (currently a placeholder fade).
 
 ### P1-16 · Sound pass for Phase 01 (B)
+
 - Cave tone variations.
 - A paper rustle near the cave art.
 - Shutter and flash sets per photographer.
@@ -209,6 +228,7 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - All procedural for now (see the placeholder register in `09-assets-and-sourcing.md`).
 
 ### P1-17 · Phase 01 lock check (A)
+
 - Full scroll-through recording at 1080p/60 on the RTX and on the iGPU.
 - No pops, no NaN frames, no camera jumps.
 - Every beat reads muted.
@@ -217,16 +237,16 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 
 ## 2. Shared systems this unlocks for Phases 02–05
 
-| System | Reused by |
-|---|---|
-| Real hands | Every phase |
-| Figures pipeline | Cast, crowds, the dead |
-| Room kit plus AO | Ward, corridor, rooms |
-| Verlet | Ribbons, threads (the Phase 05 cut), hair |
-| Infographics | Every phase |
-| Eye shader | Phase 05 madness |
-| Fog mirror | Phase 03 ward window |
-| Decals | Blood, graffiti, scars |
+| System           | Reused by                                 |
+| ---------------- | ----------------------------------------- |
+| Real hands       | Every phase                               |
+| Figures pipeline | Cast, crowds, the dead                    |
+| Room kit plus AO | Ward, corridor, rooms                     |
+| Verlet           | Ribbons, threads (the Phase 05 cut), hair |
+| Infographics     | Every phase                               |
+| Eye shader       | Phase 05 madness                          |
+| Fog mirror       | Phase 03 ward window                      |
+| Decals           | Blood, graffiti, scars                    |
 
 ## 3. Session handoff checklist
 
@@ -237,20 +257,31 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
    - `yarn shots <times>` and **look at the PNGs**;
    - commit;
    - tick the task in this file.
-4. Keep `docs/guides/05-how-it-was-built.md` updated with *how* each new technique works (the creator is learning from it).
+4. Keep `docs/guides/05-how-it-was-built.md` updated with _how_ each new technique works (the creator is learning from it).
 
 ## 3b. Session log
 
-| Date | What happened |
-|---|---|
-| **2026-10-12 00:07–00:18** | First polish session: this plan written; P1-02, P1-05, P1-06 (anchor), P1-12 (marks), P1-13 done. The session ended (plan limit). |
-| **2026-10-12 (resume)** | The creator rewound the conversation, which reset the working tree to v0.1 while git kept the commits. Restored with `git restore --source=HEAD --staged --worktree .` (v0.1 stays reachable at `1581284`). The creator re-sent the same playthrough feedback with: "document first, then plan, then work"; mithilamantra.com (not mithilamakhana) is his site, and its loader confirms the approach (small gold monoline lotus on cream, about 1 s hold, dissolve); recordings, photos and quotes come later, so placeholders are fine but flagged. **Next:** verify the restored items with screenshots, then P1-01 (hands), P1-04 (cave v2), P1-07 (walk through the photo), P1-08 (room), P1-14 (infographics), P1-10 (eyes), P1-11 (house), P1-09 (cabinet), P1-03 (sigil). |
+| Date                       | What happened                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **2026-10-12 00:07–00:18** | First polish session: this plan written; P1-02, P1-05, P1-06 (anchor), P1-12 (marks), P1-13 done. The session ended (plan limit).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **2026-10-12 (resume)**    | The creator rewound the conversation, which reset the working tree to v0.1 while git kept the commits. Restored with `git restore --source=HEAD --staged --worktree .` (v0.1 stays reachable at `1581284`). The creator re-sent the same playthrough feedback with: "document first, then plan, then work"; mithilamantra.com (not mithilamakhana) is his site, and its loader confirms the approach (small gold monoline lotus on cream, about 1 s hold, dissolve); recordings, photos and quotes come later, so placeholders are fine but flagged. **Next:** verify the restored items with screenshots, then P1-01 (hands), P1-04 (cave v2), P1-07 (walk through the photo), P1-08 (room), P1-14 (infographics), P1-10 (eyes), P1-11 (house), P1-09 (cabinet), P1-03 (sigil). |
 
 - **2026-10-18 (resume #2)** — second rewind: the working tree had been reset to an old snapshot (all modified files shared one mtime, Noor/Mishti/Laali names back, P1-01 files missing). Restored with `git restore --source=HEAD --staged --worktree .` (the rewound diff is kept in the session scratchpad). Survivors from the lost, uncommitted P1-04 attempt: `src/scenes/p1/caveLayout.ts` and the `rock060`/`rock061` textures. The creator re-sent the same feedback, which this plan already covers. **This session:** P1-04 → P1-07 → P1-08 → P1-14 → P1-10 → P1-11 → P1-09 → P1-03 → P1-06 → P1-12, **committing after every task** (commits survive rewinds; uncommitted edits to tracked files do not).
 
 - **2026-10-18 (resume #3)** — third rewind, same symptoms: the working tree equalled v0.1 (`1581284`) in every modified file. Restored with `git restore .` (nothing lost: v0.1 is in history). Survivors from the lost P1-04 attempt are still untracked: `src/scenes/p1/caveLayout.ts` (raycast wall placement for the cave paintings) and the `rock060`/`rock061` CC0 textures. The creator re-sent the identical playthrough feedback; it is fully covered by §0–§1 (renames Sukki/Panditaein/Shivi ✓, mithilamantra.com ✓, 5'9"–5'10" akhaada build ✓, graphic crash ✓, placeholders flagged ✓). **This session:** P1-04 (rebuild on `caveLayout.ts`) → P1-07 → P1-08 → P1-14 → P1-10 → P1-11 → P1-09 → P1-03 → P1-06 → P1-12, **commit after every task, push docs first**.
 
 - **2026-10-18 (resume #3, progress)** — committed in order: P1-04 cave v2 (`69a420f`), P1-07+P1-08 walk-through + gallery room (`a0de4a8`), P1-06 studio + ranked light pool (`604f3cf`), P1-14 infographics (`0396845`), P1-10 eyes v2 (`791bd53`), P1-11+P1-12 house (`979cbac`). **Next:** P1-09 (cabinet/almirah with medal physics; photographers' flash silhouettes; photos that develop when flashed; gallery 8 → 9 units), then P1-03 (sigil likeness + moustache-twirl idle), P1-15 threshold polish, P1-16 sound pass, P1-17 lock check.
+
+- **2026-12-09 (Claude chat session, cloud workspace + file bridge; no shell on the laptop)** — review of the Windows setup session: everything it claimed is committed (working tree clean, `main` 8 commits ahead of `origin`, not pushed). Creator feedback on Chapter 01 and the new story (see `00-action-plan.md` decisions). Done this session, verified with screenshots (software GL):
+  - **P1-11 finished, properly:** the house's SDF stick figures are gone. Behind each frosted pane a lamp casts the shadows of **real posed MakeHuman bodies** (`gl/parts/figure.ts`, aim posing; `House.tsx` renders each room from its lamp into a 512² texture; blur grows with distance from the glass). Choreography: the father accuses and slams down the bills; she turns and pleads, then holds her head; he throws the plate at the glass; the youngest's palm on the glass; she slides down the wall; he walks out; the eldest walks in and puts his hand on her shoulder.
+  - **P1-18 voice:** all Chapter 01 words rewritten (`11-voice.md`): no catalogue codes, camera specs or fake forms; money seeded as "the third voice"; Phase 05 renamed **The Throne**.
+  - **P1-19 sigil v2:** stoic profile, coin-style, arms crossed, jacket; the loader zooms through the new eye position (43% 35%).
+  - **P1-20 cave v3:** I born (mother, child, the first light) · II watched (a child in a frame, ten eyes) · III the house (roof split, coins falling, the eldest holding the youngest) · IV the mark (hand stencil with the kada gap) · V the throne (one seated above many fallen, crescent moon).
+  - Benches: `?lab=fig` (every pose in profile, `&who=mother|child|toddler`), `?lab=pic` (the five paintings flat).
+
+- **2026-12-09 late** — creator: mouse look felt locked (now ±20° yaw / ±11° pitch, eased); the hands beat now has the CAMERA pan down to the hands (arms anchored to the body, not the head), hold while the small hand grips, then lift to the height marks so the joined hands lead out of frame; the mirror arm wears a black hoodie sleeve pushed up to mid-forearm (`useArm(age, { sleeve })`). He says the sigil v2 looks worse than v1: to be redone next session (see the handover).
+
+- **2026-12-09 evening (Claude chat, cloud workspace)** — creator feedback on v1: the Gujarati line was cut (fixed: the text now fits the pane); remove graphs and callouts (done: Chapter 01 keeps statements, subtitles, two context cards and one note per scene; no charts, counters or labels); hands unnatural and the brother's hand not landing (done: baked skin regions + `SkinMaterial`; the hands beat re-timed and centred so the small hand rises into frame and grips); grim not pitch-black rooms with real objects (done: Blender prop kit `p1-props.glb`, textured walls/floor/ceiling, tube lights, raised ambient floor). Still open from his notes: the mirror's reflected arm reads pale through the fog.
 
 **Resume rule:** if `git status` shows many modified files right after a session starts, a rewind probably happened. Compare against `HEAD` before doing anything.
 
@@ -266,10 +297,13 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - [x] P1-08 gallery room (roomKit: wainscot/rails/baseboard/cornice/pilasters/coffers/skylights/door casing, triplanar plaster/wood/parquet; moonlight sun with beam shadows; warm picture lights with brass hoods; photos centred in 6 m bays; hall height 10.5 m)
 - [x] P1-09 choreography, cabinet, physics (the almirah: medals on ribbons as damped pendulums, trophies, framed certificates, shields, rattling glass, kicked by flashes and footfalls; photographers' profile silhouettes fire each flash; prints develop when flashed; catalogue numbers + ages on every photo; bar chart + margin note at the almirah; gallery 8 → 9 units)
 - [x] P1-10 eyes v2 (wall-set quads with skin sockets; 5 styles; pupils track the camera with saccades; 12–80 cm + giants up to 2.2 m; five opening waves; some weep blood; placements avoid frames/pilasters/rail/door/beams. Sound motif still with P1-16)
-- [x] P1-11 house legible (context card 'home · age 7–12 · the eldest'; the argument as Gujarati shadow-words on the frosted panes + subtitles with translations; money chart + roles web + margin notes from P1-14. Still open: 3D MPFB figures behind the glass instead of SDF silhouettes, intelligible voices with P1-16)
+- [x] P1-11 house legible (context card; the argument as Gujarati shadow-words + subtitles; money chart + roles web + margin notes; **2026-12-09: real posed MPFB bodies cast the shadows** — see the session log. Still open: intelligible voices with P1-16)
 - [x] P1-12 height marks + hands (marks + brother column ✓; real child arm with the kada and the baby brother's real hand reaching for his finger ✓)
 - [x] P1-13 steamed mirror (bathroom, locked camera with zero-velocity arrival, canvas wipe-mask fog shader, generated teen reflection, drips; hand mesh upgrade comes with P1-01)
 - [x] P1-14 infographics layer (age ruler with per-scene spans; margin notes; drawn charts: recognition-by-age bars, family-money line, 'the eldest' role web; content in src/content/info.ts. Remaining density ideas: catalogue numbers on gallery plaques, redaction bars, more charts in Phases 02–05)
 - [ ] P1-15 threshold polish
 - [ ] P1-16 sound pass
 - [ ] P1-17 lock check
+- [x] P1-18 voice: Chapter 01 text rewritten (2026-12-09, `docs/11-voice.md`)
+- [x] P1-19 sigil v2: stoic coin profile (2026-12-09) — creator to confirm the likeness
+- [x] P1-20 cave v3: paintings tell the new arc, ending on the throne (2026-12-09)
