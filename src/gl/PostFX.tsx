@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Color, Fog, HalfFloatType, type DirectionalLight, type HemisphereLight } from 'three'
 import { LOOK_DIMS, LOOK_INDEX as I } from '../content/looks'
 import { film, useUI } from '../engine/director'
+import { TIER_FX } from '../engine/quality'
 import { env, fx, sceneLights } from '../engine/fx'
 import { fogTrack, lookTrack } from '../scenes'
 import { sharedUniforms } from './materials/painted'
@@ -116,13 +117,17 @@ export function PostFX() {
     sharedUniforms.uTime.value = film.clock
 
     // post uniforms
-    const radiusCap = quality >= 3 ? 5 : quality === 2 ? 3 : 2
-    P.paint.set(quality === 0 ? 0 : L[I.paint], Math.min(L[I.paintRadius], radiusCap))
+    // Tier ladder (engine/quality.ts): Kuwahara radius cap / off, AO full / half / off.
+    // Only uniforms, enabled and halfRes change, so no shader recompiles mid-film.
+    const tier = TIER_FX[quality]
+    P.paint.set(tier.paint ? L[I.paint] : 0, Math.min(L[I.paintRadius], tier.paintRadius))
     P.bloom.intensity = L[I.bloom]
-    P.ao.enabled = L[I.ao] > 0.01
+    P.ao.enabled = tier.ao !== 'off' && L[I.ao] > 0.01
     P.ao.configuration.intensity = L[I.ao]
     P.ao.configuration.aoRadius = L[I.aoRadius]
-    P.ao.configuration.halfRes = quality < 3
+    // Assign only on change: N8AO reallocates its targets when halfRes flips.
+    const half = tier.ao === 'half'
+    if (P.ao.configuration.halfRes !== half) P.ao.configuration.halfRes = half
     P.ink.set(L[I.ink], L[I.inkColor], L[I.inkColor + 1], L[I.inkColor + 2], L[I.inkFar], Math.max(1, dpr * 0.9))
     const g = P.grade
     g.u('uExposure').value = L[I.exposure] + fx.exposure

@@ -2,13 +2,15 @@
 //   yarn shots                      -> every scene's start + middle
 //   yarn shots 0,1.5,3.2            -> specific film times
 //   URL=http://localhost:4173 yarn shots   (default: dev server on :5173)
+//   Q=1 yarn shots 6                 -> force quality tier 1 (see docs/quality-tiers.md)
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const OUT = fileURLToPath(new URL('./out/', import.meta.url))
 mkdirSync(OUT, { recursive: true })
-const URL_ = (process.env.URL || 'http://localhost:5173') + '/?debug'
+// Q=0..3 forces a quality tier (?q=) and freezes auto changes, for per-tier measuring.
+const URL_ = (process.env.URL || 'http://localhost:5173') + '/?debug' + (process.env.Q ? `&q=${process.env.Q}` : '')
 const W = Number(process.env.W || 1600), H = Number(process.env.H || 900)
 
 // Chromium launch flags per OS. Windows: ANGLE on D3D11 (the native, fastest GPU path).
@@ -17,6 +19,8 @@ const isLinux = process.platform === 'linux'
 const gpuArgs = ['--enable-gpu', '--ignore-gpu-blocklist', '--use-gl=angle', isLinux ? '--use-angle=gl' : '--use-angle=d3d11']
 // Hybrid laptops (Intel iGPU + RTX): ask Chromium for the high-performance adapter, else it picks the iGPU.
 if (!isLinux) gpuArgs.push('--force_high_performance_gpu')
+// UNCAP=1 lifts vsync and the frame-rate limit so the fps reading shows real GPU headroom (perf tests only).
+if (process.env.UNCAP) gpuArgs.push('--disable-gpu-vsync', '--disable-frame-rate-limit')
 // PRIME offload vars only mean something on Linux; elsewhere pass the env through unchanged.
 const gpuEnv = isLinux
   ? { __NV_PRIME_RENDER_OFFLOAD: '1', __GLX_VENDOR_LIBRARY_NAME: 'nvidia', __EGL_VENDOR_LIBRARY_FILENAMES: '/usr/share/glvnd/egl_vendor.d/10_nvidia.json' }
