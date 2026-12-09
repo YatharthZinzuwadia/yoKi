@@ -31,8 +31,10 @@ export const fx = {
 // The light count never changes; the current scene sets these each frame.
 
 export const env = {
-  hemiSky: [0.05, 0.05, 0.06] as [number, number, number],
-  hemiGround: [0.01, 0.01, 0.012] as [number, number, number],
+  // the ambient floor of every scene: low enough to stay grim, high enough that no room
+  // goes pitch black (creator, 2026-12-09)
+  hemiSky: [0.11, 0.1, 0.095] as [number, number, number],
+  hemiGround: [0.035, 0.03, 0.026] as [number, number, number],
   hemiIntensity: 1,
   sunDir: [0.3, 1, 0.2] as [number, number, number],
   sunColor: [1, 0.95, 0.85] as [number, number, number],
@@ -41,8 +43,8 @@ export const env = {
   sunTarget: [0, 0, 0] as [number, number, number],
 
   reset() {
-    this.hemiSky[0] = 0.05; this.hemiSky[1] = 0.05; this.hemiSky[2] = 0.06
-    this.hemiGround[0] = 0.01; this.hemiGround[1] = 0.01; this.hemiGround[2] = 0.012
+    this.hemiSky[0] = 0.11; this.hemiSky[1] = 0.1; this.hemiSky[2] = 0.095
+    this.hemiGround[0] = 0.035; this.hemiGround[1] = 0.03; this.hemiGround[2] = 0.026
     this.hemiIntensity = 1
     this.sunIntensity = 0
   },

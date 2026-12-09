@@ -22,7 +22,7 @@
 //    wipes, the fog's alpha drops and you see the sharp reflection — hand included.
 
 import { useEffect, useMemo } from 'react'
-import { CanvasTexture, DoubleSide, Group, LinearFilter, Matrix4, RepeatWrapping, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, type Bone } from 'three'
+import { CanvasTexture, Group, LinearFilter, Matrix4, RepeatWrapping, ShaderMaterial, SRGBColorSpace, Vector2, Vector3, type Bone } from 'three'
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { audio } from '../../audio/engine'
 import type { SceneRange } from '../../content/film'
@@ -35,6 +35,7 @@ import { makeDust } from '../../gl/parts/Dust'
 import { mixPose, newPose, POSES, preloadArms, useArm } from '../../gl/parts/arm'
 import { sepiaPortrait, useImage } from '../../gl/parts/images'
 import { painted } from '../../gl/materials/painted'
+import { preloadProps, Prop } from '../../gl/parts/propKit'
 import { WORDMARK } from '../../ui/sigil/paths'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -52,6 +53,7 @@ const EYE = { x: 0.03, y: 1.5, dz: 0.5 }
 const REFL_DEPTH = 0.55
 
 preloadArms(['teen'])
+preloadProps()
 
 /** Wordmark strokes as 2D polylines in mask-canvas pixels, with arc lengths. */
 function buildStrokes() {
@@ -169,13 +171,13 @@ function Name({ range: r }: { range: SceneRange }) {
   )
   const tiles = useMemo(() => painted({ map: tileTexture(), roughness: 0.25, bands: 0.06 }), [])
   const porcelain = useMemo(() => painted({ color: '#e8e6e0', roughness: 0.2, bands: 0.08, rim: [1, 0.9, 0.8, 0.2] }), [])
-  const steel = useMemo(() => painted({ color: '#b8bcc0', roughness: 0.25, metalness: 1 }), [])
   const frameMat = useMemo(() => painted({ color: '#2a2622', roughness: 0.5, bands: 0.08 }), [])
   const steam = useMemo(() => makeDust({ count: 700, center: [GLASS.center.x, 1.3, GLASS.center.z + 1.0], size: [2.2, 1.6, 1.8], seed: 31, brightness: 2.2, pointSize: 2.2 }), [])
 
   // the real arm, and its mirror image living behind the glass
-  const arm = useArm('teen')
-  const mirrorArm = useArm('teen')
+  // fourteen, in a black hoodie with the sleeve shoved up: the writing hand is a person
+  const arm = useArm('teen', { sleeve: '#1b1a1d' })
+  const mirrorArm = useArm('teen', { sleeve: '#1b1a1d' })
   const mirrorWorld = useMemo(() => {
     const g = new Group()
     const zm = GLASS.center.z
@@ -293,7 +295,7 @@ function Name({ range: r }: { range: SceneRange }) {
 
     // one warm bulb above the mirror, its reflection behind the glass, and the bounce off the tiles
     const zm = GLASS.center.z
-    sceneLights.push(GLASS.center.x, GLASS.center.y + 0.62, zm + 0.42, 4.5, 1, 0.8, 0.55, 2.6 * bulb)
+    sceneLights.push(GLASS.center.x, GLASS.center.y + 0.62, zm + 0.12, 4.5, 1, 0.8, 0.55, 2.6 * bulb)
     sceneLights.push(GLASS.center.x, GLASS.center.y + 0.62, zm - 0.42, 3.0, 1, 0.8, 0.55, 1.6 * bulb)
     sceneLights.push(GLASS.center.x + 0.4, 0.9, zm + 1.2, 3.5, 0.9, 0.85, 0.78, 0.8 * bulb)
     setAnchor('p1.glass', GLASS.center.x + GLASS.w / 2 - 0.05, GLASS.center.y + GLASS.h / 2 - 0.06, zm)
@@ -382,17 +384,16 @@ function Name({ range: r }: { range: SceneRange }) {
           <boxGeometry args={[w, h, 0.03]} />
         </mesh>
       ))}
-      {/* the sink and tap below the mirror; a bare bulb above */}
-      <mesh material={porcelain} position={[cx, g.center.y - g.h / 2 - 0.32, z + 0.26]}>
-        <boxGeometry args={[0.62, 0.14, 0.46]} />
-      </mesh>
-      <mesh material={steel} position={[cx, g.center.y - g.h / 2 - 0.18, z + 0.1]} rotation-x={Math.PI / 2}>
-        <cylinderGeometry args={[0.012, 0.012, 0.16, 10]} />
-      </mesh>
-      <mesh position={[cx, g.center.y + 0.62, z + 0.42]}>
-        <sphereGeometry args={[0.045, 16, 12]} />
-        <meshBasicMaterial color="#ffd9a0" toneMapped={false} side={DoubleSide} />
-      </mesh>
+      {/* the bathroom, from the prop kit (tools/blender/props_p1.py): a wall-hung basin with
+          its pillar tap under the mirror, a glass shelf (toothbrushes, soap), the geyser high
+          on the wall, a towel on its rail, the bucket and mug on the floor, a bare bulb above */}
+      <Prop name="basin" position={[cx, g.center.y - g.h / 2 - 0.2, z]} />
+      <Prop name="shelf" position={[cx, g.center.y - g.h / 2 - 0.05, z]} />
+      <Prop name="geyser" position={[cx + 0.82, 2.1, z]} />
+      <Prop name="towel_rail" position={[cx + 1.19, 1.35, z + 0.8]} rotation-y={-Math.PI / 2} />
+      <Prop name="bucket" position={[cx - 0.62, -0.05, z + 0.45]} rotation-y={0.4} />
+      <Prop name="switchboard" position={[cx - 0.78, 1.25, z]} />
+      <Prop name="bulb_holder" position={[cx, g.center.y + 0.62, z]} />
       <primitive object={steam} />
       <primitive object={arm.root} />
     </SceneRoot>
