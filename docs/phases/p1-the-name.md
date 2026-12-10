@@ -45,7 +45,7 @@ The ghodiyu is his **first throne**: a whole household bowing to a child on a sm
 
 ### The room
 
-- A middle-class **Ahmedabad** home (city confirmed by the creator, 2026-12-10), 1990s–2000s (era `RECONSTRUCTION`). Stone floor, a tube light, a **zero-watt bulb** for nights, a ceiling fan, a steel almirah, a small home **mandir** with a diya, a **wedding photograph** of the young parents on the wall, a doorway with a cloth curtain into the parents' room and kitchen.
+- A middle-class **Ahmedabad** home (city confirmed by the creator, 2026-12-10), **early 2000s**: he was born in **2002**, so this is 2002–2008 (confirmed by the creator, 2026-12-10). Stone floor, a tube light, a **zero-watt bulb** for nights, a ceiling fan, a steel almirah, a small home **mandir** with a diya, a **wedding photograph** of the young parents on the wall, a doorway with a cloth curtain into the parents' room and kitchen.
 - The **ghodiyu**: turned teak, painted lacquer bands, small brass bells (*ghughra*) on the frame that ring with each swing, a sheet tied as a hammock inside.
 - The **TV**: a boxy CRT on a lace-covered stand. It is the **key light** of the scene (blue-white, flickering with whatever is playing), replacing the cave's warm filament as the light the creator liked. Its picture is generic 90s cartoons and serials (original, no copyrighted footage).
 - **Drips (kept from the cave):** the kitchen tap drips into a steel bucket, pitched and echoing. In the quiet after every fight, it is the only sound left.
@@ -57,7 +57,7 @@ The ghodiyu is his **first throne**: a whole household bowing to a child on a sm
    - Hands keep entering frame with **food** (penda, a spoon of shiro, a biscuit), **toys** (a rattle, a tin car, a plastic phone) and a thin **gold chain** put on him.
    - Grandmother presses a **black kajal dot** (*nazar no tiko*) onto his cheek to guard the pretty child from envious eyes. It is the first mark of the gaze, years before the eyes in the gallery walls.
    - A relative's camera flashes. His young, beautiful parents pose on either side of the cradle and smile.
-   - Spoken lines (subtitled): `કેવો રૂપાળો છે!` / *how handsome he is!* and `આપણો રાજા` / *our little king*. Gujarati to be checked by the creator.
+   - Spoken lines (subtitled): `કેવો રૂપાળો છે!` / *how handsome he is!* and `આપણો રાજા` / *our little king*. Gujarati confirmed by the creator.
 2. **The other room (back swings).** `MEMORY` (fights happened in other rooms, sometimes in view; creator, 2026-12-10: **sometimes physical, and both sides had abusive tendencies**), staging `COMPOSITE`
    - Through the doorway, past the curtain: the young parents fight, shown **in full**, as people, not only as voices and shadows. The father is hard-faced and loud. The mother shouts back, crying.
    - A steel thali is swept off the table. Food spills across the stone floor, which in an orthodox home is its own violence. The plate rolls into the front room and spins to a stop under the cradle (physics).
@@ -145,7 +145,7 @@ The last vignette is the night. The TV, left on low, is switched off. Its pictur
 
 ## 01.4 — The house of frosted glass
 
-> **2026-12-10:** the ghodiyu (01.1) now shows the first fights, ages 0–6. The house is the same home, years later (7–12): the fights are older and worse, and he is no longer in the cradle but standing between them. The grandparents lived in the same house; whether they still appear here is an open question for the creator.
+> **2026-12-10:** the ghodiyu (01.1) now shows the first fights, ages 0–6. The house is the same home, years later (7–12): the fights are older and worse, and he is no longer in the cradle but standing between them. The grandparents have **always lived with the family, to this day** (creator, 2026-12-10), so they are present in the house too: the grandmother near the mandir or the kitchen, the grandfather in his chair, both hearing everything.
 
 - **What we see:**
   - The empty frame **grows** into a doorway, and we step through into a corridor of frosted glass panes: a home seen from inside a child's height. The camera drops lower, to child eye level.
