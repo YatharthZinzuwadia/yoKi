@@ -4,7 +4,7 @@
 // ── age ruler ─────────────────────────────────────────────────────────────────
 /** Which years of his life each scene is about (the ruler highlights this span). */
 export const AGE_SPANS: { scene: string; from: number; to: number; label: string }[] = [
-  { scene: 'p1.cave', from: 0, to: 15, label: '0–15 · told in ochre' },
+  { scene: 'p1.ghodiyu', from: 0, to: 6, label: '0–6 · the first throne' },
   { scene: 'p1.frame', from: 9, to: 9, label: 'age 9 · the portfolio' },
   { scene: 'p1.gallery', from: 4, to: 13, label: 'ages 4–13 · being seen' },
   { scene: 'p1.house', from: 7, to: 12, label: 'ages 7–12 · home' },
@@ -26,7 +26,7 @@ export interface MarginNote {
 }
 // at most one short note per scene (docs/11-voice.md)
 export const MARGINALIA: MarginNote[] = [
-  { scene: 'p1.cave', from: 2.9, to: 4.1, text: 'a child learns what he is worth from where the light falls.', x: 70, y: 74, rot: -2 },
+  { scene: 'p1.ghodiyu', from: 4.0, to: 4.95, text: 'mom wiped her cheeks before every photo. I learned to smile from her.', x: 66, y: 74, rot: -2 },
   { scene: 'p1.frame', from: 1.0, to: 2.3, text: 'chin up. hands in pockets. don’t blink.', x: 66, y: 70, rot: 2.5 },
   { scene: 'p1.gallery', from: 1.2, to: 2.6, text: 'every flash felt like being loved. I learned to earn it.', x: 68, y: 76, rot: 2 },
   // the seed of the hunger that drives the rest of the film (money, then power)

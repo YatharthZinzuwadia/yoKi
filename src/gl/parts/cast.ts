@@ -12,7 +12,7 @@
 import { useLoader } from '@react-three/fiber'
 import { useMemo } from 'react'
 import {
-  CanvasTexture, Color, DoubleSide, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2, type Material, type Mesh, type Object3D, type SkinnedMesh, type Texture,
+  CanvasTexture, Color, DoubleSide, Group, Matrix4, Quaternion, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2, Vector3, type Material, type Mesh, type Object3D, type SkinnedMesh, type Texture,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -205,6 +205,10 @@ function material(who: string, name: string, dye: Record<string, string> | undef
 
 const WOMEN = new Set<string>(['mother', 'grandmother', 'sukki', 'panditaein', 'shivi', 'her'])
 
+// scratch for the arm solver (synchronous, so sharing is safe)
+const _S = new Vector3(), _E = new Vector3(), _W = new Vector3(), _T = new Vector3(), _P = new Vector3(), _q = new Quaternion(), _qp = new Quaternion()
+const _down = new Vector3(0, -0.25, 0)
+
 // ── building people ───────────────────────────────────────────────────────────────────────
 const url = (n: string) => `${import.meta.env.BASE_URL}models/cast/${n}.glb`
 /** The GLBs are meshopt-compressed (tools/cast/pack.mjs). */
@@ -217,6 +221,15 @@ export interface CastFigure extends Figure {
   face(e: Expression, k: number): void
   /** Multiply the eyelids' own blinking (0 = a stare; corpses, the king). */
   blink: number
+  /** Finger curl per hand, 0 open … 1 fist (kept until changed). */
+  grip: { l: number; r: number }
+  /**
+   * After posing: bend one arm so its wrist reaches a world point (two-bone IK), by weight k.
+   * The elbow falls toward `pole` (world direction, default down and outward).
+   */
+  reach(side: 'l' | 'r', target: Vector3, k?: number, pole?: Vector3): void
+  /** Put an object in a hand: its +Y runs through the fist (a stick), +Z out of the palm. */
+  hold(ob: Object3D, side: 'l' | 'r'): void
   /** The meshes by material name (to hide a garment, bloody a shirt…). */
   parts: Record<string, Mesh>
 }
@@ -258,6 +271,61 @@ export function buildCast(src: Object3D, who: CastName, o: CastOpts = {}): CastF
       acting.push({ mesh, dict: mesh.morphTargetDictionary })
     }
   })
+  // ── hands: finger curl, holders, reaching ──
+  fig.grip = { l: 0.25, r: 0.25 }
+  const bone = (n: string) => fig.root.getObjectByName(n)!
+  const wpos = (o: Object3D) => o.getWorldPosition(new Vector3())
+  fig.root.updateMatrixWorld(true)
+  const hands = (['l', 'r'] as const).map((s) => {
+    const hand = bone(`hand_${s}`)
+    // the hand's own axes at rest: F along the fingers, U from pinky to index, N out of the palm
+    const F = wpos(bone(`middle_01_${s}`)).sub(wpos(hand)).normalize()
+    const U = wpos(bone(`index_01_${s}`)).sub(wpos(bone(`pinky_01_${s}`))).normalize()
+    const N = new Vector3().crossVectors(U, F).multiplyScalar(s === 'r' ? 1 : -1).normalize()
+    U.crossVectors(F, N).multiplyScalar(s === 'r' ? 1 : -1).normalize()
+    // every finger joint turns about the knuckle line, expressed in its own local space
+    const joints = ['index', 'middle', 'ring', 'pinky'].flatMap((f) => [1, 2, 3].map((i) => bone(`${f}_0${i}_${s}`))).concat([2, 3].map((i) => bone(`thumb_0${i}_${s}`))).filter(Boolean)
+    const curl = joints.map((b, i) => {
+      const axis = new Vector3().crossVectors(F, N).normalize().applyQuaternion(b.getWorldQuaternion(new Quaternion()).invert())
+      return { b, axis, rest: b.quaternion.clone(), max: i >= 12 ? 0.6 : 1.45 }
+    })
+    const holder = new Group()
+    // the palm's centre, where a fist closes round a handle
+    const centre = wpos(bone(`middle_01_${s}`)).lerp(wpos(hand), 0.18).addScaledVector(N, 0.032)
+    const X = new Vector3().crossVectors(U, N)
+    const worldQ = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(X, U, N))
+    holder.quaternion.copy(hand.getWorldQuaternion(new Quaternion()).invert().multiply(worldQ))
+    holder.position.copy(hand.worldToLocal(centre))
+    hand.add(holder)
+    return { s, curl, holder }
+  })
+  fig.hold = (ob, side) => void hands[side === 'l' ? 0 : 1].holder.add(ob)
+  const turn = (b: Object3D, from: Vector3, to: Vector3) => {
+    _q.setFromUnitVectors(from.normalize(), to.normalize())
+    b.getWorldQuaternion(_qp)
+    _q.multiply(_qp)
+    b.quaternion.copy(b.parent!.getWorldQuaternion(_qp).invert().multiply(_q))
+    b.updateMatrixWorld(true)
+  }
+  fig.reach = (side, target, k = 1, pole) => {
+    if (k <= 0.001) return
+    const up = bone(`upperarm_${side}`), lo = bone(`lowerarm_${side}`), ha = bone(`hand_${side}`)
+    up.getWorldPosition(_S); lo.getWorldPosition(_E); ha.getWorldPosition(_W)
+    const a = _S.distanceTo(_E), b = _E.distanceTo(_W)
+    _T.copy(_W).lerp(target, Math.min(1, k)).sub(_S)
+    const d = Math.min(_T.length(), (a + b) * 0.995)
+    _T.normalize()
+    // the elbow: on the circle the two bone lengths allow, at the side nearest the pole
+    if (pole) _P.copy(pole)
+    else _P.copy(_E).sub(_S).add(_down)
+    _P.addScaledVector(_T, -_P.dot(_T)).normalize()
+    const x = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x))
+    const elbow = new Vector3().copy(_S).addScaledVector(_T, x).addScaledVector(_P, h)
+    const wrist = new Vector3().copy(_S).addScaledVector(_T, d)
+    turn(up, _E.sub(_S), elbow.clone().sub(_S))
+    lo.getWorldPosition(_E); ha.getWorldPosition(_W)
+    turn(lo, _W.sub(_E), wrist.sub(_E))
+  }
   const state: Record<string, number> = {}
   const write = (e: string, k: number) => {
     for (const { mesh, dict } of acting) if (dict[e] !== undefined) mesh.morphTargetInfluences![dict[e]] = k
@@ -272,6 +340,7 @@ export function buildCast(src: Object3D, who: CastName, o: CastOpts = {}): CastF
   const pose = fig.poseM
   fig.poseM = (...a) => {
     pose(...a)
+    for (const h of hands) for (const c of h.curl) c.b.quaternion.copy(c.rest).multiply(_q.setFromAxisAngle(c.axis, c.max * fig.grip[h.s]))
     const t = film.clock + seed
     const period = 3.4 + Math.sin(seed * 7) * 0.9
     const k = (t % period) / 0.16

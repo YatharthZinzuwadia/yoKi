@@ -23,6 +23,8 @@ import { buildFigure, FIG, mixFigure, poseAt, preloadFigure, useFigureSource, wa
 // the jab whips, the slide down the wall settles) with the same keyed timing as before
 import { livePose } from '../../gl/motion/animator'
 import { painted, triSet } from '../../gl/materials/painted'
+import { preloadCast, useCast } from '../../gl/parts/cast'
+import { P } from '../poses'
 import { preloadProps, Prop } from '../../gl/parts/propKit'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -31,6 +33,7 @@ import { HOUSE } from './world'
 preloadArms(['child', 'baby'])
 preloadFigure()
 preloadProps()
+preloadCast(['grandmother', 'grandfather'])
 
 // ── frosted pane: real shadows of real bodies ───────────────────────────────
 // Behind each pane, a lamp stands 4 m deep in the room. The people in that room are posed
@@ -358,10 +361,21 @@ function HouseDressing() {
   )
 }
 
+/** The grandparents are always home: he sits by the wall and looks at nothing, she prays at the mandir. */
+const GRANDPA_AT = new Vector3(-HOUSE.halfW + 0.42, -0.4, -157.5), GRANDMA_AT = new Vector3(-HOUSE.halfW + 0.72, 0, -163.35)
+const FACE_IN = new Vector3(1, 0, 0.35).normalize(), FACE_SHRINE = new Vector3(-1, 0, -0.15).normalize()
+const SIT = { ...P.sitChair, spine_01: [0, 1, 0.12], spine_02: [0, 1, 0.2], neck_01: [0, 1, 0.4], headFwd: [0, -0.35, 1] } as const
+const PRAY = {
+  ...FIG.stand, neck_01: [0, 1, 0.35], headFwd: [0, -0.4, 1],
+  upperarm_r: [-0.2, -0.8, 0.5], lowerarm_r: [0.55, 0.7, 0.5], hand_r: [0.15, 1, 0.1], upperarm_l: [0.2, -0.8, 0.5], lowerarm_l: [-0.55, 0.7, 0.5], hand_l: [-0.15, 1, 0.1],
+} as const
+
 function House({ range: r }: { range: SceneRange }) {
+  const grandpa = useCast('grandfather', { seed: 11 }), grandma = useCast('grandmother', { seed: 12 })
   const heights = use(heightsPromise)
   const words = use(wordsPromise)
   const body = useFigureSource()
+  const stool = useMemo(() => painted({ color: '#5a3520', roughness: 0.55, tri: { set: triSet('wood049'), scale: 2.2, normal: 0.6, rough: 0.4 } }), [])
   const gl = useThree((st) => st.gl)
   // every pane: its glass material, and the room behind it — lamp camera, view texture, cast
   const panes = useMemo(
@@ -428,6 +442,10 @@ function House({ range: r }: { range: SceneRange }) {
     const p = trig.step(u)
     const k = film.clock
     const glow = smoothstep(0.4, 1.4, u) * (1 - smoothstep(5.2, 5.9, u))
+    livePose(grandpa, SIT, GRANDPA_AT, FACE_IN)
+    livePose(grandma, PRAY, GRANDMA_AT, FACE_SHRINE)
+    grandpa.face('sad', 0.6)
+    grandma.face('shut', 1)
     const T = tmp
     // facing helpers in pane space: +a (the viewer's right), −a, and toward the glass
     const faceA = (pn: (typeof panes)[number], s: number) => T.face.set(0, 0, pn.side * s)
@@ -588,6 +606,12 @@ function House({ range: r }: { range: SceneRange }) {
 
   return (
     <SceneRoot range={r}>
+      <primitive object={grandpa.root} />
+      <primitive object={grandma.root} />
+      {/* his stool */}
+      <mesh material={stool} position={[GRANDPA_AT.x - 0.02, 0.22, GRANDPA_AT.z]} castShadow>
+        <boxGeometry args={[0.42, 0.44, 0.42]} />
+      </mesh>
       <mesh material={floor} rotation-x={-Math.PI / 2} position={[0, 0, z0 - len / 2]} receiveShadow>
         <planeGeometry args={[W * 2, len + 2]} />
       </mesh>

@@ -24,22 +24,47 @@ export interface Statement {
 export const STATEMENTS: Statement[] = [
   // 01 THE NAME
   {
-    scene: "p1.cave",
-    from: 2.15,
-    to: 3.55,
+    scene: "p1.ghodiyu",
+    from: 0.45,
+    to: 1.4,
     text: "Before I had a name, the light already knew my face.",
   },
+  // the family's Gujarati, confirmed by the creator (2026-12-10)
   {
-    scene: "p1.cave",
-    from: 3.95,
-    to: 5.05,
+    scene: "p1.ghodiyu",
+    from: 1.6,
+    to: 2.3,
+    text: "કેવો રૂપાળો છે!",
+    tr: "how handsome he is!",
+    script: "gujarati",
+  },
+  {
+    scene: "p1.ghodiyu",
+    from: 3.7,
+    to: 4.25,
+    text: "આપણો રાજા",
+    tr: "our little king",
+    script: "gujarati",
+  },
+  {
+    scene: "p1.ghodiyu",
+    from: 6.35,
+    to: 7.3,
     text: "The first weight I learned to carry was the silence between two people.",
   },
   {
-    scene: "p1.cave",
-    from: 6.65,
-    to: 7.85,
-    text: "Others painted me first. The last painting on the wall is mine.",
+    scene: "p1.ghodiyu",
+    from: 7.75,
+    to: 8.45,
+    text: "ધીમે બોલ, છોકરો જાગી જશે.",
+    tr: "[whispered] quiet, the boy will wake up.",
+    script: "gujarati",
+  },
+  {
+    scene: "p1.ghodiyu",
+    from: 10.0,
+    to: 11.15,
+    text: "My first throne was a cradle. The whole house knelt to it, and fought behind it.",
   },
   {
     scene: "p1.gallery",
@@ -227,12 +252,12 @@ export const ANNOTATIONS: Annotation[] = [
   // Chapter 01 keeps only two quiet context cards (creator, 2026-12-09: no callouts, labels,
   // counters or graphs — the images and the few statements carry the meaning)
   {
-    scene: "p1.cave",
+    scene: "p1.ghodiyu",
     from: 0.25,
-    to: 2.2,
+    to: 1.5,
     anchor: "screen.context",
-    text: "I · the first wall",
-    sub: "older than memory",
+    text: "I · the first throne",
+    sub: "a house of five",
   },
   {
     scene: "p1.house",

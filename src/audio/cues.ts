@@ -6,9 +6,13 @@ import { sceneRange } from '../content/film'
 type Curve = { bed: string; scene: string; keys: [u: number, gain: number][] }
 
 const CURVES: Curve[] = [
-  // 01 — the cave: air + low drone; the gallery: crowd murmur; the house: room tone + hum
-  { bed: 'air', scene: 'p1.cave', keys: [[0, 0.5], [7, 0.55], [8, 0.3]] },
-  { bed: 'droneLow', scene: 'p1.cave', keys: [[0, 0.0], [2, 0.18], [8, 0.22]] },
+  // 01 — the ghodiyu: the television, the family's chatter, the quiet at night; the gallery: crowd murmur; the house: room tone + hum
+  { bed: 'tv', scene: 'p1.ghodiyu', keys: [[0, 0], [0.6, 0.2], [2.6, 0.12], [6.9, 0.12], [7.0, 0.5], [7.28, 0.5], [7.32, 0], [9.8, 0], [10, 0.2], [11.1, 0.22], [11.15, 0]] },
+  { bed: 'crowd', scene: 'p1.ghodiyu', keys: [[0, 0], [1.0, 0], [1.5, 0.22], [2.3, 0.2], [2.7, 0.05], [3.6, 0.06], [3.9, 0.22], [4.6, 0.2], [5, 0], [10, 0], [10.2, 0.16], [11, 0.12], [11.2, 0]] },
+  { bed: 'room', scene: 'p1.ghodiyu', keys: [[0, 0.1], [1, 0.16], [7, 0.16], [7.4, 0.34], [8.6, 0.34], [9, 0.16], [11.2, 0.1], [12, 0]] },
+  { bed: 'droneDark', scene: 'p1.ghodiyu', keys: [[0, 0], [4.8, 0], [5.6, 0.14], [6.4, 0.04], [7.5, 0.08], [8.5, 0.06], [8.8, 0], [12, 0]] },
+  { bed: 'droneLow', scene: 'p1.ghodiyu', keys: [[0, 0], [10.8, 0.02], [12, 0.22]] },
+  { bed: 'air', scene: 'p1.ghodiyu', keys: [[0, 0], [11.2, 0], [12, 0.3]] },
   { bed: 'droneLow', scene: 'p1.frame', keys: [[0, 0.22], [5, 0.28]] },
   { bed: 'air', scene: 'p1.frame', keys: [[0, 0.3], [5, 0.2]] },
   { bed: 'crowd', scene: 'p1.gallery', keys: [[0, 0], [1.5, 0.12], [6.0, 0.32], [8.0, 0.0]] },
@@ -16,11 +20,7 @@ const CURVES: Curve[] = [
   { bed: 'room', scene: 'p1.house', keys: [[0, 0.1], [1, 0.35], [5.2, 0.35], [6, 0.0]] },
   { bed: 'hum', scene: 'p1.house', keys: [[0, 0], [1, 0.08], [5.5, 0.08], [6, 0]] },
   { bed: 'droneDark', scene: 'p1.name', keys: [[0, 0], [1.5, 0.22], [5, 0.26], [6, 0.1]] },
-  // P1-16 — the cave breathes (its own room modes), and darkens under two of the paintings:
-  // III the house (hold 4.05) and V the throne (hold 6.95); steam hisses in the bathroom
-  { bed: 'cave', scene: 'p1.cave', keys: [[0, 0.15], [1.2, 0.35], [6.8, 0.42], [8, 0.2]] },
   { bed: 'cave', scene: 'p1.frame', keys: [[0, 0.2], [1.5, 0.05], [5, 0]] },
-  { bed: 'droneDark', scene: 'p1.cave', keys: [[0, 0], [3.3, 0], [4.05, 0.14], [5.0, 0.03], [6.3, 0.03], [6.95, 0.18], [8, 0.04]] },
   { bed: 'steam', scene: 'p1.name', keys: [[0, 0], [0.7, 0.22], [3.6, 0.2], [5.0, 0.06], [5.6, 0]] },
   // ── 02: daylight, then the wood and the court, the stage, the bedroom at night ─────────
   { bed: 'wind', scene: 'p2.paper', keys: [[0, 0.05], [0.6, 0.22], [5, 0.2]] },
