@@ -22,13 +22,13 @@ export const SPECS: { spec: SceneSpec; range: SceneRange }[] = RANGES.map((range
   spec: byId.get(range.id) ?? makePlaceholder(range, i),
 }))
 
-// ── camera track: [px,py,pz, ax,ay,az, fov, roll] ─────────────────────────
+// ── camera track: [px,py,pz, ax,ay,az, fov, roll, hand] ───────────────────
 export const cameraTrack = (() => {
   const keys: Key<number[]>[] = []
   for (const { spec, range } of SPECS) {
     spec.camera.forEach((k, idx) => {
       const t = range.start + k.u
-      const v = [...k.pos, ...k.at, k.fov ?? 55, k.roll ?? 0]
+      const v = [...k.pos, ...k.at, k.fov ?? 55, k.roll ?? 0, k.hand ?? 1]
       const prev = keys[keys.length - 1]
       // a key at exactly the same time as the previous scene's last key replaces it
       if (prev && Math.abs(prev.t - t) < 1e-6 && !(idx === 0 && k.cut)) keys.pop()

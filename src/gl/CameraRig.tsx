@@ -1,5 +1,19 @@
-// The one camera. Samples the global track, then adds the living layer:
-// a damped glance toward the cursor, breathing sway, and scene shake.
+// The one camera: his eyes.
+//
+// v2 (2026-12-10). The authored track says WHERE the eyes should be; this rig makes them move
+// like a person's instead of a dolly on rails:
+//  1. FOLLOW — position, aim point, field of view and roll chase the track through critically
+//     damped springs (Holden's exact damper: frame-rate independent, never overshoots). Key
+//     corners and scroll jerks are rounded off; a hidden cut or a jump snaps them.
+//  2. LEAD — the aim leans a little into the direction of travel (an operator looks where the
+//     body is going), and the head banks into turns (roll from the yaw rate).
+//  3. BODY — footsteps when the eyes travel at walking speed and height (a vertical bob at the
+//     step rate, a sway at half of it), a slow breath, and layered handheld noise on the
+//     rotation (rotation, not position, is what reads as "a person holding still").
+//  4. SHAKE — fx.shake drives band-limited noise instead of sines (smooth, never periodic;
+//     after Eiserloh, "Juicing Your Cameras With Math", GDC 2016).
+//  5. GLANCE — the cursor turns the head (damped), as before.
+// Every layer is scaled by the key's `hand` (0 = locked off) and off for reduced motion.
 
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
@@ -7,7 +21,7 @@ import { MathUtils, Quaternion, Vector3, type PerspectiveCamera } from 'three'
 import { view } from '../engine/anchors'
 import { film } from '../engine/director'
 import { fx } from '../engine/fx'
-import { damp, easeInOutCubic, smoothstep } from '../engine/math'
+import { clamp, damp, easeInOutCubic, smoothstep } from '../engine/math'
 import { cameraTrack } from '../scenes'
 
 export const pointer = { x: 0, y: 0 }
@@ -19,15 +33,52 @@ const AUTHORED_ASPECT = 16 / 9
 const MAX_YAW = MathUtils.degToRad(20)
 const MAX_PITCH = MathUtils.degToRad(11)
 
+// spring half-lives (seconds): the body lags the track a touch more than the eyes' aim
+const HL_POS = 0.16
+const HL_AT = 0.11
+const HL_FOV = 0.22
+const HL_ROLL = 0.2
+/** Seconds of travel the aim leads by, and the most it may lead (metres). */
+const LEAD = 0.22
+const LEAD_MAX = 0.7
+/** Metres per step and bob sizes (metres / radians) at a full walking gait. */
+const STEP = 0.72
+const BOB_Y = 0.016
+const BOB_X = 0.009
+const BOB_PITCH = 0.006
+
+/** Holden's critically damped spring on one value; state in s[0] (x), s[1] (v). */
+function spring(s: Float32Array, i: number, goal: number, halflife: number, dt: number) {
+  const y = (4 * Math.LN2) / Math.max(1e-4, halflife) / 2
+  const j0 = s[i] - goal
+  const j1 = s[i + 1] + j0 * y
+  const e = Math.exp(-y * dt)
+  s[i] = e * (j0 + j1 * dt) + goal
+  s[i + 1] = e * (s[i + 1] - j1 * y * dt)
+  return s[i]
+}
+
+/** Smooth band-limited noise in about [-1, 1]: three incommensurate sines per channel. */
+const noise = (t: number, seed: number) =>
+  0.52 * Math.sin(t * 1.13 + seed) + 0.31 * Math.sin(t * 2.37 + seed * 1.7) + 0.17 * Math.sin(t * 4.91 + seed * 2.9)
+
 export function CameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const scene = useThree((s) => s.scene)
-  const sample = useRef<number[]>(new Array(8).fill(0))
-  const state = useRef({ yaw: 0, pitch: 0, lastFov: 0, lastAspect: 0 })
+  const sample = useRef<number[]>(new Array(9).fill(0))
+  const state = useRef({ yaw: 0, pitch: 0, lastFov: 0, lastAspect: 0, lastT: NaN, step: 0, walk: 0, bank: 0, yawPrev: NaN })
+  // spring state: [x, v] pairs for px py pz ax ay az fov roll
+  const sp = useRef(new Float32Array(16))
+  const prevGoal = useRef(new Vector3())
+  // previous raw track sample and its smoothed velocity per channel (for the feed-forward)
+  const prevS = useRef(new Float32Array(8))
+  const goalVel = useRef(new Float32Array(8))
+  const lead = useRef(new Vector3())
   const pos = useRef(new Vector3())
   const at = useRef(new Vector3())
   const q = useRef(new Quaternion())
   const axis = useRef(new Vector3())
+  const tmp = useRef(new Vector3())
 
   useEffect(() => {
     view.camera = camera
@@ -44,46 +95,116 @@ export function CameraRig() {
     const s = cameraTrack.sampleArray(film.t, sample.current)
     const st = state.current
     const dt = film.dt
-    pos.current.set(s[0], s[1], s[2])
-    at.current.set(s[3], s[4], s[5])
-
-    // breathing (sub-centimetre) + shake
     const k = film.clock
-    const breathe = reduced ? 0 : 1
-    pos.current.y += Math.sin(k * 1.05) * 0.006 * breathe
-    pos.current.x += Math.sin(k * 0.53 + 1.3) * 0.004 * breathe
-    if (fx.shake > 0) {
-      const a = fx.shake
-      pos.current.x += (Math.sin(k * 47.1) + Math.sin(k * 23.3)) * a * 0.5
-      pos.current.y += (Math.sin(k * 41.7 + 2) + Math.sin(k * 19.1)) * a * 0.5
+    const S = sp.current
+    const hand = reduced ? 0 : clamp(s[8], 0, 4)
+
+    // ── 1. FOLLOW (snap on a hidden cut, a nav jump, or the first frame) ─────────────────
+    const jump = Number.isNaN(st.lastT) || Math.abs(film.t - st.lastT) > 0.5 || cameraTrack.crossesCut(st.lastT, film.t)
+    st.lastT = film.t
+    if (jump) {
+      for (let i = 0; i < 8; i++) {
+        S[i * 2] = s[i]
+        S[i * 2 + 1] = 0
+      }
+      prevGoal.current.set(s[0], s[1], s[2])
+      lead.current.set(0, 0, 0)
+      st.yawPrev = NaN
+      for (let i = 0; i < 8; i++) {
+        prevS.current[i] = s[i]
+        goalVel.current[i] = 0
+      }
     }
+    // a critically damped spring trails a moving goal by about half-life / ln2 seconds; aim it
+    // that far ahead along the goal's own velocity, so it only rounds off the corners (key
+    // changes, scroll jerks) instead of dragging the eyes behind the path (into walls)
+    for (let i = 0; i < 8; i++) {
+      goalVel.current[i] = damp(goalVel.current[i], (s[i] - prevS.current[i]) / Math.max(dt, 1e-3), 12, dt)
+      prevS.current[i] = s[i]
+    }
+    const ff = (i: number, hl: number) => s[i] + goalVel.current[i] * (hl / Math.LN2) * 0.85
+    for (let i = 0; i < 3; i++) spring(S, i * 2, ff(i, HL_POS), HL_POS, dt)
+    for (let i = 3; i < 6; i++) spring(S, i * 2, ff(i, HL_AT), HL_AT, dt)
+    spring(S, 12, ff(6, HL_FOV), HL_FOV, dt)
+    spring(S, 14, ff(7, HL_ROLL), HL_ROLL, dt)
+    pos.current.set(S[0], S[2], S[4])
+    at.current.set(S[6], S[8], S[10])
+
+    // ── 2. LEAD: the aim leans into the travel (velocity of the authored path) ────────────
+    const vel = tmp.current.set(s[0], s[1], s[2]).sub(prevGoal.current).divideScalar(Math.max(dt, 1e-3))
+    prevGoal.current.set(s[0], s[1], s[2])
+    vel.multiplyScalar(LEAD)
+    if (vel.length() > LEAD_MAX) vel.setLength(LEAD_MAX)
+    lead.current.x = damp(lead.current.x, vel.x, 3, dt)
+    lead.current.y = damp(lead.current.y, vel.y * 0.4, 3, dt)
+    lead.current.z = damp(lead.current.z, vel.z, 3, dt)
+    if (!reduced) at.current.add(lead.current)
+
+    // ── 3. BODY: footsteps at walking speed and eye height, breath, handheld noise ────────
+    const speed = Math.hypot(S[1], S[5]) // horizontal speed of the eyes (m/s)
+    const eyeHeight = smoothstep(0.5, 1.0, pos.current.y - 0) * (1 - smoothstep(2.4, 3.4, pos.current.y))
+    const walking = smoothstep(0.15, 0.55, speed) * (1 - smoothstep(2.8, 5, speed)) * eyeHeight
+    st.walk = damp(st.walk, walking, 4, dt)
+    st.step += (speed * dt) / STEP * Math.PI
+    const w = st.walk * hand
+    // the head drops on each footfall (twice per stride) and sways over the planted foot
+    pos.current.y += -Math.abs(Math.sin(st.step)) * BOB_Y * w + BOB_Y * 0.5 * w
+    const sway = Math.sin(st.step * 0.5) * BOB_X * w
+    // breath: ~14 a minute, a few millimetres
+    pos.current.y += Math.sin(k * 1.47) * 0.004 * hand
+
+    camera.position.copy(pos.current)
+    camera.up.set(0, 1, 0)
+    camera.lookAt(at.current)
+    // sideways sway in camera space (so it is always "left-right of my eyes")
+    camera.translateX(sway)
 
     // entry transition (P1-02): start 4.5 m back and 0.9 m up in darkness, glide into the first key
     if (film.intro < 1) {
       const e = 1 - easeInOutCubic(film.intro)
-      pos.current.z += 4.5 * e
-      pos.current.y += 0.9 * e
-      at.current.y -= 0.6 * e
+      camera.position.z += 4.5 * e
+      camera.position.y += 0.9 * e
       fx.black += 1 - smoothstep(0.2, 0.85, film.intro)
     }
-    camera.position.copy(pos.current)
-    camera.up.set(0, 1, 0)
-    camera.lookAt(at.current)
 
-    // damped glance toward the cursor; an ease curve keeps small hand movements subtle and
-    // lets the edges of the screen turn the head fully
+    // bank into turns: roll against the yaw rate of the view direction
+    const fwd = tmp.current.subVectors(at.current, pos.current)
+    const yaw = Math.atan2(fwd.x, fwd.z)
+    let yawRate = 0
+    if (!Number.isNaN(st.yawPrev)) {
+      let d = yaw - st.yawPrev
+      if (d > Math.PI) d -= Math.PI * 2
+      if (d < -Math.PI) d += Math.PI * 2
+      yawRate = d / Math.max(dt, 1e-3)
+    }
+    st.yawPrev = yaw
+    st.bank = damp(st.bank, clamp(-yawRate * 0.035, -0.045, 0.045) * (reduced ? 0 : 1), 3, dt)
+
+    // ── 5. GLANCE toward the cursor (ease curve: small moves subtle, edges turn fully) ────
     const lx = Math.sign(pointer.x) * Math.pow(Math.abs(pointer.x), 1.4)
     const ly = Math.sign(pointer.y) * Math.pow(Math.abs(pointer.y), 1.4)
     st.yaw = damp(st.yaw, -lx * MAX_YAW, 2.6, dt)
     st.pitch = damp(st.pitch, -ly * MAX_PITCH, 2.6, dt)
-    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(0, 1, 0), st.yaw))
-    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(1, 0, 0), st.pitch))
-    const roll = s[7] + (fx.shake > 0 ? Math.sin(k * 33.3) * fx.shake * 0.6 : 0)
+
+    // handheld rotation noise + the step nod + shake. Shake keeps the scenes' authored
+    // amplitudes (fx.shake ≈ metres; ~0.6 of it in radians) but is band-limited noise now
+    const a = fx.shake
+    const hy = noise(k * 0.55, 1.3) * 0.0032 * hand + noise(k * 7.0, 4.1) * 0.5 * a
+    const hp = noise(k * 0.47, 7.7) * 0.0026 * hand + noise(k * 7.7, 9.2) * 0.5 * a - Math.abs(Math.cos(st.step)) * BOB_PITCH * w * 0.5
+    const hr = noise(k * 0.39, 2.2) * 0.0018 * hand + noise(k * 6.1, 5.5) * 0.6 * a
+    if (a > 0) {
+      // a blow also knocks the eyes a few centimetres
+      camera.position.x += noise(k * 9.1, 3.3) * a
+      camera.position.y += noise(k * 8.3, 6.6) * a
+    }
+    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(0, 1, 0), st.yaw + hy))
+    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(1, 0, 0), st.pitch + hp))
+    const roll = S[14] + st.bank + hr
     if (roll !== 0) camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(0, 0, 1), roll))
 
     // keep the authored horizontal framing on narrower-than-16:9 screens
     const aspect = camera.aspect
-    let fov = s[6]
+    let fov = S[12]
     if (aspect < AUTHORED_ASPECT) {
       const h = 2 * Math.atan(Math.tan(MathUtils.degToRad(fov) / 2) * AUTHORED_ASPECT)
       fov = Math.min(MathUtils.radToDeg(2 * Math.atan(Math.tan(h / 2) / aspect)), 100)

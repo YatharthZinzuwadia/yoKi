@@ -18,6 +18,11 @@ export interface CamKey {
   tension?: number
   /** Hidden cut: no interpolation from the previous key. Must be masked by the scene. */
   cut?: boolean
+  /**
+   * Handheld amount (v2 camera): 1 = a person's eyes (breath, footsteps, micro-sway), 0 = locked
+   * off (dreams, the throne's stillness), 2+ = rattled (the fight, the crash). Default 1.
+   */
+  hand?: number
 }
 
 export interface SceneSpec {

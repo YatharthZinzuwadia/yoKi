@@ -29,10 +29,13 @@ export class Track<V extends Lerpable> {
   readonly keys: Key<V>[]
   private tangents: (number | number[])[] = []
   readonly dims: number
+  /** Times of the `cut` keys (a smoothing camera must snap when it crosses one). */
+  readonly cutTimes: number[]
 
   constructor(keys: Key<V>[]) {
     this.keys = [...keys].sort((a, b) => a.t - b.t)
     if (!this.keys.length) throw new Error('Track needs at least one key')
+    this.cutTimes = this.keys.filter((k) => k.cut).map((k) => k.t)
     const v0 = this.keys[0].v
     this.dims = typeof v0 === 'number' ? 1 : v0.length
     this.computeTangents()
@@ -70,6 +73,13 @@ export class Track<V extends Lerpable> {
       else hi = mid
     }
     return lo
+  }
+
+  /** True when a cut key lies between times a and b (either order). */
+  crossesCut(a: number, b: number) {
+    const lo = Math.min(a, b), hi = Math.max(a, b)
+    for (const c of this.cutTimes) if (c > lo && c <= hi) return true
+    return false
   }
 
   sampleNumber(t: number): number {
