@@ -11,6 +11,10 @@
 //
 // HOW: buildings, poles and shutters are boxes from one seeded layout; wires are sagging tubes
 // (a parabola between two pole tops); the crowd is three InstancedMeshes of baked poses.
+// v2 motion: the men on the bikes are Animators — standing around on real idle/waiting/talking
+// mocap with the lean against the bike layered over the upper body, each on his own clock, and
+// their eyes actually follow us as we come level (look-at), a ripple from one to the next. The
+// club's three strobe frames are baked from real dance capture instead of hand-made poses.
 
 import { Text } from '@react-three/drei'
 import { useMemo } from 'react'
@@ -22,6 +26,9 @@ import { range, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { makeDust } from '../../gl/parts/Dust'
 import { buildFigure, FIG, mixFigure, useFigureSource } from '../../gl/parts/figure'
+import { Animator, drive, seedOf, type MKey } from '../../gl/motion/animator'
+import { clipPose, useMotionLibrary } from '../../gl/motion/clips'
+import { view } from '../../engine/anchors'
 import { painted } from '../../gl/materials/painted'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -156,9 +163,16 @@ function Street({ range: r }: { range: SceneRange }) {
       tank.position.set(0, 0.72, 0)
       bike.add(tank)
       bike.position.set(O.x + x - face * 0.5, 0, O.z + z)
-      return { f, bike, x, z, face }
+      // each man: a different way of standing around (waiting, shifting weight, talking), the
+      // lean on the bike layered over his upper body, mirrored on alternate men
+      const clips = ['wait_bus', 'idle_weight', 'talk', 'wait_man', 'idle']
+      const i = spots.findIndex((sp) => sp[1] === z)
+      const keys: MKey[] = [[0, { clip: clips[i % clips.length], loop: true, t0: i * 2.9, mirror: i % 2 === 1, upper: P.lean, upperW: i === 2 ? 0.25 : 0.55 }]]
+      const anim = new Animator(f, { seed: seedOf(i + 70) })
+      return { f, bike, x, z, face, keys, anim }
     })
   }, [body])
+  useMotionLibrary()
 
   // ── the chai cart and its steam ───────────────────────────────────────────────────────
   const steam = useMemo(() => makeDust({ count: 300, center: [O.x + 2.8, 2.2, O.z - 19], size: [0.6, 1.8, 0.6], seed: 33, brightness: 1.6 }), [])
@@ -184,13 +198,12 @@ function Street({ range: r }: { range: SceneRange }) {
     const flame = 0.8 + 0.2 * Math.sin(u * 37) * Math.sin(u * 11)
     light(SHRINE.x + 0.3, SHRINE.y + 0.1, SHRINE.z, 2.6, '#ffb347', 3 * flame)
     light(O.x + 2.8, 2.2, O.z - 19, 4, '#ffe0a0', 1.6)
-    // heads turn as we come level (a ripple: each one a little later than the last)
+    // eyes follow us as we come level (a ripple: each one a little later than the last)
     loafers.forEach((l, i) => {
       const d = cz - (O.z + l.z)
-      const look = smoothstep(6, 1, Math.abs(d)) * smoothstep(-0.1, 0.4, u - i * 0.15)
-      const base = mixFigure(P.lean, FIG.stand, 0.2)
-      const pose = { ...base, neck_01: [l.face * -0.8 * look, 1, 0.6 * (1 - look) + 0.1] as const }
-      l.f.pose(pose, tmp.at.set(O.x + l.x, 0, O.z + l.z), tmp.face.set(l.face, 0, 0.3))
+      l.anim.lookAt = view.camera ? view.camera.position : null
+      l.anim.lookWeight = smoothstep(7, 1.5, Math.abs(d)) * smoothstep(-0.1, 0.4, u - i * 0.15)
+      drive(l.anim, l.keys, u, tmp.at.set(O.x + l.x, 0, O.z + l.z), tmp.face.set(l.face, 0, 0.3), i * 1.3)
     })
     // the shadow slides along the wall with us, three storeys high
     shadow.position.set(O.x + 4.9, 0.02, cz - 6)
@@ -260,7 +273,9 @@ function Street({ range: r }: { range: SceneRange }) {
 const C = new Vector3(O.x, 0, O.z - 200)
 
 function Club({ range: r }: { range: SceneRange }) {
-  const baked = useBaked({ a: P.handsUp, b: P.fistUp, c: P.phoneUp }, { cell: 0.03 })
+  useMotionLibrary()
+  // the three strobe frames: two real dance moments from capture, and the phones up
+  const baked = useBaked({ a: clipPose('dance_club', 2.0), b: clipPose('dance_twist', 1.1, true), c: P.phoneUp }, { cell: 0.03 })
   const crowdMat = useMemo(() => silhouette('#120a14', [1, 0.3, 0.8, 1.0]), [])
   // three crowds in three poses on the same spots (one is shown per strobe frame)
   const crowds = useMemo(() => {

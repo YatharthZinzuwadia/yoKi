@@ -9,20 +9,30 @@
 // HOW: every beat is keyed on scene time u. Blood is an InstancedMesh of small droplets with
 // ballistic flight computed from (u − hitTime) — no simulation state, so it scrubs backward.
 // The white shirt reddens by lerping the figure material's colour toward blood over the beats.
+// v2 motion: he is driven by an Animator — a real boxer's guard from motion capture (CMU 13_17,
+// looped on the wall clock, so he keeps bobbing while the scroll rests), the shove and the
+// punch at us as hand-made poses mixed over it, each blow we land as a spring KICK on his neck,
+// head and chest (he snaps and recovers instead of jumping between keys), heavy breathing, and
+// his eyes on ours until he goes down. The crowd sways where it stands.
 
 import { useMemo } from 'react'
 import { Color, InstancedMesh, Matrix4, PlaneGeometry, SphereGeometry, Vector3 } from 'three'
 import { audio } from '../../audio/engine'
 import type { SceneRange } from '../../content/film'
+import { film } from '../../engine/director'
 import { fx } from '../../engine/fx'
 import { bump, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { mixPose, newPose, POSES, preloadArms, useArm } from '../../gl/parts/arm'
-import { buildFigure, FIG, mixFigure, poseAt, useFigureSource } from '../../gl/parts/figure'
+import { buildFigure, useFigureSource, type FigurePose } from '../../gl/parts/figure'
+import { Animator, drive, overlay, type MKey } from '../../gl/motion/animator'
+import { useMotionLibrary } from '../../gl/motion/clips'
+import { view } from '../../engine/anchors'
 import { painted } from '../../gl/materials/painted'
+import { makeDust } from '../../gl/parts/Dust'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
-import { canvasTex, glow, hemi, instanced, light, O3, silhouette, useBaked, within } from '../kit'
+import { canvasTex, glow, hemi, instanced, light, O3, setInstance, silhouette, useBaked, within } from '../kit'
 import { P } from '../poses'
 import { mixArgs, povPlace, type PovArgs } from '../pov'
 
@@ -39,11 +49,29 @@ const GUARD: PovArgs = { shoulder: [0.2, -0.32, 0.08], wrist: [0.12, -0.2, -0.32
 const PUNCH: PovArgs = { shoulder: [0.16, -0.28, -0.05], wrist: [0.02, -0.06, -0.7], pole: [0.8, -0.6, 0], fingers: [-0.05, 0.1, -1], palm: [-0.2, -0.95, -0.2] }
 const RAISED: PovArgs = { shoulder: [0.2, -0.25, 0.08], wrist: [0.1, 0.12, -0.3], pole: [0.8, -0.2, 0.4], fingers: [-0.1, 0.9, -0.3], palm: [-0.4, 0, -1] }
 
+/** His right hand thrown at our face (the hit we take): torso turned into it, weight forward. */
+const PUNCH_US: FigurePose = {
+  upperarm_r: [-0.08, 0.12, 1], lowerarm_r: [0, 0.1, 1], hand_r: [0, 0.05, 1],
+  upperarm_l: [0.35, -0.6, 0.7], lowerarm_l: [-0.15, 0.9, 0.4], hand_l: [0, 1, 0.2],
+  spine_02: [0, 1, 0.2], spine_03: [0, 1, 0.25], chestFwd: [0.45, 0, 0.9],
+}
+/** What he does, keyed on u: squared up, the shove, then the guard until the shutter. */
+const HIM: MKey[] = [
+  [0, { clip: 'wait_man', loop: true, t0: 2 }],
+  [0.45, P.shove, 0.15],
+  [0.9, { clip: 'box_guard', loop: true }, 0.25],
+  [3.3, P.hit, 0.12],
+  [3.7, P.down, 0.15],
+]
+
 function Fight({ range: r }: { range: SceneRange }) {
   const body = useFigureSource()
   const arm = useArm('adult', { sleeve: '#121214' })
   const shirt = useMemo(() => painted({ color: '#e9e6df', roughness: 0.85, rim: [1, 0.8, 0.5, 0.4] }), [])
   const him = useMemo(() => buildFigure(body, { material: painted({ color: '#5a3a2a', roughness: 0.6, rim: [1, 0.7, 0.4, 0.4] }), top: shirt, bottom: painted({ color: '#1c2230', roughness: 0.8 }), scale: 1.06 }), [body, shirt])
+  useMotionLibrary()
+  // his living layer: heavy breath, a little heavier follow-through than calm people
+  const anim = useMemo(() => new Animator(him, { seed: 3, breath: 1.6, softness: 1.15 }), [him])
   const baked = useBaked({ phone: P.phoneUp }, { cell: 0.025 })
   const crowd = useMemo(() => {
     const rr = rng(61)
@@ -52,9 +80,12 @@ function Fight({ range: r }: { range: SceneRange }) {
       return { p: [O.x + Math.sin(a) * 6.5, 0, O.z - 2 - Math.cos(a) * 5.5 + rr()] as const, r: [0, Math.PI + a * 0.8, 0] as const, s: 0.95 + rr() * 0.1 }
     })
     const people = instanced(baked.phone, silhouette('#0e0d0f', [1, 0.55, 0.25, 0.5]), items)
+    // (items are kept so each filmer can sway on the spot every frame)
     const screens = instanced(new PlaneGeometry(0.08, 0.14), glow('#eef3ff'), items.map((it) => ({ p: [it.p[0] - Math.sin(it.r[1]) * 0.42, 1.62, it.p[2] - Math.cos(it.r[1]) * 0.42] as const, r: it.r })))
-    return { people, screens }
+    return { people, screens, items }
   }, [baked])
+  // ambience: moths and dust under the sodium lamp
+  const moths = useMemo(() => makeDust({ count: 320, center: [O.x + 1.5, 3.8, O.z - 1.5], size: [3, 3, 3], seed: 144, brightness: 2, pointSize: 1.3 }), [])
   const asphalt = useMemo(() => painted({ color: '#151516', roughness: 0.4, metalness: 0.25, detail: [0.15, 2.5, 0.15, 0.2] }), [])
   const shutterMat = useMemo(
     () =>
@@ -107,21 +138,39 @@ function Fight({ range: r }: { range: SceneRange }) {
     light(O.x + 1.5, 5.5, O.z - 1.5, 14, '#ff8c1a', 5)
     light(O.x, 1.7, O.z - 5, 6, '#cfe2ff', 0.6)
 
-    // ── him: walks in, shoves, takes hits, goes into the shutter, goes down ────────────
-    const keys: [number, typeof FIG.stand][] = [
-      [0, FIG.stand], [0.6, P.shove], [0.9, P.guard], [1.55, P.guard], [1.75, P.hit], [2.2, P.guard], [2.75, P.guard], [2.95, P.hit], [3.3, P.hit], [3.7, P.down],
-    ]
-    const pose = poseAt(keys, u)
+    // ── him: squared up, shoves, guards, takes hits, goes into the shutter, goes down ──
     // position: close in front, knocked back on each hit, into the shutter, then on the ground
     const back = smoothstep(T.hit1, T.hit1 + 0.2, u) * 0.4 + smoothstep(T.hit2, T.shutter, u) * 1.4
     const dz = -1.15 - back
-    him.pose(u < T.down ? mixFigure(pose, FIG.stand, 0) : P.down, tmp.at.set(O.x + 0.05, 0, O.z + dz), tmp.face.set(0, 0, 1))
+    // each blow we land: his head snaps (a pose mixed in for a beat) and the springs get a kick
+    let hitW = 0
+    for (const h of [T.hit1, T.hit2]) hitW = Math.max(hitW, bump(u, h - 0.02, h + 0.45, 0.35))
+    const punchW = bump(u, T.taken - 0.22, T.taken + 0.18, 0.45)
+    if (trig.crossed(p, u, T.hit1) || trig.crossed(p, u, T.hit2)) {
+      anim.kick('neck_01', 2.5, 0, -7)
+      anim.kick('headFwd', 6, 3, -2)
+      anim.kick('spine_03', 1.5, 0, -4)
+      anim.kick('chestFwd', 3, 0, 0)
+    }
+    if (trig.crossed(p, u, T.shutter)) anim.kick('spine_02', 0, 0, -6)
+    // eyes on ours until he goes down; out of breath as it goes on
+    anim.lookAt = u < T.down && view.camera ? view.camera.position : null
+    anim.breath = 1.4 + smoothstep(T.hit1, T.down, u) * 1.4
+    drive(anim, HIM, u, tmp.at.set(O.x + 0.05, 0, O.z + dz), tmp.face.set(0, 0, 1), 0, (m) => {
+      overlay(m, PUNCH_US, punchW)
+      overlay(m, P.hit, hitW * 0.7)
+    })
     if (u >= T.down) {
       // lay him on his back: rotate the whole figure about its feet
       const k = smoothstep(T.down - 0.05, T.down + 0.25, u)
       him.root.rotation.x = -k * Math.PI / 2
       him.root.position.y = 0.12 * k
     } else him.root.rotation.x = 0
+    // the filmers shift their weight and track the action with their phones
+    crowd.items.forEach((it, i) => {
+      const sw = Math.sin(film.clock * (0.6 + (i % 4) * 0.13) + i * 1.7)
+      setInstance(crowd.people, i, { p: [it.p[0] + sw * 0.03, 0, it.p[2]], r: [0, it.r[1] + sw * 0.06, sw * 0.012], s: it.s })
+    })
     // the shirt reddens with each hit
     shirt.color.copy(white).lerp(blood, smoothstep(T.hit1, T.stop, u) * 0.55)
 
@@ -192,6 +241,7 @@ function Fight({ range: r }: { range: SceneRange }) {
       <primitive object={crowd.people} />
       <primitive object={crowd.screens} />
       <primitive object={drops.im} />
+      <primitive object={moths} />
       <primitive object={arm.root} />
     </SceneRoot>
   )
@@ -203,13 +253,13 @@ export const fightSpec: SceneSpec = {
   id: 'p3.fight',
   Component: Fight,
   camera: [
-    { u: 0, pos: v(0, 1.72, 1.6), at: v(0, 1.6, -2), fov: 58, cut: true },
+    { u: 0, pos: v(0, 1.72, 1.6), at: v(0, 1.6, -2), fov: 58, cut: true, hand: 1.6 },
     { u: 0.8, pos: v(0, 1.7, 0.6), at: v(0, 1.75, -2), fov: 56 },
-    { u: 1.6, pos: v(0.04, 1.7, 0.1), at: v(0, 1.75, -2), fov: 54 },
+    { u: 1.6, pos: v(0.04, 1.7, 0.1), at: v(0, 1.75, -2), fov: 54, hand: 2.4 },
     { u: 2.25, pos: v(-0.15, 1.62, 0.3), at: v(0.6, 1.5, -2), fov: 56, roll: 0.15 },
     { u: 3.0, pos: v(0, 1.7, -0.6), at: v(0, 1.6, -3), fov: 54 },
     { u: 3.8, pos: v(0, 1.75, -1.2), at: v(0, 0.3, -2.6), fov: 56 },
-    { u: 4.6, pos: v(0, 1.7, -1.1), at: v(0, 0.5, -2.6), fov: 56, tension: 0.6 },
+    { u: 4.6, pos: v(0, 1.7, -1.1), at: v(0, 0.5, -2.6), fov: 56, tension: 0.6, hand: 1.2 },
     { u: 5.4, pos: v(0, 1.7, -0.6), at: v(-3, 1.6, -4), fov: 60 },
     { u: 6, pos: v(0, 1.7, -0.4), at: v(3, 1.6, -4), fov: 60 },
   ],

@@ -13,6 +13,10 @@
 //
 // HOW: grass is one InstancedMesh of tapered blades with a tiny custom shader that bends each
 // blade by a travelling sine (wind) — no per-frame CPU work. The fall is the camera track.
+// v2 motion: she is an Animator — at the edge she waits like a person (CMU graceful wait,
+// weight shifting, the wind leaning her), she turns round over a beat instead of flipping, her
+// face finds ours, the embrace breathes, and the push is a hand-made pose with a spring kick of
+// her whole weight behind it.
 
 import { useMemo } from 'react'
 import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, InstancedMesh, Matrix4, ShaderMaterial, SphereGeometry, Vector3 } from 'three'
@@ -22,7 +26,11 @@ import { fx } from '../../engine/fx'
 import { bump, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { makeDust } from '../../gl/parts/Dust'
-import { buildFigure, FIG, mixFigure, useFigureSource, walk } from '../../gl/parts/figure'
+import { buildFigure, useFigureSource } from '../../gl/parts/figure'
+import { Animator, drive, type MKey } from '../../gl/motion/animator'
+import { useMotionLibrary } from '../../gl/motion/clips'
+import { CH } from '../../gl/motion/channels'
+import { view } from '../../engine/anchors'
 import { painted, sharedUniforms } from '../../gl/materials/painted'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -84,6 +92,19 @@ function Clearing({ range: r, push }: { range: SceneRange; push: SceneRange }) {
   // a long white dress (bodice and skirt) that the wind lifts; her face is lost in the glare
   const dress = useMemo(() => painted({ color: '#f4efe4', roughness: 0.9, rim: [1, 0.95, 0.8, 1.2] }), [])
   const her = useMemo(() => buildFigure(body, { material: silhouette('#3a2a22', [1, 0.95, 0.75, 1.4]), top: dress, scale: 0.94, hair: 'long', dress: 'long' }), [body, dress])
+  useMotionLibrary()
+  const anim = useMemo(() => new Animator(her, { seed: 41, softness: 1.2 }), [her])
+  // her acts in clearing time v (the push runs on in the same place after r.length)
+  const keys = useMemo<MKey[]>(
+    () => [
+      [0, { clip: 'wait_her', loop: true }],
+      [3.3, { clip: 'idle', loop: true, t0: 1 }, 0.5],
+      [4.05, P.embrace, 0.35],
+      [r.length + 0.4, P.palmsChest, 0.3],
+      [r.length + 1.45, P.shove, 0.14],
+    ],
+    [r.length],
+  )
   const sky = useMemo(() => skyMaterial([0.75, 0.82, 0.85], [1.0, 0.98, 0.9], [1.0, 0.95, 0.8]), [])
   const ground = useMemo(() => painted({ color: '#7a9a4a', roughness: 0.95 }), [])
   const rock = useMemo(() => painted({ color: '#6a6258', roughness: 0.9, detail: [0.25, 0.6, 0.3, 0.2] }), [])
@@ -164,14 +185,23 @@ function Clearing({ range: r, push }: { range: SceneRange; push: SceneRange }) {
       if (v > 3.3) light(HER.x, 1.9, HER.z + 0.5, 2.2, '#fffbe8', 9 * smoothstep(3.3, 3.8, v))
       // her: back to us at the edge; turns at 3.3; holds us 4.2+; palms to the chest; the push
       const pv = v - r.length // time into the push
-      let pose = FIG.stand
-      let face = -1
-      if (v > 3.3) face = 1
-      if (v > 4.1) pose = P.embrace
-      if (pv > 0.4) pose = P.palmsChest
-      if (pv > 1.45) pose = mixFigure(P.palmsChest, P.shove, smoothstep(1.45, 1.6, pv))
-      const wind = Math.sin(v * 2.2) * 0.06
-      her.pose(v < 3.3 ? { ...walk(0, FIG.stand), spine_03: [wind, 1, 0], neck_01: [wind, 1, 0.1] } : pose, tmp.at.set(HER.x, 0, HER.z), tmp.face.set(0, 0, face))
+      // she turns round over ~0.6 units (facing swings from the valley to us), then looks at us
+      const a = Math.PI * (1 - smoothstep(3.3, 3.95, v))
+      anim.lookAt = view.camera ? view.camera.position : null
+      anim.lookWeight = smoothstep(3.6, 3.9, v) * (1 - smoothstep(r.length + 1.3, r.length + 1.5, v))
+      anim.breath = 1 + smoothstep(4, 4.6, v) * 0.6
+      if (trig.crossed(p, v, r.length + 1.45)) {
+        // her whole weight goes into the push
+        anim.kick('spine_03', 0, 0, 6)
+        anim.kick('spine_02', 0, 0, 4)
+        anim.kick('headFwd', 0, -2, 3)
+      }
+      // the wind leans her a little (a slow lean of the upper spine, lifting with the gusts)
+      const wind = Math.sin(v * 2.2) * 0.05 + Math.sin(v * 5.3) * 0.015
+      drive(anim, keys, v, tmp.at.set(HER.x, 0, HER.z), tmp.face.set(Math.sin(a), 0, Math.cos(a)), 0, (m) => {
+        const i = CH.spine_03 * 3
+        if (v < 3.4 && !Number.isNaN(m[i])) m[i] += wind
+      })
       if (trig.crossed(p, v, 4.25)) audio.cue('chord', { gain: 0.6 })
       // the flicker: four frames, four colours, her face lost in each
       if (pv > 0.8 && pv < 1.4) {

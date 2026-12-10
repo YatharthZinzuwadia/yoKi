@@ -15,6 +15,12 @@
 //
 // HOW: the lamp is the one shadow-casting sun aimed through the room so her shadow lands on the
 // wall; the phone's flight and the shards are functions of u (scrub-safe), like the fight.
+// v2 motion: Sukki is an Animator. In her room she laughs for real (CMU laugh over a sitting
+// clip, upper body only), her eyes go to the phone when it lights and follow it to the wall,
+// the shatter kicks her springs (a flinch that settles), and then she cries (CMU 79_72). At
+// the airport the hug breathes; she turns, walks to the gate on a walk clip driven by the
+// distance covered (her feet never slide, even scrubbed), and once looks back over her
+// shoulder at us (look-at with human limits: the head turns, the chest follows a little).
 
 import { useMemo } from 'react'
 import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from 'three'
@@ -23,8 +29,12 @@ import type { SceneRange } from '../../content/film'
 import { fx } from '../../engine/fx'
 import { range, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
-import { buildFigure, FIG, mixFigure, poseAt, useFigureSource, walk } from '../../gl/parts/figure'
+import { buildFigure, FIG, mixFigure, useFigureSource } from '../../gl/parts/figure'
+import { Animator, drive, type MKey } from '../../gl/motion/animator'
+import { useMotionLibrary } from '../../gl/motion/clips'
+import { view } from '../../engine/anchors'
 import { painted } from '../../gl/materials/painted'
+import { makeDust } from '../../gl/parts/Dust'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
 import { phoneScreen } from '../draw'
@@ -134,11 +144,23 @@ const OS = new Vector3(O4.x, 0, O4.z - 200)
 const PHONE_AT = new Vector3(OS.x + 1.25, 0.62, OS.z - 1.6)
 const WALL_HIT = new Vector3(OS.x - 0.4, 1.5, OS.z - 2.95)
 const T_THROW = 3.2, T_HIT = 3.55
+/** Sukki in her room, on the scroll: laughing on the bed, the phone, standing, the flinch, tears. */
+const SUKKI: MKey[] = [
+  [0, { clip: 'sit_hang', loop: true, upper: { clip: 'laugh_b', loop: true }, upperW: 0.85 }],
+  [1.7, P.sitChair, 0.45],
+  [2.6, mixFigure(FIG.stand, FIG.flinch, 0.3), 0.3],
+  [3.45, FIG.flinch, 0.12],
+  [4.1, { clip: 'cry', loop: true }, 0.6],
+]
 
 function Sukki({ range: r }: { range: SceneRange }) {
   const body = useFigureSource()
   // an oversized grey hoodie over bare legs
   const her = useMemo(() => buildFigure(body, { material: silhouette('#3a2418', [1, 0.7, 0.45, 0.9]), top: painted({ color: '#6a6a70', roughness: 0.95, rim: [1, 0.7, 0.45, 0.6] }), scale: 0.93, hair: 'long' }), [body])
+  useMotionLibrary()
+  const anim = useMemo(() => new Animator(her, { seed: 21, softness: 1.1 }), [her])
+  // ambience: dust turning slowly in the lamp's light
+  const motes = useMemo(() => makeDust({ count: 260, center: [OS.x + 0.6, 1.2, OS.z - 1.6], size: [2.6, 1.8, 2.2], seed: 141, brightness: 1.4, pointSize: 0.9 }), [])
   const wall = useMemo(() => painted({ color: '#8a6a52', roughness: 0.92, detail: [0.08, 3, 0.1, 0.08] }), [])
   const floor = useMemo(() => painted({ color: '#3a2a20', roughness: 0.6 }), [])
   const duvet = useMemo(() => painted({ color: '#c9b49a', roughness: 0.95, bands: 0.1 }), [])
@@ -170,11 +192,21 @@ function Sukki({ range: r }: { range: SceneRange }) {
     // the lamp: the shadow-casting light, low from the right, so her shadow climbs the wall
     sun([0.9, 0.35, 0.5], [1, 0.72, 0.42], 2.6, tmp.a.set(OS.x, 0.8, OS.z - 1.6))
     light(OS.x + 1.4, 1.0, OS.z - 1.2, 4.5, '#ffb46b', 2.4)
-    // her: laughing on the bed, then turning to the phone when it lights up, then standing
-    const keys: [number, typeof FIG.stand][] = [[0, P.sitLaugh], [1.6, P.sitLaugh], [2.4, P.sitChair], [2.9, mixFigure(FIG.stand, FIG.flinch, 0.3)], [3.6, FIG.flinch], [4.4, FIG.headInHands]]
-    const pose = poseAt(keys, u)
-    const standing = u > 2.7
-    her.pose(pose, tmp.at.set(OS.x - 0.2 + (standing ? -0.3 : 0), standing ? 0 : 0.42, OS.z - 1.5), tmp.face.set(0.25, 0, 1))
+    // a cold moonlight fill from the window side against the tungsten (warm/cool separation)
+    light(OS.x - 2.2, 2.3, OS.z - 0.4, 5.5, '#6f86c8', 0.8)
+    // her: laughing on the bed, eyes to the phone when it lights, standing, the flinch, tears.
+    // She rises off the bed over a beat (position eased, not jumped)
+    const standK = smoothstep(2.55, 2.9, u)
+    anim.lookAt = phone.g.visible ? phone.g.position : WALL_HIT
+    anim.lookWeight = smoothstep(1.95, 2.2, u) * (1 - smoothstep(3.9, 4.3, u))
+    anim.breath = 1 + smoothstep(T_HIT, 4.2, u) * 1.2
+    if (trig.crossed(p, u, T_HIT)) {
+      anim.kick('spine_03', 0, 0, -5)
+      anim.kick('headFwd', -3, 2, -3)
+      anim.kick('upperarm_r', -2, 3, 0)
+      anim.kick('upperarm_l', 2, 3, 0)
+    }
+    drive(anim, SUKKI, u, tmp.at.set(OS.x - 0.2 - 0.3 * standK, 0.42 * (1 - standK), OS.z - 1.5), tmp.face.set(0.25, 0, 1))
     // 2 a.m.: the phone glows on the nightstand (its light on her face and the ceiling)
     const glowK = smoothstep(1.9, 2.1, u) * (1 - smoothstep(T_HIT, T_HIT + 0.05, u))
     ;(phone.s.material as MeshBasicMaterial).color.setScalar(0.15 + glowK * 0.85)
@@ -230,6 +262,7 @@ function Sukki({ range: r }: { range: SceneRange }) {
         <cylinderGeometry args={[0.1, 0.14, 0.2, 16, 1, true]} />
       </mesh>
       <primitive object={her.root} />
+      <primitive object={motes} />
       <primitive object={phone.g} />
       <primitive object={shards.im} />
     </SceneRoot>
@@ -243,6 +276,13 @@ function Sendoff({ range: r }: { range: SceneRange }) {
   const body = useFigureSource()
   // a long coat for the flight, jeans
   const her = useMemo(() => buildFigure(body, { material: silhouette('#14161c', [1, 0.85, 0.6, 1.0]), top: silhouette('#2a2420', [1, 0.85, 0.6, 1.0]), bottom: silhouette('#1a1c24', [1, 0.85, 0.6, 0.8]), scale: 0.93, hair: 'long' }), [body])
+  useMotionLibrary()
+  const anim = useMemo(() => new Animator(her, { seed: 22, softness: 1.15, breath: 1.5 }), [her])
+  // ambience: dawn dust drifting in the sun through the glass
+  const motes = useMemo(() => makeDust({ count: 500, center: [OA.x, 1.8, OA.z - 4], size: [8, 3.5, 8], seed: 142, brightness: 1.8, pointSize: 1.0 }), [])
+  // her walk is driven by distance (filled each frame), so it lives in the keys as a mutable act
+  const walkAct = useMemo(() => ({ clip: 'walk_her', loop: true, dist: 0 }), [])
+  const keys = useMemo<MKey[]>(() => [[0, P.embrace], [1.65, walkAct, 0.45]], [walkAct])
   const sky = useMemo(() => skyMaterial([0.12, 0.2, 0.42], [0.5, 0.6, 0.85], [1.0, 0.78, 0.45]), [])
   const floor = useMemo(() => painted({ color: '#8a96a8', roughness: 0.12, metalness: 0.3 }), [])
   const mullion = useMemo(() => painted({ color: '#2a3038', roughness: 0.4, metalness: 0.7 }), [])
@@ -257,16 +297,16 @@ function Sendoff({ range: r }: { range: SceneRange }) {
     hemi([0.4, 0.42, 0.5], [0.25, 0.2, 0.15])
     sun([0.2, 0.25, -1], [1, 0.82, 0.55], 3.2, tmp.at.set(OA.x, 0, OA.z - 6))
     light(OA.x, 2, OA.z - 14, 10, '#fff4dc', 3)
-    // the hug (close, facing us), then she walks to the gate; once, at 3.4, she looks back
-    let pose = P.embrace, z = OA.z - 0.45, face = 1
-    if (u > 1.6) {
-      const k = range(u, 1.6, 4.8)
-      z = OA.z - 0.45 - k * 13
-      face = -1
-      pose = walk(u * 9, FIG.stand)
-    }
-    const look = u > 3.3 && u < 3.8 ? 1 : 0
-    her.pose(look ? { ...pose, neck_01: [0.8, 1, 0.3] } : pose, tmp.at.set(OA.x + (u > 1.6 ? 0.3 : 0), 0, z), tmp.face.set(0, 0, face))
+    // the hug (close, facing us); she steps back and turns away over half a beat, walks to the
+    // gate (13 m, the walk clip paced by the distance), and once, at 3.3–3.8, looks back at us
+    const k = range(u, 1.6, 4.8)
+    const dist = k * 13
+    walkAct.dist = dist
+    const turn = smoothstep(1.55, 2.05, u)
+    const z = OA.z - 0.45 - dist - turn * 0.25
+    anim.lookAt = view.camera ? view.camera.position : null
+    anim.lookWeight = smoothstep(3.25, 3.45, u) * (1 - smoothstep(3.75, 3.95, u)) + (1 - smoothstep(0.9, 1.4, u)) * 0.6
+    drive(anim, keys, u, tmp.at.set(OA.x + turn * 0.3, 0, z), tmp.face.set(Math.sin(turn * Math.PI), 0, Math.cos(turn * Math.PI)))
     if (trig.crossed(p, u, 0.2)) audio.cue('breath', { gain: 0.45 })
     fx.flash += smoothstep(4.5, 5, u) * 0.9 * within(u, r.length)
   })
@@ -297,6 +337,7 @@ function Sendoff({ range: r }: { range: SceneRange }) {
       <mesh position={[OA.x + 0.3, 1.4, OA.z - 15]} material={glow('#fff6e0')}>
         <planeGeometry args={[1.4, 2.8]} />
       </mesh>
+      <primitive object={motes} />
       <primitive object={her.root} />
       {/* at our feet: the open box and the white shoes */}
       <group position={[OA.x + 0.2, 0, OA.z + 0.6]}>
@@ -355,7 +396,10 @@ export const sukkiSpecs: SceneSpec[] = [
     camera: [
       { u: 0, pos: va(0, 1.62, 0.9), at: va(0, 1.5, -1), fov: 52, cut: true },
       { u: 1.6, pos: va(0, 1.65, 1.0), at: va(0, 1.4, -4), fov: 52 },
-      { u: 3.8, pos: va(0.1, 1.65, 1.2), at: va(0.3, 1.2, -12), fov: 46 },
+      // the eyes find her far away as she turns her head: a long-lens pull onto the look back
+      { u: 3.15, pos: va(0.05, 1.65, 1.1), at: va(0.3, 1.35, -6.9), fov: 40 },
+      { u: 3.5, pos: va(0.08, 1.65, 1.15), at: va(0.3, 1.4, -8.4), fov: 24, tension: 0.6 },
+      { u: 3.8, pos: va(0.1, 1.65, 1.2), at: va(0.3, 1.2, -12), fov: 40 },
       { u: 4.5, pos: va(0.15, 1.6, 1.25), at: va(0.2, 0.0, 0.5), fov: 50 },
       { u: 5, pos: va(0.15, 1.55, 1.3), at: va(0.2, 0.0, 0.55), fov: 46 },
     ],

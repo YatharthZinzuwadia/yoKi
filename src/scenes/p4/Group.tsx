@@ -13,17 +13,26 @@
 //
 // HOW: friends are live posed bodies (few); each has a "leave" time after which it is hidden,
 // so the circle empties as u grows (and refills if you scroll back).
+// v2 motion: every friend is an Animator sitting on a seated mocap clip with a real laugh layered
+// over the upper body (four different CMU laughs, offset in time and mirrored, so nobody moves in
+// unison), all of them glancing at Kshitij; as the light turns they fall quiet (chin in hand,
+// eyes down). Shivi breathes, leans in on springs and holds our eyes before the bite.
 
 import { Text } from '@react-three/drei'
 import { useMemo } from 'react'
 import { BoxGeometry, CatmullRomCurve3, Color, Group, Mesh, SphereGeometry, Vector3 } from 'three'
 import { audio } from '../../audio/engine'
 import type { SceneRange } from '../../content/film'
+import { film } from '../../engine/director'
 import { fx } from '../../engine/fx'
 import { range, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { buildFigure, useFigureSource } from '../../gl/parts/figure'
+import { Animator, drive, seedOf, type MKey } from '../../gl/motion/animator'
+import { useMotionLibrary } from '../../gl/motion/clips'
+import { view } from '../../engine/anchors'
 import { painted } from '../../gl/materials/painted'
+import { makeDust } from '../../gl/parts/Dust'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
 import { FONT, glow, hemi, light, O4, silhouette, skyMaterial, within } from '../kit'
@@ -71,9 +80,20 @@ function Terrace({ range: r }: { range: SceneRange }) {
       const kshitij = i === 0
       const f = i === 7 ? null : buildFigure(body, { material: skin, top: tops[i % tops.length], bottom: jeans, scale: kshitij ? 0.9 : 0.95 + (i % 3) * 0.03, hair: kshitij ? 'afro' : undefined })
       if (kshitij && f) f.root.scale.set(1.12, 1, 1.12)
-      return { c, f, pos, a }
+      // each friend: laughing on a seated clip (a different laugh, mirrored on odd seats), then quiet
+      const laughs = ['laugh_a', 'laugh_b', 'laugh_c', 'laugh_d']
+      const mirror = i % 2 === 1
+      const keys: MKey[] = [
+        [0, { clip: 'sit_hang', loop: true, t0: i * 0.9, mirror, upper: { clip: laughs[i % 4], loop: true, t0: i * 1.7, mirror }, upperW: 0.8 }],
+        [i === 0 ? 3.4 : 2.4 + (i % 3) * 0.15, { clip: i % 2 ? 'sit_chin' : 'sit_hang', loop: true, t0: i * 2.3, mirror }, 0.6],
+      ]
+      const anim = f ? new Animator(f, { seed: seedOf(i + 30), softness: 1.1 }) : null
+      return { c, f, pos, a, keys, anim }
     })
   }, [body, plastic, skin, tops, jeans])
+  useMotionLibrary()
+  // Kshitij's head: where the others look while they laugh
+  const kHead = useMemo(() => new Vector3(), [])
   // string lights: bulbs along a sagging curve over the circle
   const bulbs = useMemo(() => {
     const curve = new CatmullRomCurve3([new Vector3(OG.x - 5, 3.2, OG.z - 6), new Vector3(OG.x, 2.6, OG.z - 3), new Vector3(OG.x + 5, 3.2, OG.z)])
@@ -84,6 +104,8 @@ function Terrace({ range: r }: { range: SceneRange }) {
       return b
     })
   }, [])
+  // ambience: night insects round the string lights
+  const bugs = useMemo(() => makeDust({ count: 280, center: [OG.x, 2.8, OG.z - 3], size: [9, 1.4, 6], seed: 145, brightness: 1.8, pointSize: 1.1 }), [])
   const warm = useMemo(() => new Color('#ffd27a'), [])
   const sick = useMemo(() => new Color('#b5d99c'), [])
   const trig = useMemo(() => makeTriggers(), [])
@@ -98,15 +120,22 @@ function Terrace({ range: r }: { range: SceneRange }) {
     const hex = '#' + tmp.c.getHexString()
     light(OG.x, 2.8, OG.z - 3, 7, hex, 3.2 * (1 - decay * 0.5))
     light(OG.x - 2, 1.0, OG.z - 3, 4, '#ff9f5a', 1.2 * (1 - decay))
-    bulbs.forEach((b, i) => (b.visible = !(decay > 0.4 && i % 3 === 0) && !(decay > 0.8 && i % 2 === 0)))
+    bulbs.forEach((b, i) => {
+      b.visible = !(decay > 0.4 && i % 3 === 0) && !(decay > 0.8 && i % 2 === 0)
+      // the string sways in the night wind (each bulb a little behind its neighbour)
+      if (b.userData.y0 === undefined) b.userData.y0 = b.position.y
+      b.position.y = b.userData.y0 + Math.sin(film.clock * 1.3 - i * 0.4) * 0.025 * Math.sin((i / 15) * Math.PI)
+    })
+    circle[0].f?.bonePos('head', kHead)
     circle.forEach((s, i) => {
-      if (!s.f) return
+      if (!s.f || !s.anim) return
       const here = u < LEAVE[i]
       s.f.root.visible = here
       if (!here) return
-      const laughing = u < 2.4 || i === 0
-      const pose = i === 0 ? (u < 2.4 ? P.sitLaugh : { ...P.sitChair, neck_01: [0, 0.55, 0.85] as const }) : laughing ? P.sitLaugh : P.sitChair
-      s.f.pose(pose, tmp.at.set(s.pos.x, 0.0, s.pos.z), tmp.face.set(OG.x - s.pos.x, 0, OG.z - 3 - s.pos.z).normalize())
+      // while they laugh they glance at Kshitij (he looks at us); then eyes drop
+      s.anim.lookAt = i === 0 ? (view.camera ? view.camera.position : null) : kHead
+      s.anim.lookWeight = (i === 0 ? 0.6 : 0.45 + 0.25 * Math.sin(film.clock * 0.7 + i)) * (1 - smoothstep(2.2, 2.8, u))
+      drive(s.anim, s.keys, u, tmp.at.set(s.pos.x, 0.0, s.pos.z), tmp.face.set(OG.x - s.pos.x, 0, OG.z - 3 - s.pos.z).normalize(), i * 0.37)
       s.f.root.position.y += 0.02
     })
     // the chair kicked over, and the one still rocking at the end
@@ -145,6 +174,7 @@ function Terrace({ range: r }: { range: SceneRange }) {
           {s.f && <primitive object={s.f.root} />}
         </group>
       ))}
+      <primitive object={bugs} />
       {bulbs.map((b, i) => (
         <primitive key={`b${i}`} object={b} />
       ))}
@@ -158,6 +188,7 @@ const OH = new Vector3(O4.x, 0, O4.z - 1200)
 function Shivi({ range: r }: { range: SceneRange }) {
   const body = useFigureSource()
   const her = useMemo(() => buildFigure(body, { material: silhouette('#0b0b0b', [1, 0.18, 0.3, 1.2]), top: silhouette('#050505', [1, 0.18, 0.3, 1.2]), scale: 0.96, hair: 'bob', dress: 'short' }), [body])
+  const shivi = useMemo(() => new Animator(her, { seed: 51, softness: 1.25, breath: 1.4 }), [her])
   const wall = useMemo(() => painted({ color: '#2a0a12', roughness: 0.9 }), [])
   const sheet = useMemo(() => painted({ color: '#3a1018', roughness: 0.95 }), [])
   const trig = useMemo(() => makeTriggers(), [])
@@ -174,7 +205,12 @@ function Shivi({ range: r }: { range: SceneRange }) {
     const leaning = smoothstep(1.4, 2.2, u) * (1 - smoothstep(2.9, 3.3, u))
     const lying = smoothstep(3.3, 3.8, u)
     const sit = { ...P.sitChair, neck_01: [0.3, 0.8, 0.5] as const, spine_03: [0.15, 1, 0.3 * leaning] as const }
-    her.pose(lying > 0.5 ? P.curled : sit, tmp.at.set(OH.x + 0.2 - leaning * 0.35, lying > 0.5 ? 0.5 : 0.5, OH.z - 1.4 + leaning * 0.5), tmp.face.set(lying > 0.5 ? 1 : -0.6, 0, lying > 0.5 ? 0 : 1))
+    // she holds our eyes until the bite; lying down is a different body: snap the springs
+    shivi.lookAt = view.camera ? view.camera.position : null
+    shivi.lookWeight = 1 - smoothstep(2.1, 2.3, u)
+    if (trig.crossed(p, u, 3.55)) shivi.snap()
+    shivi.setPose(lying > 0.5 ? P.curled : sit)
+    shivi.update(film.dt, tmp.at.set(OH.x + 0.2 - leaning * 0.35, 0.5, OH.z - 1.4 + leaning * 0.5), tmp.face.set(lying > 0.5 ? 1 : -0.6, 0, lying > 0.5 ? 0 : 1))
     if (lying > 0.5) {
       her.root.rotation.z = Math.PI / 2
       her.root.position.y = 0.72

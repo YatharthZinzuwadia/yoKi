@@ -10,6 +10,7 @@
 // HOW: each moment is a lit alcove (a box room open to the corridor) holding posed bodies or
 // props; the two floor lines are glowing strips whose far ends diverge on a curve.
 
+// v2 motion: the kiss is posed through livePose (the two of them breathe and sway together).
 import { useMemo } from 'react'
 import { CatmullRomCurve3, Group, Mesh, MeshBasicMaterial, TubeGeometry, Vector3 } from 'three'
 import { audio } from '../../audio/engine'
@@ -18,6 +19,7 @@ import { fx } from '../../engine/fx'
 import { smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { buildFigure, FIG, useFigureSource } from '../../gl/parts/figure'
+import { livePose } from '../../gl/motion/animator'
 import { painted } from '../../gl/materials/painted'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -35,6 +37,9 @@ const ALCOVES = [
   { z: -43, side: -1, kind: 'kitchen' },
   { z: -53, side: 1, kind: 'boxes' },
 ] as const
+
+/** His half of the kiss: holding her, head bowed to hers (a module constant: no per-frame object). */
+const KISS_HIM = { ...P.embrace, neck_01: [0, 0.7, 0.7] as const }
 
 function Panditaein({ range: r }: { range: SceneRange }) {
   const body = useFigureSource()
@@ -133,8 +138,8 @@ function Panditaein({ range: r }: { range: SceneRange }) {
     })
     // the kiss: her on tiptoe, his head bowed to her
     const kz = O.z + ALCOVES[0].z
-    kiss.him.pose({ ...P.embrace, neck_01: [0, 0.7, 0.7] }, tmp.at.set(O.x - 2.6, 0, kz - 0.32), tmp.face.set(0, 0, 1))
-    kiss.her.pose(P.tiptoe, tmp.at.set(O.x - 2.6, 0, kz + 0.3), tmp.face.set(0, 0, -1))
+    livePose(kiss.him, KISS_HIM, tmp.at.set(O.x - 2.6, 0, kz - 0.32), tmp.face.set(0, 0, 1), { seed: 91, breath: 1.3 })
+    livePose(kiss.her, P.tiptoe, tmp.at.set(O.x - 2.6, 0, kz + 0.3), tmp.face.set(0, 0, -1), { seed: 92, breath: 1.3 })
     // the lines draw ahead of us; in the last stretch the second turns away
     lines.a.geometry.setDrawRange(0, Math.floor((lines.na * Math.min(1, (O.z + 8 - cz) / 74)) / 3) * 3)
     lines.b.geometry.setDrawRange(0, Math.floor((lines.nb * Math.min(1, (O.z + 8 - cz) / 74)) / 3) * 3)

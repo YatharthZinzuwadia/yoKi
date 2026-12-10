@@ -5,8 +5,12 @@
 // opening of a motion. At the back, a dance-class mirror line of kids copies his every move
 // (he taught them). His last sweep leaves an arc of light hanging in the air: it becomes a cable.
 //
-// HOW: one live, posed body (gl/parts/figure.ts) blended between dance keys; the kids are four
-// smaller copies given the same pose a beat late. The spotlight is a soft additive cone.
+// HOW: one live, posed body (gl/parts/figure.ts). v2 motion: he dances real motion capture
+// (CMU modern dance 05_02 / 05_12, looped on the wall clock so he never stops while the scroll
+// rests) through an Animator (springs: arms trail the body, the head steadies), freezes as
+// Nataraja (the hand-made pose, held on the scroll), looks straight at us in the freeze, then
+// dances on. The kids run the same acts a beat late and a little looser. The spotlight is a
+// soft additive cone.
 
 import { Text } from '@react-three/drei'
 import { useMemo } from 'react'
@@ -16,8 +20,12 @@ import type { SceneRange } from '../../content/film'
 import { fx } from '../../engine/fx'
 import { smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
-import { buildFigure, FIG, mixFigure, poseAt, useFigureSource, type FigurePose } from '../../gl/parts/figure'
+import { buildFigure, FIG, useFigureSource, type FigurePose } from '../../gl/parts/figure'
+import { Animator, drive, seedOf, type MKey } from '../../gl/motion/animator'
+import { useMotionLibrary } from '../../gl/motion/clips'
+import { view } from '../../engine/anchors'
 import { painted } from '../../gl/materials/painted'
+import { makeDust } from '../../gl/parts/Dust'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
 import { FONT, hemi, light, O2, silhouette, within } from '../kit'
@@ -44,10 +52,12 @@ const DANCE: Record<string, FigurePose> = {
     spine_02: [0.1, 1, 0], spine_03: [0.12, 1, 0], neck_01: [0.15, 1, 0.1],
   },
 }
-/** [u, pose] keys of his dance; the freeze holds 2.4 → 3.0. */
-const KEYS: [number, FigurePose][] = [
-  [0, DANCE.open], [0.5, DANCE.reach], [1.0, DANCE.low], [1.5, DANCE.open], [2.0, DANCE.reach],
-  [2.4, DANCE.nataraja], [3.0, DANCE.nataraja], [3.5, DANCE.low], [4.0, DANCE.open], [4.5, DANCE.reach],
+/** His acts on the scroll: dance, the freeze (2.4 → 3.0), dance on; the arc's last sweep. */
+const KEYS: MKey[] = [
+  [0, { clip: 'dance_a', loop: true }],
+  [2.28, DANCE.nataraja, 0.12],
+  [3.0, { clip: 'dance_b', loop: true, t0: 1.5 }, 0.3],
+  [4.3, DANCE.reach, 0.35],
 ]
 
 const WORDS = ['onomatopoeia', 'this house believes…', 'mnemonic', 'point of order', 'sesquipedalian', 'the motion carries']
@@ -56,6 +66,12 @@ function Stage({ range: r }: { range: SceneRange }) {
   const body = useFigureSource()
   const dancer = useMemo(() => buildFigure(body, { material: silhouette('#120a10', [1, 0.35, 0.7, 0.9]), top: silhouette('#0a0a0c', [1, 0.35, 0.7, 0.9]), bottom: silhouette('#0a0a0c', [1, 0.35, 0.7, 0.7]) }), [body])
   const kids = useMemo(() => [0, 1, 2, 3].map(() => buildFigure(body, { material: silhouette('#0e0a0e', [0.9, 0.5, 0.7, 0.5]), scale: 0.62, head: 1.18 })), [body])
+  useMotionLibrary()
+  // the living layer: he is a trained dancer (light follow-through); the kids are looser
+  // ambience: haze glittering in the spotlight cone
+  const haze = useMemo(() => makeDust({ count: 700, center: [O.x, 3.5, O.z], size: [3.6, 7, 3.6], seed: 143, brightness: 1.6, pointSize: 1.0 }), [])
+  const lead = useMemo(() => new Animator(dancer, { seed: 5, softness: 0.9, breath: 1.3 }), [dancer])
+  const kidsA = useMemo(() => kids.map((k, i) => new Animator(k, { seed: seedOf(i + 10), softness: 1.35 })), [kids])
   const floor = useMemo(() => painted({ color: '#0c0b0d', roughness: 0.35, metalness: 0.1 }), [])
   // the spotlight: a soft additive cone from the rig down to the dancer
   const cone = useMemo(() => {
@@ -78,13 +94,12 @@ function Stage({ range: r }: { range: SceneRange }) {
   useSceneFrame(r, (u) => {
     const p = trig.step(u)
     hemi([0.03, 0.015, 0.03], [0.01, 0.005, 0.01])
-    // the dancer turns slowly with the music; kids copy him a beat late, facing the mirror line
-    const pose = poseAt(KEYS, u)
-    dancer.pose(pose, tmp.at.set(O.x, 0, O.z), tmp.face.set(Math.sin(u * 0.6) * 0.5, 0, 1))
-    kids.forEach((k, i) => {
-      const late = poseAt(KEYS, u - 0.12 - i * 0.03)
-      k.pose(mixFigure(late, FIG.stand, 0.15), tmp.at.set(O.x - 3 + i * 2, 0, O.z - 6), tmp.face.set(0, 0, 1))
-    })
+    // the dancer turns slowly with the music and finds our eyes in the freeze; the kids copy him
+    // a beat late (their clock runs ~0.4 s behind), facing the mirror line
+    lead.lookAt = view.camera ? view.camera.position : null
+    lead.lookWeight = smoothstep(2.3, 2.45, u) * (1 - smoothstep(2.9, 3.1, u))
+    drive(lead, KEYS, u, tmp.at.set(O.x, 0, O.z), tmp.face.set(Math.sin(u * 0.6) * 0.5, 0, 1))
+    kidsA.forEach((k, i) => drive(k, KEYS, u - 0.12 - i * 0.03, tmp.at.set(O.x - 3 + i * 2, 0, O.z - 6), tmp.face.set(0, 0, 1), -0.4 - i * 0.07))
     // the spot from above, the magenta gel from the side, a cold back rim
     light(O.x, 6.5, O.z + 0.5, 9, '#ffe2c8', 5)
     light(O.x - 3, 2.5, O.z + 2, 7, '#ff3fa0', 3.5)
@@ -113,6 +128,7 @@ function Stage({ range: r }: { range: SceneRange }) {
         <primitive key={i} object={k.root} />
       ))}
       <primitive object={cone} />
+      <primitive object={haze} />
       <primitive object={arc} />
       {WORDS.map((w, i) => (
         <Text

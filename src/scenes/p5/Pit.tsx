@@ -135,7 +135,7 @@ export const pitSpec: SceneSpec = {
   id: 'p5.madness',
   Component: Pit,
   camera: [
-    { u: 0, pos: v(0, 0.35, 0.6), at: v(0, 14, -0.4), fov: 70, roll: 0.3, cut: true },
+    { u: 0, pos: v(0, 0.35, 0.6), at: v(0, 14, -0.4), fov: 70, roll: 0.3, cut: true, hand: 2.2 },
     { u: 1.8, pos: v(0, 0.4, 0.5), at: v(0.5, 10, -1), fov: 66, roll: 0.1 },
     { u: 3.0, pos: v(0, 1.1, 0.3), at: v(-3, 2, 0.5), fov: 62, roll: -0.12 },
     { u: 4.2, pos: v(0, 1.2, 0), at: v(2.5, 3, -2), fov: 58, roll: 0.15 },

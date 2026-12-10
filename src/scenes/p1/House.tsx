@@ -19,6 +19,9 @@ import { clamp, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { mixPose, newPose, POSES, preloadArms, useArm } from '../../gl/parts/arm'
 import { buildFigure, FIG, mixFigure, poseAt, preloadFigure, useFigureSource, walk, type Figure } from '../../gl/parts/figure'
+// v2 motion: the family's shadows are posed through livePose (breath, drift, follow-through:
+// the jab whips, the slide down the wall settles) with the same keyed timing as before
+import { livePose } from '../../gl/motion/animator'
 import { painted, triSet } from '../../gl/materials/painted'
 import { preloadProps, Prop } from '../../gl/parts/propKit'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
@@ -443,11 +446,11 @@ function House({ range: r }: { range: SceneRange }) {
         // the father: accusation with a jabbing finger (the jab rides on top of the keys)
         const rage = smoothstep(1.4, 1.6, u) * (1 - smoothstep(1.9, 2.0, u))
         const jab = (Math.sin(k * 6.2) * 0.5 + 0.5) * rage
-        c.father!.pose(mixFigure(poseAt(K.fightFather, u), FIG.jab, jab), paneToWorld(pn, -0.85, 0.75, 0, T.at), faceA(pn, 1))
+        livePose(c.father!, mixFigure(poseAt(K.fightFather, u), FIG.jab, jab), paneToWorld(pn, -0.85, 0.75, 0, T.at), faceA(pn, 1))
         // the mother turns round to face him (1.3 → 1.55): from +a, through facing the glass, to −a
         const turn = smoothstep(1.3, 1.55, u) * Math.PI
         T.face.set(-pn.side * Math.sin(turn), 0, pn.side * Math.cos(turn))
-        c.mother!.pose(poseAt(K.fightMother, u), paneToWorld(pn, 0.75, 0.42, 0, T.at), T.face)
+        livePose(c.mother!, poseAt(K.fightMother, u), paneToWorld(pn, 0.75, 0.42, 0, T.at), T.face)
         // the bills: held in his raised left hand, then thrown down — they flutter to the floor
         c.father!.bonePos('hand_l', T.hand)
         pn.bills.forEach((b, i) => {
@@ -466,10 +469,10 @@ function House({ range: r }: { range: SceneRange }) {
       } else if (pn.kind === 'empty') {
         // the youngest stands at the glass and puts his palm flat on it
         T.face.set(-pn.side, 0, 0)
-        c.toddler!.pose(poseAt(K.toddler, u), paneToWorld(pn, 0.1, 0.2, 0, T.at), T.face)
+        livePose(c.toddler!, poseAt(K.toddler, u), paneToWorld(pn, 0.1, 0.2, 0, T.at), T.face)
       } else if (pn.kind === 'plate') {
-        c.father!.pose(poseAt(K.plateFather, u), paneToWorld(pn, -0.7, 1.1, 0, T.at), faceA(pn, 1))
-        c.mother!.pose(poseAt(K.plateMother, u), paneToWorld(pn, 0.95, 0.55, 0, T.at), faceA(pn, -1))
+        livePose(c.father!, poseAt(K.plateFather, u), paneToWorld(pn, -0.7, 1.1, 0, T.at), faceA(pn, 1))
+        livePose(c.mother!, poseAt(K.plateMother, u), paneToWorld(pn, 0.95, 0.55, 0, T.at), faceA(pn, -1))
         // the plate: in his right hand, then a straight flight to the glass, where it bursts
         const plate = pn.plate!
         c.father!.bonePos('hand_r', T.hand)
@@ -483,17 +486,17 @@ function House({ range: r }: { range: SceneRange }) {
         if (u > IMPACT_AT) U.uShard.value.set(asp * (0.5 + 0.25 / pn.w), (1.55 - 0.12) / PANE_H, ts * 0.55, 1 - smoothstep(0.7, 1, ts))
       } else {
         // the mother slides down the wall, face in her hands (facing −a, the far end of the room)
-        c.mother!.pose(poseAt(K.wallMother, u), paneToWorld(pn, 0.1, 0.22, 0, T.at), faceA(pn, -1))
+        livePose(c.mother!, poseAt(K.wallMother, u), paneToWorld(pn, 0.1, 0.22, 0, T.at), faceA(pn, -1))
         // the father walks out of the room toward +a (3.2 → 3.85), deep and blurred
         const out = smoothstep(3.2, 3.85, u)
         const fa = 0.9 + out * 2.4
         const walking = out > 0 && out < 1
-        c.father!.pose(walking ? walk(((fa - 0.9) / 0.6) * Math.PI) : u < 3.2 ? FIG.hipsFists : FIG.stand, paneToWorld(pn, fa, 1.2, 0, T.at), faceA(pn, u < 3.15 ? -1 : 1))
+        livePose(c.father!, walking ? walk(((fa - 0.9) / 0.6) * Math.PI) : u < 3.2 ? FIG.hipsFists : FIG.stand, paneToWorld(pn, fa, 1.2, 0, T.at), faceA(pn, u < 3.15 ? -1 : 1))
         // the eldest (him, nine) walks in from the far end, toward her, and puts his hand on her shoulder
         const inn = smoothstep(3.45, 3.95, u)
         const ca = -2.6 + inn * 1.9
         const cw = inn > 0 && inn < 1
-        c.child!.pose(cw ? walk(((ca + 2.6) / 0.45) * Math.PI, FIG.stand, 0.36) : mixFigure(FIG.stand, FIG.comfort, smoothstep(3.92, 4.15, u)), paneToWorld(pn, ca, 0.4, 0, T.at), faceA(pn, 1))
+        livePose(c.child!, cw ? walk(((ca + 2.6) / 0.45) * Math.PI, FIG.stand, 0.36) : mixFigure(FIG.stand, FIG.comfort, smoothstep(3.92, 4.15, u)), paneToWorld(pn, ca, 0.4, 0, T.at), faceA(pn, 1))
       }
       // render what the lamp sees into this pane's shadow texture (only while it can be seen)
       if (glow > 0.001) {

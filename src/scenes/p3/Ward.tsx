@@ -217,7 +217,7 @@ export const wardSpec: SceneSpec = {
   id: 'p3.ward',
   Component: Ward,
   camera: [
-    { u: 0, pos: v(0.6, 1.6, 2.2), at: v(-0.6, 1.2, -2), fov: 60, cut: true },
+    { u: 0, pos: v(0.6, 1.6, 2.2), at: v(-0.6, 1.2, -2), fov: 60, cut: true, hand: 1.8 },
     { u: 1.8, pos: v(0.4, 1.58, 1.6), at: v(-2, 1.6, 0), fov: 60 },
     { u: 2.8, pos: v(0.2, 1.55, 1.2), at: v(0, 0.6, -0.8), fov: 58 },
     { u: 3.6, pos: v(0.15, 1.5, 1.1), at: v(0, 1.7, -0.8), fov: 54, roll: 0.04 },

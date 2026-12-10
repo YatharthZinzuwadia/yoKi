@@ -8,6 +8,8 @@
 // HOW: the phones are one InstancedMesh per screen texture (6 screens), each instance jittering
 // while it "buzzes". The three crises are small sets of posed bodies seen through doorways.
 
+// v2 motion: every person here is posed through livePose (breath, drift, follow-through); the
+// friend on the floor sobs (deep, fast breath), the shouting man is out of breath.
 import { useMemo } from 'react'
 import { BoxGeometry, Group, InstancedMesh, Mesh, PlaneGeometry, Vector3 } from 'three'
 import { audio } from '../../audio/engine'
@@ -16,6 +18,7 @@ import { fx } from '../../engine/fx'
 import { rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { buildFigure, FIG, useFigureSource } from '../../gl/parts/figure'
+import { livePose } from '../../gl/motion/animator'
 import { painted } from '../../gl/materials/painted'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -83,19 +86,19 @@ function Calls({ range: r }: { range: SceneRange }) {
 
     // 1) the bathroom: him on the floor; a cold tube light
     const d1 = O.z + DORS(0)
-    people.crying.pose(P.sitKnees, tmp.at.set(O.x - 3.1, 0, d1 - 0.4), tmp.face.set(1, 0, 0.3))
+    livePose(people.crying, P.sitKnees, tmp.at.set(O.x - 3.1, 0, d1 - 0.4), tmp.face.set(1, 0, 0.3), { breath: 2.6, seed: 81 })
     light(O.x - 3, 2.4, d1, 5, '#cfe6ff', 3)
     // 2) the doorway fight: two people at each other, frozen when we step between them
     const freeze = smoothstep(2.6, 2.9, u)
     const jab = Math.sin(u * 14) * (1 - freeze)
     const d2 = O.z + DORS(1)
-    people.shoutA.pose(jab > 0 ? FIG.jab : FIG.accuse, tmp.at.set(O.x + 2.6, 0, d2 + 0.9), tmp.face.set(0, 0, -1))
-    people.shoutB.pose(FIG.plead, tmp.at.set(O.x + 2.6, 0, d2 - 0.9), tmp.face.set(0, 0, 1))
+    livePose(people.shoutA, jab > 0 ? FIG.jab : FIG.accuse, tmp.at.set(O.x + 2.6, 0, d2 + 0.9), tmp.face.set(0, 0, -1), { breath: 2, seed: 82, softness: 1.3 })
+    livePose(people.shoutB, FIG.plead, tmp.at.set(O.x + 2.6, 0, d2 - 0.9), tmp.face.set(0, 0, 1), { breath: 1.6, seed: 83 })
     light(O.x + 2.6, 2.3, d2, 5.5, '#ffcf8a', 3.2)
     // 3) the parking lot: two groups facing off under one sodium lamp
     const d3 = O.z + DORS(2)
-    people.groupA.forEach((g, i) => g.pose(i ? P.guard : FIG.hipsFists, tmp.at.set(O.x - 4.8 - i * 0.7, 0, d3 + 1.4 - i * 0.4), tmp.face.set(0.2, 0, -1)))
-    people.groupB.forEach((g, i) => g.pose(i ? FIG.hipsFists : P.guard, tmp.at.set(O.x - 4.8 - i * 0.7, 0, d3 - 1.4 + i * 0.4), tmp.face.set(0.2, 0, 1)))
+    people.groupA.forEach((g, i) => livePose(g, i ? P.guard : FIG.hipsFists, tmp.at.set(O.x - 4.8 - i * 0.7, 0, d3 + 1.4 - i * 0.4), tmp.face.set(0.2, 0, -1), { seed: 84 + i, breath: 1.4 }))
+    people.groupB.forEach((g, i) => livePose(g, i ? FIG.hipsFists : P.guard, tmp.at.set(O.x - 4.8 - i * 0.7, 0, d3 - 1.4 + i * 0.4), tmp.face.set(0.2, 0, 1), { seed: 87 + i, breath: 1.4 }))
     light(O.x - 5.5, 4.5, d3, 10, '#ff8c1a', 6)
     if (trig.crossed(p, u, 2.2)) audio.cue('shout0', { gain: 0.4, pan: 0.5 })
     if (trig.crossed(p, u, 2.5)) audio.cue('shout2', { gain: 0.4, pan: 0.5 })

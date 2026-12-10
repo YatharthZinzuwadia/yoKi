@@ -20,6 +20,11 @@
 // BAKED bodies (six poses) laid on its surface at random turns. Ash is a points cloud that
 // falls in its own shader. The king is the one live, posed body; the camera track does the
 // out-of-body move.
+// v2 motion: the king is an Animator. Enthroned he breathes like a man who fought his way up
+// (slow, deep, shoulders heavy); he rises on real motion capture (CMU 111_09, the get-up part
+// of the clip scrubbed by the scroll), turns round over a beat, and walks down the far side on
+// a heavy, unhurried walk (CMU 137_42) paced by the distance he covers, his face lifting to
+// the moon.
 
 import { useMemo } from 'react'
 import {
@@ -48,7 +53,9 @@ import { fx } from '../../engine/fx'
 import { range, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { mixPose, newPose, POSES, preloadArms, useArm } from '../../gl/parts/arm'
-import { buildFigure, FIG, mixFigure, useFigureSource, walk } from '../../gl/parts/figure'
+import { buildFigure, FIG, useFigureSource } from '../../gl/parts/figure'
+import { Animator, drive, type MKey } from '../../gl/motion/animator'
+import { useMotionLibrary } from '../../gl/motion/clips'
 import { painted, sharedUniforms } from '../../gl/materials/painted'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -71,6 +78,8 @@ const pathAt = (k: number, out: Vector3) => {
 const TOP = new Vector3(M.x, HT, M.z)
 /** Throne seat (the king sits facing +z, back to the moon). */
 const SEAT = new Vector3(M.x, HT, M.z - 0.2)
+/** Where the moon hangs (he looks up at it as he walks). */
+const MOON = new Vector3(M.x + 30, 120, M.z - 300)
 
 // ── the mound's skin: a lathe-like cone with a noisy profile ───────────────────────────
 function moundGeometry() {
@@ -137,6 +146,19 @@ function Mountain({ range: r, summit }: { range: SceneRange; summit: SceneRange 
         bottom: painted({ color: '#14161c', roughness: 0.9, rim: [0.75, 0.9, 0.95, 0.7] }),
       }),
     [body],
+  )
+  useMotionLibrary()
+  const kingAnim = useMemo(() => new Animator(king, { seed: 61, softness: 1.2, breath: 1.7, alive: 0.6 }), [king])
+  // his walk is paced by distance (filled each frame)
+  const kingWalk = useMemo(() => ({ clip: 'walk_king', loop: true, dist: 0 }), [])
+  const kingKeys = useMemo<MKey[]>(
+    () => [
+      [0, P.enthroned],
+      // the get-up of the clip (its seconds 2.0 → 4.4) over the scroll from 5.6 to 6.3
+      [5.6, { clip: 'sit_rise', t0: 2.0, perU: 3.4 }, 0.25],
+      [6.3, kingWalk, 0.4],
+    ],
+    [kingWalk],
   )
   const baked = useBaked({ a: P.sprawlA, b: P.sprawlB, c: P.curled, d: P.reaching, e: P.down, f: FIG.sitHeadDown }, { cell: 0.04 })
   const sky = useMemo(() => skyMaterial([0.02, 0.025, 0.07], [0.05, 0.065, 0.14], [0.14, 0.12, 0.13]), [])
@@ -356,21 +378,18 @@ function Mountain({ range: r, summit }: { range: SceneRange; summit: SceneRange 
       const out = smoothstep(3.4, 4.2, us)
       king.root.visible = us > 3.5
       if (king.root.visible) {
-        const rise = smoothstep(5.6, 6.2, us)
-        const walking = us > 6.3
-        let pose = mixFigure(P.enthroned, P.rising, rise)
-        let at = tmp.at.copy(SEAT)
-        let face = tmp.face.set(0, 0, 1)
-        if (rise >= 1) pose = FIG.stand
-        if (walking) {
-          // he steps down behind the throne and walks on, down the far side, toward the moon
-          const k = range(us, 6.3, 9)
-          const d = 1.2 + k * 14
-          at = tmp.at.set(M.x + 0.4, surf(d), M.z - d)
-          face = tmp.face.set(0, 0, -1)
-          pose = walk(us * 7, FIG.stand)
-        }
-        king.pose(pose, at, face)
+        // he steps down behind the throne and walks on, down the far side, toward the moon:
+        // the turn round and the first step are eased (no flip), the walk is paced by distance
+        const k = range(us, 6.3, 9)
+        const d = 1.2 + k * 14
+        kingWalk.dist = k * 14
+        const go = smoothstep(6.2, 6.75, us)
+        const a = Math.PI * go
+        const at = tmp.at.copy(SEAT).lerp(tmp.b.set(M.x + 0.4, surf(d), M.z - d), go)
+        kingAnim.lookAt = MOON
+        kingAnim.lookWeight = smoothstep(6.6, 7.4, us) * 0.55
+        kingAnim.breath = 1.8 - go * 0.6
+        drive(kingAnim, kingKeys, us, at, tmp.face.set(Math.sin(a), 0, Math.cos(a)))
         king.bonePos('hand_r', tmp.b)
         kada.position.copy(tmp.b)
         kada.visible = true
@@ -468,9 +487,10 @@ export function mountainSpecs(summit: SceneRange): SceneSpec[] {
         { u: 0, pos: pv(0.97, 1.6), at: v(0, HT + 1.4, -0.6), fov: 56 },
         { u: 1.2, pos: v(0, HT + 1.7, 0.9), at: v(0, HT + 1.4, -0.6), fov: 54 },
         { u: 2.2, pos: v(0, HT + 1.25, -0.05), at: v(0, HT - 6, 30), fov: 58, tension: 0.6 },
-        { u: 3.4, pos: v(0, HT + 1.25, -0.05), at: v(0, HT - 6, 30), fov: 58, tension: 1 },
-        // the out-of-body move: up out of his head, forward, and turning back to face him
-        { u: 4.2, pos: v(0.6, HT + 3.0, 1.6), at: v(0, HT + 1.0, 0), fov: 50 },
+        { u: 3.4, pos: v(0, HT + 1.25, -0.05), at: v(0, HT - 6, 30), fov: 58, tension: 1, hand: 0.6 },
+        // the out-of-body move: up out of his head, forward, and turning back to face him. Out of
+        // his body the eyes no longer breathe or step: the camera floats, steady (hand 0.15)
+        { u: 4.2, pos: v(0.6, HT + 3.0, 1.6), at: v(0, HT + 1.0, 0), fov: 50, hand: 0.15 },
         { u: 5.2, pos: v(0.9, HT + 1.6, 3.4), at: v(0, HT + 1.0, -0.2), fov: 42, tension: 0.6 },
         { u: 6.4, pos: v(0.9, HT + 1.7, 3.6), at: v(0, HT + 1.1, -0.4), fov: 42, tension: 0.8 },
         // he walks on toward the moon; we pull back and up until he is small, exactly on the path

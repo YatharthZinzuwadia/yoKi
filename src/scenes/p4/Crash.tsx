@@ -17,6 +17,7 @@
 // world. The drag is the camera at 12 cm over a fast-scrolling asphalt texture (texture.offset),
 // rolled ~80°, with sparks and glass as InstancedMeshes timed on u.
 
+// v2 motion: the Activa rider is posed through livePose (breath, drift).
 import { useMemo } from 'react'
 import { BoxGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, TorusGeometry, Vector3 } from 'three'
 import { audio } from '../../audio/engine'
@@ -26,6 +27,7 @@ import { fx } from '../../engine/fx'
 import { bump, range, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { buildFigure, FIG, useFigureSource } from '../../gl/parts/figure'
+import { livePose } from '../../gl/motion/animator'
 import { painted } from '../../gl/materials/painted'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
@@ -177,7 +179,7 @@ function Crash({ range: r }: { range: SceneRange }) {
     activa.visible = u > T.uturn - 0.3 && u < T.impact + 0.4
     activa.position.set(O.x - 4.5 + ka * 5, 0, O.z - 26 + ka * 18)
     activa.rotation.y = Math.PI / 2 - ka * 0.9
-    rider.pose(FIG.stand, tmp.at.set(activa.position.x, 0.5, activa.position.z), tmp.face.set(Math.cos(activa.rotation.y - Math.PI / 2), 0, -Math.sin(activa.rotation.y - Math.PI / 2)))
+    livePose(rider, FIG.stand, tmp.at.set(activa.position.x, 0.5, activa.position.z), tmp.face.set(Math.cos(activa.rotation.y - Math.PI / 2), 0, -Math.sin(activa.rotation.y - Math.PI / 2)), { seed: 95 })
     rider.root.visible = activa.visible
     rider.root.scale.set(1, 0.72, 1)
     if (trig.crossed(p, u, T.uturn + 0.25)) audio.cue('crash', { gain: 1 })
@@ -280,14 +282,14 @@ export const crashSpec: SceneSpec = {
   id: 'p4.crash',
   Component: Crash,
   camera: [
-    { u: 0, pos: v(0.4, 1.35, 0), at: v(0.4, 1.0, -30), fov: 62, cut: true },
+    { u: 0, pos: v(0.4, 1.35, 0), at: v(0.4, 1.0, -30), fov: 62, cut: true, hand: 1.5 },
     { u: T.impact - 0.05, pos: v(0.4, 1.35, -8), at: v(0.2, 0.9, -30), fov: 62 },
     // the world turns sideways and drops to the road
     { u: T.impact + 0.25, pos: v(0.6, 0.35, -9.5), at: v(0.6, 0.2, -20), fov: 70, roll: 1.35, cut: true },
     { u: T.dragEnd, pos: v(0.4, 0.13, -11 + 20 * 0.2), at: v(0.3, 0.1, -30), fov: 74, roll: 1.4 },
     { u: T.stop + 0.3, pos: v(0.4, 0.2, -10.5), at: v(0.4, 12, -14), fov: 64, roll: 0.2 },
     { u: T.repaired - 0.05, pos: v(0.4, 0.22, -10.4), at: v(0.4, 14, -12), fov: 60, roll: 0.15 },
-    { u: T.repaired + 0.05, pos: v(0.2, 1.6, -49), at: v(2.2, 0.7, -54), fov: 52, cut: true },
+    { u: T.repaired + 0.05, pos: v(0.2, 1.6, -49), at: v(2.2, 0.7, -54), fov: 52, cut: true, hand: 1 },
     { u: 6, pos: v(0.5, 1.6, -50.5), at: v(2.2, 0.7, -54), fov: 48 },
   ],
   look: [
