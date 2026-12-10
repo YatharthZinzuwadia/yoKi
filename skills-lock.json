@@ -97,6 +97,13 @@
       "skillPath": "skills/web-design-guidelines/SKILL.md",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
+    },
+    "blender-web-pipeline": {
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "computedHash": "788e4c2fa8d559b5f682a0c49c87159bed06207fd04119ec6f8c3fc7203a7b4c",
+      "skillPath": "plugins/bundles/authoring-motion/skills/blender-web-pipeline/SKILL.md",
+      "source": "freshtechbro/claudedesignskills",
+      "sourceType": "github"
     }
   },
   "version": 2
