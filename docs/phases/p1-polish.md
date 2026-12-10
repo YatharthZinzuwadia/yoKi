@@ -283,13 +283,15 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 
 - **2026-12-09 evening (Claude chat, cloud workspace)** — creator feedback on v1: the Gujarati line was cut (fixed: the text now fits the pane); remove graphs and callouts (done: Chapter 01 keeps statements, subtitles, two context cards and one note per scene; no charts, counters or labels); hands unnatural and the brother's hand not landing (done: baked skin regions + `SkinMaterial`; the hands beat re-timed and centred so the small hand rises into frame and grips); grim not pitch-black rooms with real objects (done: Blender prop kit `p1-props.glb`, textured walls/floor/ceiling, tube lights, raised ambient floor). Still open from his notes: the mirror's reflected arm reads pale through the fog.
 
+- **2026-12-10 (Claude project thread, cloud copy of the upload)** — finished the last open Chapter 01 tasks: P1-03 idle, P1-15 threshold, P1-16 sound, and the cloud half of P1-17. New: `src/ui/sigil/idle.ts`, `?lab=sigil`, `Sigil` handle methods (`morph`, `strokeAlpha`, `sheen`, `halo`, `body`), `Threshold.handover` in `content/copy.ts`, 11 new sounds (`synth.ts` "Chapter 01 sound pass"). Not done here: the sigil likeness (needs a photo), the real-GPU recording and sign-off. Checked: `yarn typecheck`, `yarn build`, screenshots in `Claude outputs/p1-finish/`.
+
 **Resume rule:** if `git status` shows many modified files right after a session starts, a rewind probably happened. Compare against `HEAD` before doing anything.
 
 ## 4. Progress
 
 - [x] P1-01 hands (MPFB2 bodies → POV arms adult/teen/child/baby via headless Blender, 2-bone IK, kada on wrist — commit b75e5ac)
 - [x] P1-02 entry transition (sigil zooms through its left eye; `film.intro` 0→1 over 3 s lifts the black and glides the camera in; scroll unlocks on arrival)
-- [ ] P1-03 sigil likeness + idle
+- [x] P1-03 sigil idle (2026-12-10: breath, moustache tip curl one side at a time, blink with the occasional double; path morphs computed from the generated paths, eyes found by position; stops on click; `/?lab=sigil`). **Likeness** carries on under P1-19: needs a front-facing, neutral photo (see `tools/sigil/README.md`); a hand at the moustache comes with that redraw
 - [x] P1-04 cave v2 (sandstone strata + triplanar Rock061; five canvas-drawn Bhimbetka pictographs as decals — born / the gaze / the pose / home / the hand stencil with the kada ring; drips from real stalactite tips; filament-mirroring puddle; walking light; flat floor; 'site I' context card + catalogue labels with ages; cave 7→8 units)
 - [x] P1-05 no-pop cave→chamber (dome mouth carved; lights fade on u; fog extended)
 - [x] P1-06 modelling frame + studio (anchor = modelling ✓; Colgate on the gallery wall ✓; studio: softboxes, hung contact sheets/negatives, bare bulbs, polaroids, director's chair, model release on a clipboard; quarried rock wall; chamber fill; new labels)
@@ -301,9 +303,9 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - [x] P1-12 height marks + hands (marks + brother column ✓; real child arm with the kada and the baby brother's real hand reaching for his finger ✓)
 - [x] P1-13 steamed mirror (bathroom, locked camera with zero-velocity arrival, canvas wipe-mask fog shader, generated teen reflection, drips; hand mesh upgrade comes with P1-01)
 - [x] P1-14 infographics layer (age ruler with per-scene spans; margin notes; drawn charts: recognition-by-age bars, family-money line, 'the eldest' role web; content in src/content/info.ts. Remaining density ideas: catalogue numbers on gallery plaques, redaction bars, more charts in Phases 02–05)
-- [ ] P1-15 threshold polish
-- [ ] P1-16 sound pass
-- [ ] P1-17 lock check
+- [x] P1-15 threshold polish (2026-12-10: trace/ignite/hold tightened; the kada's steel sheen sweeps across with a soft halo; the dissolve now hands over on paper: lines turn graphite, the figure un-draws into one line running off the bottom of the screen, into Chapter 02's white veil and pencil line; steel chime at ignition)
+- [x] P1-16 sound pass (2026-12-10: cave bed with room modes + darker drone under paintings III and V; paper rustle per painting; one shutter body per photographer + pitched flashes; almirah rattle and medal clinks; the eye motif per opening wave; her pleas vs his shouts behind the glass; steam hiss; the kada chime. All procedural; real recordings can replace any cue by name in `src/audio/engine.ts`)
+- [x] P1-17 lock check, cloud half (2026-12-10: every Chapter 01 frame on software GL, camera track continuity, console errors; see the session log). **Still the creator's:** a scroll-through on the RTX 5050 and an iGPU, and sign-off
 - [x] P1-18 voice: Chapter 01 text rewritten (2026-12-09, `docs/11-voice.md`)
 - [x] P1-19 sigil v2: stoic coin profile (2026-12-09) — creator to confirm the likeness
 - [x] P1-20 cave v3: paintings tell the new arc, ending on the throne (2026-12-09)

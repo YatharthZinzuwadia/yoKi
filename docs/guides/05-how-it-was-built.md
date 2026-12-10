@@ -206,3 +206,37 @@ velocity: corners get rounded, nothing drags. On top: the aim leads into the dir
 the head banks into turns, footsteps when moving at walking speed and eye height, a breath, and
 handheld rotation noise (three sines at odd ratios: smooth, never repeating). Each camera key
 can set `hand` (0 = floating, 1 = his eyes, 2 = rattled).
+
+## Chapter 01 finish (2026-12-10): the living sigil, the kada threshold, the sound pass
+
+**A portrait that breathes (P1-03, `src/ui/sigil/idle.ts`).** Three slow layers on the loader's
+sigil. *Breath*: the whole drawing scales 0.5% from the base of the bust every 4.6 s, so the
+shoulders move and the head barely does. *The moustache*: each tip lifts and curls, one side at a
+time. *The blink*: the upper lids drop onto the lower lid for about 0.2 s every 3.5–7 s, sometimes
+twice. All three are **path morphs**: an SVG path is text with numbers in it; if two versions have
+the same commands in the same order, you can blend every number (`morph.ts`). Version B is
+computed from the drawing itself (each moustache point rotates about the corner of the mouth,
+more the further out it is; each lid point is pulled down to the lower lid's height), and the eye
+strokes are found by *where they are*, not by index, so a regenerated sigil keeps blinking. The
+idle stops when you click, so the eye you fall into is never half shut. Bench: `/?lab=sigil`
+(freeze with `&blink=1`, `&twirlL=1`, `&twirlR=1`; light the kada with `&sheen=0.5`).
+
+**The kada threshold (P1-15, `src/ui/Overlays.tsx`).** Tighter: the figure traces in the first
+quarter, the kada ignites, then a **steel sheen** crosses it: a gradient stroke (clear → white →
+clear) drawn over the bangle, whose gradient line slides along the kada's diagonal, so only a
+narrow glint moves. A soft radial halo is the light the steel throws. Then the **handover**:
+instead of blurring away into black, paper comes up over the screen, the light lines turn to
+graphite (a CSS `grayscale` + `brightness` filter on the drawing), the figure un-draws, and one
+graphite line runs from the bust down off the bottom of the screen. Chapter 02 opens on a white
+veil over the paper world, where its own pencil line runs ahead: the same line, continued.
+
+**The sound pass (P1-16, `src/audio/synth.ts`).** Still all procedural. The cave has its own bed
+(rumble pushed through three narrow resonances, the cave's "room modes", each swelling on its own
+cycle) and darkens under the house and the throne paintings. Each painting gives a dry rustle as
+the torchlight finds it. Every photographer has their own camera body (shutter pitch, the gap
+between the two curtain clicks, a mirror slap). A flash at the almirah rattles its glass and
+clinks three medals. Each wave of eyes plays a three-note motif a semitone apart, a step higher
+per wave. Behind the glass his lines are shouts and hers are pleas (higher, softer, falling). The
+bathroom hisses with steam. The kada's ignition rings a struck steel chime: partials at 1, 2.76,
+5.40 and 8.93 times the fundamental (the modes of a free metal ring), each doubled and detuned a
+hair so it shimmers as it fades.
