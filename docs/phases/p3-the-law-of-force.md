@@ -70,6 +70,15 @@
 
 ## 03.4 — Force becomes friction (phase climax)
 
+> **Creator, 2026-12-10:** the fights were about half words and half physical, and the physical ones were like **gang or turf wars**: people getting hit and running, police getting involved, **belts, sticks, bats and cricket stumps**, in **playgrounds, parking lots and sabzi mandis**. The single parking-lot fight below grows into a **running turf war** across those places, in one continuous take. The beats below stay as its final, closest moment.
+
+- **The turf war (before the close fight):**
+  - **The playground at dusk:** two groups meet on dry, dusty ground under the floodlight. Words first, faces close, shoving. Then a **cricket stump** comes out, then a **belt** wrapped round a fist. The camera runs in.
+  - **The sabzi mandi:** the fight spills into the vegetable market. Crates go over, tomatoes and onions roll and burst underfoot, a vendor shouts, tarpaulin roofs sway. A **bat** swings through hanging lamps. People are hit and go down, others **run**, and we run with them through the narrow lanes.
+  - **The parking lot:** the chase ends under one sodium lamp, where the close fight below happens.
+  - **The police:** red and blue light washes over everything, a siren winds up, and the crowd scatters like birds. A hand grabs our collar, and we pull free and run into the dark. (Whether he was ever caught or booked is not stated: `RECONSTRUCTION` until the creator says.)
+  - **The verbal half:** between the hits, the shouting is half the fight: faces inches apart, spit, insults (subtitled, Gujarati and Hindi), the moment before it turns physical held long.
+
 - **What we see:**
   - The same parking lot, another night. A tall man in a white shirt shoves us, and something snaps.
   - **The fight, in POV, graphic:**
@@ -119,3 +128,17 @@
 - **Images (generated):** Hanuman calendar print (painted style), shop signs (illegible Gujarati-ish stylised), pill packs.
 - **FX:** shadow-scaling rig, strobe time-slice system, blood droplet physics (instanced spheres + decals), wall-text crawl shader, latex-face displacement, detaching-shadow animation.
 - **Sound:** night ambience, temple bell, club bass, phones, voices, punches, shutter, tinnitus, fluorescent hum, whispers, heartbeat.
+
+---
+
+## Polish plan (creator, 2026-12-10)
+
+> **Creator:** the beats are mostly right and **the order doesn't matter much**. What matters is **presentation, animation, fluidity, depth and emotion**. Give it the same polish as Chapter 01.
+
+- **Fluidity:** every move between beats is continuous (doors, crowds, the run between fight locations). Hidden cuts only where the doc marks them. Camera motion follows the body: footfalls, the lurch of a hit, breath.
+- **Animation:** real motion capture for crowds, the club and the fight (V2 motion pass), with hits that land with weight and reactions that follow through. No stiff poses.
+- **Depth:** layered sets with foreground clutter (wires, shutters, carts, crates), haze and volumetric light (sodium, police lights, strobes), and wet reflections.
+- **Emotion:** each beat ends on a held, quiet moment that shows the cost: hands shaking after the fight, the 3 a.m. stairwell after the last call, the ward's single seam of light.
+- **Order:** free to reorder for flow (for example, calls before the club), as long as the chapter still ends in the ward.
+- **Text** per `11-voice.md`; **sound pass** per beat.
+

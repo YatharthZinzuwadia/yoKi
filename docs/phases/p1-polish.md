@@ -252,7 +252,8 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
   - Night: zero-watt bulb, eyelid vignette in `fx.ts`.
   - Text per `11-voice.md`: context card `I · the first throne`, three statements, one margin note, subtitled Gujarati lines (see §01.1).
 - **Code touch points (for the build session, not done yet):** `src/scenes/p1/Cave.tsx` → new `Ghodiyu.tsx`; `film.ts` scene `p1.cave` (title, maybe id); `copy.ts` and `info.ts` entries for `p1.cave`; `AGE_SPANS` `p1.cave` → `0–6 · the first throne`; `Loader.tsx`/`CameraRig.tsx` intro end key.
-- **Open questions for the creator:** were the fights ever physical, and how far should the film show it? Is Ahmedabad and the era right? Did the grandparents still live there at 7–12 (the house)? Check the Gujarati lines.
+- **Answered 2026-12-10:** the parents' fights were sometimes physical, with abusive tendencies on both sides; shown in full but brief (see §01.1).
+- **Open questions for the creator:** Is Ahmedabad and the era right? Did the grandparents still live there at 7–12 (the house)? Check the Gujarati lines.
 - **Done when:** the creator says the opening feels like his childhood.
 
 ## 2. Shared systems this unlocks for Phases 02–05

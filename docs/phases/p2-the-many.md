@@ -135,3 +135,38 @@
   - globe/map texture.
 - **3D:** pop-up paper terrain (procedural folds), guitar/harmonium/keys (procedural plus a CC0 base), court (procedural), stage, PC tower and CRT (simple modelled), dancer and hands (rigged figure).
 - **Sound:** pencil, paper, plucks, harmonium, Casio, ball, squeaks, swish, dance loop, CRT, dial-up, keys.
+
+---
+
+## Polish plan (creator, 2026-12-10)
+
+> **Creator:** nothing to cut. Give this chapter the same depth of polish Chapter 01 got, and **make dance a real part of it**: he danced professionally, and the current dance animation is stiff. This section wins over the beats above where they differ.
+
+### P2-01 · Dance becomes a showpiece (A)
+
+02.4 grows from one stage beat into a **four-part dance sequence**, the emotional peak of the chapter:
+
+1. **The rehearsal studio.** A wall of mirrors, wooden floor, a speaker, sweat. The mirrors are how we **see him dance** without breaking the POV rule: the camera is his eyes, and his whole body moves in the mirror. Counts in his head (`5, 6, 7, 8`) as the only text.
+2. **The performance with Dharmesh.** The black-box stage, one spotlight, magenta gel. The two dance **together in sync**, then trade phrases, then hit the Nataraja freeze. The crowd's inhale before the drop, the roar after.
+3. **Teaching.** A class of kids follows his arm, a beat late and looser. He corrects one child's hand. Dance as something he gave, not only something he did.
+
+- **Motion quality (the main fix):**
+  - **Best source: his own dancing.** Record him dancing with two or three phone cameras and convert it with **FreeMoCap** (free, open-source markerless motion capture with a Blender export), then retarget onto the body rig. It's his real style, timing and weight.
+  - Fallback: dance clips from the CMU motion capture library (already used by the V2 motion pass), blended and re-timed to the song.
+  - Rules: weight shifts visible in the hips; feet locked to the floor with IK (no sliding); follow-through on hair, sleeves and the thread (verlet); moves hit the music's beats (the chapter's song slot, Vayudevtha); no pose-to-pose snapping.
+  - Rehearsal mirror reflections need the full body at hero quality. B-boy capture: power moves need a clear floor and three or more cameras; CMU has little b-boying, so his own capture matters most here (`yoki-body.glb` plus clothes).
+- **Sound:** the song carries the sequence; footwork squeaks, breath, the stage's mic thump, the class's kids counting.
+- **Styles (creator, 2026-12-10):** **hip-hop, contemporary and b-boying.** The rehearsal is hip-hop grooves and footwork; the stage with Dharmesh moves from contemporary (floor work, release, long lines) into a b-boy cypher (toprock, footwork, freezes, power moves); the class learns hip-hop basics.
+- **How dance ended (creator, 2026-12-10):** he broke his hand doing a **one-hand handstand** (a b-boy freeze), had surgery and four months of recovery, and **never danced again**.
+- **New closing beat, 4. The freeze that broke.** In the cypher, the camera goes upside down into a one-hand freeze on the planted hand, the kada flashing on the right wrist. The arm buckles: a crack, the frame drops, the music cuts to a ringing silence. Then, in one continuous move, a hospital-white room: a cast and surgical pins in X-ray light, a wall calendar turning four months, the dance shoes in a corner gathering dust (rhymes with the gym bag in 04.3). The music never comes back to the stage. **Exit:** the IV line taped to the hand becomes the **cable** that leads into 02.5, the first machine. (Which hand broke is open; placeholder: the left.)
+- **Text:** statement: *I danced until my hand gave out. I never got the floor back.* (authored)
+
+### P2-02 · Every scene gets the Chapter 01 treatment (B)
+
+- **Real spaces, not flat sets:** the paper world gets layered paper with thickness, fibre and soft contact shadows; the guitar landscape gets real wood grain and lacquer; the court gets a real hall (bleachers, banners, hoop with a moving net); the machine room gets a lived-in child's bedroom.
+- **Continuous transitions with no pops** (the Chapter 01 rule: nothing changes at a visibility margin; everything fades on `u`).
+- **Hands:** the real POV arm with the kada in every beat, at the right age.
+- **Physics:** paper flaps, string vibration, ball squash and net, cable sway, floppies sliding.
+- **Text** per `11-voice.md`: one context card per new place, one statement, one margin note; no counters or labels.
+- **Sound pass** per beat (procedural for now).
+- **Done when:** the creator says Chapter 02 feels as finished as Chapter 01.

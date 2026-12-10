@@ -9,6 +9,13 @@
 > - **The bodies:** posed MPFB figures (the same pipeline as the Phase 01 house shadows, `gl/parts/figure.ts`), each pile carrying a token that names a relation (a sari border, a school tie, a helmet, a bracelet, red-tipped nails). Gory up close, a silhouette from afar.
 > - **The end:** he stands, steps down the far side, and walks on into the dark under the moon. The last shot is the path, not the throne.
 
+> **Creator direction, 2026-12-10 (wins over everything below, including the 2026-12-09 notes).**
+> - **Far more bodies:** not a mountain in an empty valley but a **land of bodies**, the ground itself made of the dead to the horizon, with the throne's mound rising out of it.
+> - **Fantasy RPG ambience:** the aftermath of a war in a dark fantasy world. Original design, inspired by the genre, not a copy of any game.
+> - **The king:** war-hurt, bloodied, **strong**, majestic, dressed in **fur**. A morbid throne in a morbid scene.
+> - **Keep** the move from POV out to the third-person camera. **Raise the quality** of the models, characters and texturing a lot.
+> - **After the film ends:** an **end screen** (a footer-style end page) with **Replay**, and an **Autoplay** option.
+
 **Age:** now  
 **Job:** Madness first: the bottom of the fall is the inside of his head. Then breath. Then the choosing: what to carry, what to cut. Then the climb, over everyone. Then the summit: the camera leaves his eyes, and for the first time we see him, a beaten, battered king on a crude throne atop a mountain of the dead. He won everything and lost everyone. Then he stands and walks on, alone, to forge his own path.  
 **Palette:**
@@ -132,6 +139,10 @@ The summit also keeps one **far ember** of the clearing's gold (`#FFC86B`) at th
 
 ## 05.5 — The climb through the discarded
 
+- **The land of bodies (2026-12-10):**
+  - The ground is **bodies to the horizon in every direction**, a battlefield the morning after a war that never ends: the dead in armour scraps, cloth and skin, layered so thick that no earth shows.
+  - **Dark fantasy war ambience:** torn war banners on broken poles, snapped spears and arrows standing in the pile, smouldering siege fires and iron braziers, smoke columns into a bruised sky, embers drifting, crows in wheeling flocks, a low red haze along the ground.
+  - The throne's mound rises from this land, so the climb starts long before the slope does.
 - **What we see:**
   - The slope ahead is not rock. As the light rises we see **bodies**: hundreds, then thousands, piled into a mountain, and we are climbing it.
   - **Graphic and real:**
@@ -174,7 +185,8 @@ The summit also keeps one **far ember** of the clearing's gold (`#FFC86B`) at th
   - In POV, we turn and **sit**. The camera stops. A held stillness, scroll-held, with heavy breathing.
 - **The out-of-body move (*Enter the Void*):**
   - The camera **rises out of his head**, floats up and back, and turns 180° in a slow arc. **We see yoKi for the first time**:
-    - **Enthroned, beaten and battered:** bruised, cut, blood on the knuckles and on the jean hems, black tee and boots dusted with ash.
+    - **Enthroned, war-hurt and majestic (2026-12-10):** a strong, broad, battle-worn king. A heavy **fur mantle** (dark wolf or bear fur) over his shoulders, a dark worn tunic and leather bracers beneath, boots. Bandaged forearm, a cut across the brow, bruised ribs, blood dried on his knuckles, hands and the fur. Ash in the fur and beard.
+    - **The throne:** morbid and enormous. It is built from what he won and what it cost: fused trophies and the almirah's medals, the car door, contracts, gold, and **bones**, bound with chains and draped in fur, with braziers burning either side. Optional, for the creator to confirm: a bloodied **cricket stump** planted beside it as a sceptre (a callback to the Chapter 03 turf wars).
     - **Rajwadi moustache** with the upturned tips catching the moon (the moustache is the crown), **full beard**, the **scar** under the left eye, the **bite** on the left shoulder, the **black thread and capsule**, the **kada** on the right wrist, scratched and glinting.
     - The closed laptop at his feet; the Gita with the feather.
     - Stoic, fit, unbowed. Not a victory pose and not despair.
@@ -183,11 +195,26 @@ The summit also keeps one **far ember** of the clearing's gold (`#FFC86B`) at th
 - **He moves on:** he **rises**, turns, steps down the far side of the mountain and **walks on into the dark under the moon**. The camera pulls back and up: the mountain is the only populated point in a vast empty valley, pyre smoke threads, the throne left empty at the top. The last shot is the path, not the throne.
 - **Sound:** wind, his breath, the steps, then near-silence with a single low sustained tone. (The old private laugh is retired unless the creator wants it back.)
 
-## 05.7 — Finale · the **full sigil**
+## 05.7 — Finale · the **full sigil**, then the end page
 
 - **The sigil:** beside the moon, the sigil traces itself one last time in moon-white. The **moustache and beard ignite** last. Then **every mark burns together**: kada, thread, scar, bite, moustache, beard, with the crescent above the head. The wordmark `yoKi` signs itself beneath.
-- **Hold.** The nav pill expands (the only "end" UI): the sigil, the phase dots, and a scroll-to-top arrow.
-- **No** credits tunnel, CTA, share prompt or thank-you.
+- **The end page (creator, 2026-12-10; replaces "no credits, no end UI"):** after the hold, the scroll continues gently into a **footer-style end page** below the film:
+  - a dark page with the full sigil small at the top, `yoKi`, and one closing line;
+  - **Replay:** a 0.5 s fade to black, back to the start of the take (the loader is skipped);
+  - **Autoplay:** a toggle that plays the whole film hands-free at its authored pace, from the start or from wherever the visitor is. Any scroll, key or click hands control back to the visitor. The choice is remembered in `localStorage`;
+  - small credits (music, assets, licences: `CREDITS.md`), and the 18+ and content note.
+  - No share prompt, no call to action.
+- See `06-experience-ui.md` §End page.
+
+## 05.8 — Quality bar for this phase (creator, 2026-12-10)
+
+- **The king (hero model):** MPFB2 base, sculpt pass in Blender for a stronger, war-worn build; 2K–4K PBR textures (skin with pores, scars, bruise and blood layers); the fur mantle with shell-texture fur plus hair cards at the edges and baked cloth folds; beard and moustache as hair cards; the kada, thread and capsule as real metal and cord. Lit with a moon rim, braziers and fire bounce.
+- **The bodies:** three levels:
+  1. **hero bodies** near the camera, unique poses and full detail (the named relations with their tokens);
+  2. **mid-field crowd:** thousands of instanced, baked-pose variants with texture variation and LOD;
+  3. **far field:** impostors or painted cards to the horizon, under fog, ember and ash.
+- **Materials:** CC0 PBR sets (ambientCG, Poly Haven) for metal, leather, cloth and ground; decals for blood and grime.
+- **Budget:** must still hold frame rate on the RTX 5050 at the high tier and degrade cleanly on lower tiers (`docs/quality-tiers.md`). The perf pass is still at the very end, per the creator.
 
 ---
 

@@ -42,7 +42,7 @@
 - **Timeline:** overlaps Sukki's period, and the work shows that overlap honestly as an infographic, without explaining it.
 - **Visual signature:** warm peach and tungsten pink fading to grey. Two parallel lines of light that run together for a long time and then stop aligning.
 
-## Shivi — the latest relationship (ended)
+## Shivi — the latest relationship (ended; he left)
 
 > **2026-12-09:** this relationship has ended. He is alone now. Phase 04 shows her as the last of the bonds, not as the present; she is among the relations the finale's throne stands on (symbolically).
 
@@ -56,6 +56,8 @@
   - She **bit his left shoulder** playfully; the mark stays.
   - **She told him:** *"You're not a bad person. You're just misunderstood."* (Reconstructed wording of a real moment.)
   - The friend group's collapse was tangled up with events around her.
+- **How it ended (creator, 2026-12-10):** **he left.** They broke up and got back together a few times. She stood by him through his psychosis but couldn't help; family, work and money pressure, no space to feel, all his friends gone, his pride left behind. Two incidents stuck: in **Dehradun**, drunk, high and anxious, she was consoled with her head in her **ex's** lap, and he saw them close on a video call after failing to reach her; and she got a **collarbone tattoo** in an unsafe parlour, dressed very revealingly, while he sat there hating it. She tried to reassure him; it didn't sit right; he left.
+- **Her ex:** unnamed, fictional, never clearly seen.
 - **Visual signature:** crimson and black, neon-red bounce light, fishnet shadow patterns on skin, nails catching light.
 
 ## Kshitij — the friend (since 2020)
@@ -98,6 +100,7 @@
   - An old-era gamer and PC builder: floppies, discs, a screwdriver, a beige tower opened on the floor.
   - His big hand guides the child's hand.
   - In Phase 01 he is also part of the shouting behind frosted glass (parental conflict).
+- **Both (creator, 2026-12-10):** the fights were sometimes physical, and both sides had abusive tendencies. The film shows that plainly but never makes either one the villain.
 - **Mother:** shouting behind glass, then crying in the kitchen, with the child as her support. Never villainised.
 - **Younger brother (8 years younger):** a tiny hand gripping yoKi's finger in Phase 01. He is the family portrait in Phase 02, and the fragment yoKi carries in Phase 05.
 - **Maternal uncle — Jagrut Soni:** the software role model, seen as a name annotation on a terminal.

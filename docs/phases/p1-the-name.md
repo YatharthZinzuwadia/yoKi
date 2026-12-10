@@ -58,10 +58,11 @@ The ghodiyu is his **first throne**: a whole household bowing to a child on a sm
    - Grandmother presses a **black kajal dot** (*nazar no tiko*) onto his cheek to guard the pretty child from envious eyes. It is the first mark of the gaze, years before the eyes in the gallery walls.
    - A relative's camera flashes. His young, beautiful parents pose on either side of the cradle and smile.
    - Spoken lines (subtitled): `કેવો રૂપાળો છે!` / *how handsome he is!* and `આપણો રાજા` / *our little king*. Gujarati to be checked by the creator.
-2. **The other room (back swings).** `MEMORY` (fights happened in other rooms, sometimes in view), staging `COMPOSITE`
+2. **The other room (back swings).** `MEMORY` (fights happened in other rooms, sometimes in view; creator, 2026-12-10: **sometimes physical, and both sides had abusive tendencies**), staging `COMPOSITE`
    - Through the doorway, past the curtain: the young parents fight, shown **in full**, as people, not only as voices and shadows. The father is hard-faced and loud. The mother shouts back, crying.
    - A steel thali is swept off the table. Food spills across the stone floor, which in an orthodox home is its own violence. The plate rolls into the front room and spins to a stop under the cradle (physics).
    - The wedding photograph on the wall is knocked crooked and stays crooked for the rest of the scene.
+   - It turns **physical, both ways**: a shove, a slap, a grip on a wrist, her hand striking back, a bangle snapping. Shown in full but brief, from a small child's height through the doorway, never lingered on. Neither parent is the villain (`03-cast.md`).
    - The grandmother steps between them. The grandfather turns the TV **louder**.
    - On the next forward swing, the relatives are still smiling. On the next back swing, the fight is still going.
 3. **The night (the cradle still).** `MEMORY`

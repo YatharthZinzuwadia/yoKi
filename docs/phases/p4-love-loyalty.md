@@ -5,7 +5,7 @@
 - Sukki cheats, then leaves for Canada, and the road takes a piece of his face.
 - Panditaein is 2.5 years of parallel lines that stop aligning.
 - The group rots from the middle, with Kshitij at its centre.
-- Shivi marks his shoulder with her teeth and calls him misunderstood. It was the last bond, and it has ended (creator, 2026-12-09).
+- Shivi marks his shoulder with her teeth and calls him misunderstood. She stays through his worst, can't reach him, and after Dehradun and the tattoo he leaves.
 - Then the clearing: the most beautiful light in the film, and the woman whose two hands push him off the edge.
 
 **Palette (one per thread):**
@@ -131,20 +131,45 @@
 - **Text:**
   > *Some of them left me. Some of them, I left. I'd do it again.*
 
-## 04.6 — SHIVI · the bite (the last bond, ended) · **inline bite sigil**
+## 04.6 — SHIVI · the bite, and the leaving · **inline bite sigil**
 
-> **Aligned 2026-12-10 with the creator's 2026-12-09 change:** he is alone now and this relationship has ended. Beats below that called her "the present" are updated. **Open:** how it ended (who left, and the last image of her) is not known yet; the staging below is a placeholder until the creator says.
+> **Creator, 2026-12-10 (wins over earlier versions).** **He left.** They broke up and came back a few times. What broke it: his psychosis, delusions and schizophrenia, which she stayed through but couldn't reach; family pressure, work and money, with no space to feel any of it; all his friends gone; his pride and his sense of himself as a man left behind; a lot of very good sex. Two incidents stuck: **Dehradun** and **the tattoo**. She tried to console and reassure him, and it didn't sit right, so he left. Per the creator: **show the worthy details plainly, and carry the rest through ambiguity and metaphor.** He calls his own reaction that of "a prideful narcissist"; the film lets that honesty stand without judging either of them.
 
-- **What we see:**
-  - Crimson and black. A small room lit by a red neon sign through the window.
-  - **Shivi:** 5'7", medium hair with red ends, an outrageous body in a short skirt, **fishnets** casting net shadows on her thighs, and **long stiletto nails** dragging slowly down our chest.
-  - Intimate and sensual, shot like a music video at a slow frame rate: her silhouette against neon, hair falling, nails, skin, laughter in our ear.
-  - She bites our **left shoulder**, playfully hard. The camera turns to look: the mark. The **mini-sigil** appears in the corner of frame for 2 s with the **bite igniting** crimson.
-  - Later, the same bed. She's turned toward the wall, and our hand is on her hip. She says, warm and certain: *"You're not a bad person. You're just misunderstood."*
-  - **The reservations:** her phone face-down; a disappointment in our chest we don't say out loud; we lie awake. A line between us that doesn't pull tight.
-  - **The end (placeholder, `FICTION` until the creator tells it):** the line between us thins and goes out. Her side of the bed is empty; the neon keeps buzzing.
-- **Annotations:** `left shoulder · bite`.
-- **Sound:** her laugh, neon buzz, nails on skin (close-mic'd), traffic far below.
+**Shape:** one room (her room, crimson and black, the red neon through the window) that we keep returning to, with the two incidents opening off it like doors. The thread between them, a line of crimson light, runs through the whole beat.
+
+1. **Heat.** `MEMORY`
+   - Shivi as she is in `03-cast.md`: medium hair with red ends, fishnets, long stiletto nails dragging down our chest. Shot like a music video at a slow frame rate: silhouette against neon, hair falling, skin, laughter in our ear.
+   - Night after night: the neon cycling, the sheets in different tangles, the light at a different hour. Intimate and sensual, never explicit (cast rule).
+   - She bites our **left shoulder**, playfully hard. The camera turns to look at the mark, and the **mini-sigil** appears in the corner of frame for 2 s with the **bite igniting** crimson.
+2. **She was always there.** `MEMORY`, staged as metaphor
+   - The ward from Chapter 03 bleeds into her room: faint voice-text crawls across her walls (`they know`), the walls breathe in.
+   - She holds our face in both hands and speaks, but her **subtitles arrive empty**, the words not reaching through. She stays anyway. She cannot get in.
+3. **The weight.** metaphor
+   - The phone face-up on the bed: family, work, money, buzzing and stacking. No one else calls any more; the friends' chat is silent (the group from 04.5 is gone).
+   - Our **shadow on her wall**, three storeys tall in Chapter 03, is now **smaller than hers**. Pride and manhood, as he felt them, left behind without a word.
+4. **The breaks.** metaphor
+   - The crimson line between us **snaps and is knotted back** together, more than once. Each knot stays visible, and the line gets shorter each time.
+5. **Dehradun.** `MEMORY`, shown plainly
+   - Night in Ahmedabad. Calls that ring out; a message that won't deliver; *unreachable*.
+   - Then a **video call** connects. On the phone screen, in a dim room far away, she is drunk, high and shaking with anxiety, curled with her head **in her ex's lap**, his hand in her hair. Nothing sexual. Close. Tender. Platonic, and still unbearable.
+   - The POV holds the phone. Our thumb hovers. We say nothing. Our own face is a faint reflection on the black edges of the screen.
+   - The ex is unnamed and fictional, never shown clearly: a shape, a hand, a jaw.
+6. **The tattoo.** `MEMORY`, shown plainly
+   - A cramped, **unsafe tattoo parlour**: a bare bulb, a stained reclining chair, unwrapped needles, a fan pushing hot air.
+   - She sits back in a thin short bra, micro shorts and a see-through top while a stranger's gloved hands work on her **lower collarbone**. The **needle's buzz** fills the whole soundtrack. Ink and a bead of blood well on her skin.
+   - We sit on a plastic stool across the room, hands locked together, the kada pressing into the other wrist. We hate every second, and we stay.
+7. **Reassurance.** `MEMORY`
+   - Back in her room. She puts **both hands flat on our chest** and tells us it's all right, she's ours. She says: *"You're not a bad person. You're just misunderstood."*
+   - It doesn't sit right. The camera can't hold her eyes.
+   - **These two hands on the chest are the hands that push us in 04.8.**
+8. **The leaving.** `MEMORY`
+   - We get up, pick up the keys, and walk out. She stays on the bed. The neon keeps buzzing. The crimson line runs out under the door and goes dark.
+   - The bite is still on our shoulder.
+
+- **Text** (per `11-voice.md`):
+  - Statement: *She stayed through everything. She could never reach where I was.* (authored)
+  - Margin note: *I loved her. My pride loved me more.* (authored, from his own words "a prideful narcissist")
+- **Sound:** her laugh, neon buzz, nails on skin (close-mic'd), the ward whispers faintly in her room, the phone's ring-out tone, the video call's compressed audio, the tattoo machine's buzz, the door closing.
 - **Exit:** under the door, **sunlight**. We walk toward it.
 
 ## 04.7 — THE CLEARING · solace
@@ -160,7 +185,7 @@
 ## 04.8 — THE PUSH (phase climax)
 
 - **What we see:**
-  - In the embrace, her hands slide to our chest, **flat**. Her face clears for a fraction of a second and **flickers through Sukki, Panditaein, Shivi and K.**, four faces in four frames.
+  - In the embrace, her hands slide to our chest, **flat**, exactly as Shivi's did when she reassured us. Her face clears for a fraction of a second and **flickers through Sukki, Panditaein, Shivi and K.**, four faces in four frames.
   - Then **she pushes**. Hard. Deliberately.
   - The camera **tips backward over the edge**. Her silhouette above, looking down, expressionless, getting smaller.
   - The sunlit path line **snaps** at the edge, and its segments fall with us.
@@ -195,4 +220,5 @@
   - grass wind;
   - face-flicker;
   - fall camera.
+- **3D (added 2026-12-10):** the video-call phone screen, the tattoo parlour.
 - **Sound:** tungsten room tone, phone shatter, airport hall, bike, horn, crash and scrape, wheel ticks, harmony-detune tones, terrace party, arguments, flies, neon buzz, meadow wind, the warm chord, line-snap, fall roar.

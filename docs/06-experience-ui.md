@@ -99,3 +99,13 @@ There is **no** play/pause, continue, skip, index or restart button. Scroll is t
 
 - **For now:** phones get the same film at a lower quality tier with touch scroll.
 - **Later:** a dedicated portrait pass recomposes key shots for 9:16, simplifies the paint pass, uses lighter assets, and replaces the cursor with touch reactions. See the action plan.
+
+## End page (creator, 2026-12-10)
+
+After the finale's hold (`p5-the-quiet-throne.md` §05.7) the page continues into a quiet footer-style end page:
+- the full sigil (small), `yoKi`, one closing line;
+- **Replay:** fade to black (0.5 s), jump to the start of the take, fade in. The loader is skipped on replay;
+- **Autoplay:** a toggle that drives the scroll at the film's authored pace (per-scene speeds in `src/content/film.ts`), pausing on the hold beats. Any wheel, key, touch or click hands control back to the visitor. It is also offered on the loader's prompt (`autoplay` beside `click anywhere to enter`). Remembered in `localStorage`; respects `prefers-reduced-motion` (slower pace);
+- small credits (`CREDITS.md`) and the content note;
+- no share prompt and no call to action.
+
