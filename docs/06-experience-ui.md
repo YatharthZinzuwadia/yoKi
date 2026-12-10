@@ -25,7 +25,7 @@ Built in the spirit of the creator's own **mithilamantra.com** preloader: a smal
    - A breath of air sounds.
    - The sigil **scales toward the camera** while the field fades (mithilamantra.com's rise, hold and scale reveal).
    - The camera passes through the contour's eye.
-   - The contour unravels into the cave filament.
+   - The contour unravels into a filament that becomes the switch-on line of a CRT TV in his childhood home.
 
    The film has begun.
 

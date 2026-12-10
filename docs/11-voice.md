@@ -13,7 +13,7 @@ Creator feedback (2026-12-09): the Chapter 01 text was too random and too edgy, 
 - **Concrete images over abstractions.** The film's motifs: **light** (the gaze), **glass** (what is kept, shown and cut off), **money** (the third voice at home, the hunger later), **the hand** (the name he wrote himself, the kada), **the throne** (what it all costs).
 - **No slogans, jokes, memes or shock lines.** Violence and darkness are shown by the images; the words stay calm.
 - **Facts, not codes.** Labels say what a thing is and when (_"spelling bee · first · age 10"_). No catalogue numbers, camera settings, redaction bars or fake form fields unless they carry meaning.
-- **Seed the arc.** Chapter 01 plants what drives the rest: being seen (recognition), being the eldest (carrying), money breaking the home (the hunger for money and power), and choosing his own name (self-authorship). The last cave painting already shows the throne.
+- **Seed the arc.** Chapter 01 plants what drives the rest: being seen (recognition), being the eldest (carrying), money breaking the home (the hunger for money and power), and choosing his own name (self-authorship). The ghodiyu is his first throne, which quietly plants the last one.
 
 ## Density per scene
 

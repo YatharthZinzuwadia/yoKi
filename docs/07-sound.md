@@ -11,7 +11,7 @@ v1 ships with a **procedural audio engine**: all sound is synthesised in the bro
 | Part | Implementation |
 |---|---|
 | Master chain | master gain → compressor → limiter → destination. Mute fades master over 0.3 s. |
-| Reverb | Convolver with **generated impulse responses** (cave, gallery, court, club, ward, valley), crossfaded per scene. |
+| Reverb | Convolver with **generated impulse responses** (home, gallery, court, club, ward, valley), crossfaded per scene. |
 | Ambience beds | Looping procedural layers (room tone, wind, rain hiss, crowd murmur, fluorescent hum, flies), each with a gain curve over film time. Crossfades follow scroll, so scrubbing back reverses them. |
 | One-shots | Pre-rendered **into AudioBuffers at load time** (drips, shutters, plucks, ball, punches, glass, impacts, thread cuts), so playback costs nothing and never hitches. Fired when film time crosses a trigger point; there is a separate reverse trigger when scrubbing backward. |
 | Score | A **generative score**: slow pads and drones in the film's key, with the Phase 02 guitar motif returning altered (detuned in 04, reversed in 05's madness, a single sustained tone at the summit). Volume and filter follow intensity curves per scene. |
@@ -23,7 +23,7 @@ v1 ships with a **procedural audio engine**: all sound is synthesised in the bro
 | Phase | Beds | Key one-shots | Score |
 |---|---|---|---|
 | Entry | near-silence, ember crackle | stroke whisper while tracing, breath on enter | single low tone |
-| 01 | cave tone, drips, gallery hush, house fan | shutters, flash whine, applause swell, slow clap, plate shatter, glass squeak (writing) | low pads, no melody |
+| 01 | home room tone, TV murmur, dripping tap, gallery hush, house fan | ghodiyu bells and creak, CRT on/off whine, thali clang, puja bell, bangles, shutters, flash whine, applause swell, slow clap, plate shatter, glass squeak (writing) | low pads, no melody |
 | 02 | wind, lark, court echo, CRT whine | pencil, paper folds, guitar plucks, harmonium breath, Casio notes, ball thunks, squeak, swish, dance hits, floppy seek, dial-up, keys | **the motif** appears; light rhythm in the stage beat |
 | 03 | night street, club bass (filtered), parking hum, ward fluorescence | temple bell, phone vibrations, punches, shutter crash, tinnitus, whispers, heartbeat | harmonic instability, bass pulses |
 | 04 | tungsten room, airport hall, terrace party, neon buzz, meadow wind | phone shatter, bike thump, horn, crash, 40 m scrape, glass, wheel ticks, flies, nails on skin, line-snap | detuning duet (Panditaein), **the warm major chord** in the clearing, cut mid-note |

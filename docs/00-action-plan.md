@@ -31,7 +31,7 @@ The order is built for momentum. Each milestone ends with screenshots (`yarn sho
 
   | Scene | What's in it |
   |---|---|
-  | Cave | Filament, drips with sound, dust, three found objects with annotations |
+  | Cave | Filament, drips with sound, dust, three found objects with annotations (replaced 2026-12-10 by the ghodiyu, P1-21) |
   | Giant frame | Generated child portrait revealed by a light scan, the reflection, the flash white-out |
   | Gallery of the gaze | Flash-revealed generated photographs, 260 eyes opening in the walls, the photo counter |
   | House of frosted glass | Silhouette fight, the thrown plate shattering, the mother sliding down the wall, the height marks, the brother's hand |
@@ -73,6 +73,7 @@ The creator said (2026-10-12) recordings and photos come later. Until then every
 | 2026-10-12 | Renames; body description; kada on the right hand at every age; Phase 01 polished and locked before Phases 02–05 (shared systems may be built in parallel); mobile is Claude's call (after the Phase 01 lock); document-first workflow because of the creator's plan limits |
 | 2026-12-09 (night) | **Whole film first pass.** The creator asked for the whole project to take shape overnight. Chapters 02–05 were built from their docs (28 scenes, no placeholders left), with a shared toolkit (`src/scenes/kit.ts`: baked crowds, camera-space hands, lights), a pose library (`src/scenes/poses.ts`), clothes/hair/dresses on the body builder, and 17 new procedural sounds. **Sigil v3:** a front-facing engraved portrait measured from his GitHub photo (68 landmarks), replacing the profile v2. **Music:** song slots for Vayudevtha (02), Rabbit Run (03), Let It Happen (04); files are his to add. A new scene `p5.hunger` (the desk above the night city) carries the money/power drive. Full log: `docs/phases/night-build.md`. |
 | 2026-12-09 | **Story change:** he is alone now (the latest relationship ended), hungry for work, success, money and power. **New finale:** a beaten, battered king on a throne above a gory pile of bodies that stand for abandoned relations; then he walks on. The story will keep changing; docs follow his latest word. Image generation is parked: placeholder/online images are fine, he will swap them. Chapter 01 fixes this session: text rewritten to a calm, poetic voice (`11-voice.md`); the sigil redrawn as a stoic profile (v2); the house's stick-figure shadows replaced by real posed bodies; the cave paintings redrawn to tell the new arc, ending on the throne. |
+| 2026-12-10 | **Chapter 01 opening replaced:** the cave goes. The chapter now opens on his real childhood: the **ghodiyu** (swinging cradle) before the TV, pampered first son in front, young orthodox parents fighting behind, a home of five with the grandparents, not told in order. Design in `phases/p1-the-name.md` §01.1, task **P1-21** in `phases/p1-polish.md`. The rest of Chapter 01 stays. Story updates for Chapters 02–05 are being collected chapter by chapter; docs first, then building. |
 
 ## What Claude gathers or generates without asking
 

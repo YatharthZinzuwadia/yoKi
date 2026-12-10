@@ -14,7 +14,7 @@ One camera, one unbroken take, five phases. This is the master overview; each ph
 | # | Phase | Ages | World | Colour | Core image | Sigil mark |
 |---|---|---|---|---|---|---|
 | 0 | **Entry** | — | Ink void | Ink, bone, one ember line | The sigil traced in light while the world loads; `yoKi` signs itself | contour |
-| 01 | **THE NAME** — *born into the gaze* | 0 → 15 | Cave → gallery of frames → house of glass | Velvet black, paper cream, flash white, sepia, brass | A child's smile in a giant frame, lit by flashes; eyes in the walls | (name claimed) → **kada** |
+| 01 | **THE NAME** — *born into the gaze* | 0 → 15 | Childhood home (the ghodiyu before the TV) → gallery of frames → house of glass | CRT blue, tungsten, velvet black, paper cream, flash white, sepia, brass | A pampered child on a swinging cradle, adored in front and fought over behind; then his smile in a giant frame, lit by flashes; eyes in the walls | (name claimed) → **kada** |
 | 02 | **THE MANY** — *every extreme, the same man* | 8 → 22 | A paper world that unfolds into instruments, a court, a stage and a machine | **Moebius brights:** paper, graphite, court orange, teal, cobalt, sun yellow | One line becoming graphite, string, court line, dance arc, circuit | **thread** |
 | 03 | **THE LAW OF FORCE** — *the centre of the room* | 17 → 24 | Night street → Ballers Club → doors of people who call → a fight → the treatment ward | Sodium orange, deep blue, club magenta, blood red | A shadow bigger than the man; blood on sodium-lit asphalt; faces in the ward walls | — |
 | 04 | **LOVE, LOYALTY & THE COST OF STAYING** — *the ones who left* | 18 → now | Corridor of doors → Sukki → the crash → Panditaein → the group → Shivi → the clearing → the cliff | Per thread: dawn blue/gold, peach/tungsten, sick green, crimson; the clearing overexposed gold-green | Shoes at the airport glass; asphalt dragging skin; two lines diverging; empty seats; a bite; a woman's two hands on his chest | **eye scar**, **bite** |
@@ -24,8 +24,8 @@ One camera, one unbroken take, five phases. This is the master overview; each ph
 
 | From → To | Move |
 |---|---|
-| Entry → 01 | The sigil contour unravels into one filament of light; the camera falls through the sigil's eye into the cave, and the filament is now on the cave floor. |
-| 01.1 → 01.2 | The filament climbs a wall and runs into the corner of a giant frame. |
+| Entry → 01 | The sigil contour unravels into one filament of light; the camera falls through the sigil's eye, and the filament becomes the bright line of a CRT TV switching on in his childhood home. |
+| 01.1 → 01.2 | The TV switches off and collapses to a line, then a dot; the dot runs across the floor and up the wall into the corner of a giant frame. |
 | 01.2 → 01.3 | A flashbulb white-out (hidden cut), and the camera is in a long gallery of frames. |
 | 01.3 → 01.4 | The last frame is empty. It grows taller and becomes a doorway into the house of frosted glass. |
 | 01.4 → 01.5 | Darkness behind the shouting; a pane of glass where his hand writes `yoKi`. |
@@ -71,7 +71,7 @@ One camera, one unbroken take, five phases. This is the master overview; each ph
 ## The line (the motif that carries the take)
 
 1. **Entry:** the sigil's contour.
-2. **01:** the cave floor filament, then a frame edge, then the stroke of `yoKi`.
+2. **01:** the CRT's switch-on line, the TV's switch-off line, then a frame edge, then the stroke of `yoKi`.
 3. **02:** graphite, then a guitar string, then a court line, then a dance arc, then a cable and circuit, then the black thread.
 4. **03:** the edge of a giant shadow, then a phone cord, then a line of blood, then a seam of light in the ward.
 5. **04:** coloured relationship threads, then skid marks, then two parallel lines, then the clearing's sunlit path.

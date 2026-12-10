@@ -1,5 +1,7 @@
 # Phase 01 — THE NAME · *born into the gaze*
 
+> **v3 update (2026-12-10):** the cave is gone. Chapter 01 now opens in his childhood home, on the **ghodiyu** in front of the TV (section 01.1 below). This change wins over `p1-polish.md` where they differ about the opening.
+>
 > **v2 update (2026-10-12):** after the creator's playthrough, the polish plan in [`p1-polish.md`](p1-polish.md) supersedes this file wherever they differ: cave art replaces the found objects, the modelling portrait is the anchor, you walk through the photograph, the gallery becomes a real room with a medal cabinet, varied eyes, a legible house, and a steamed mirror for the name.
 
 **Ages:** 0 → 15  
@@ -20,26 +22,91 @@
 
 ---
 
-## Entry → 01: through the sigil's eye
+## Entry → 01: through the sigil's eye, into the TV
 
-The loader's sigil has traced itself and `yoKi` has signed itself (see `06-experience-ui.md`). On click, sound starts with a low breath of air. The sigil scales toward the camera. The camera passes **through the empty eye of the contour**, and its outline unravels into one hair-thin filament of warm light that falls and lands on the floor of a cave. The take has begun.
+The loader's sigil has traced itself and `yoKi` has signed itself (see `06-experience-ui.md`). On click, sound starts with a low breath of air. The sigil scales toward the camera, and the camera passes **through the empty eye of the contour**. Its outline unravels into one hair-thin filament of warm light that falls and lands as the **bright horizontal line of an old CRT television switching on**. The line splits open into a picture, and the screen's glow lights a dark room in a Gujarati home. The take has begun.
 
-## 01.1 — The cave
+## 01.1 — The ghodiyu (the first throne)
 
-- **What we see:**
-  - A narrow passage of wet charcoal stone. The walls are close enough to touch: one wall grazes the lens on the left, painted rock with ink-line cracks.
-  - The filament runs along the floor ahead and pulses faintly when the visitor scrolls, like a held breath released.
-  - Dust hangs only where light exists. Water drips from above, and each drop catches the filament's light on its way down (physics particles, with tiny splash rings in shallow puddles).
-- **Things found** (the POV glances down at each, with a small camera dip):
-  - a child's sandal;
-  - a crayon worn to a stub;
-  - a milk tooth on a stone shelf, lit like a relic.
+> **Replaces the cave (creator, 2026-12-10).** The cave read as bland and didn't resonate. The creator liked its illumination and its drips, and the photo-and-frames presentation that follows it stays as it is. The opening now shows his **real early childhood**: pampered and adored outside, the parents' fights inside. It is **not told in order**: the vignettes below are cut together by the swing, not by the calendar. The scene id stays `p1.cave` in code until a build session renames it to `p1.ghodiyu`.
 
-  Each gets a tiny mono annotation pinned to it: `sandal · size 9 (child)`, `crayon · "flesh"`, `tooth · kept`.
-- **Sound:** cave room tone, drips with pitched echoes, distant paper rustle, the visitor's own breath (POV), all quiet.
-- **Text (first-person, authored):** after the second found object, low in the frame:
-  > *Before I had a name, I had an audience.*
-- **Exit:** the filament climbs the right wall and runs into a sharp right angle. It's the corner of a frame.
+**Ages:** 0 → 6 · **Home:** five people: father, mother, grandfather, grandmother and him, the first son of the family. Both parents are young adults (early twenties), both good-looking, both orthodox. The brother is not born yet. · **Source:** `MEMORY` where marked, `RECONSTRUCTION` for staging.
+
+### The idea
+
+The camera is the child, lying or sitting in a **ghodiyu**, the wooden swinging cradle of a Gujarati home, in front of the **TV**. **Scrolling rocks the cradle.**
+
+- Each swing **forward** carries the view into the front room: the TV's glow, relatives' faces, praise, food, toys. He is the show.
+- Each swing **back** carries the view past the doorway into the other room, where his parents are fighting.
+- The arcs grow longer as the scene goes on, so the two worlds come closer together until they share one frame.
+- When the visitor stops scrolling, the cradle settles at the bottom of its arc (the settled frame rule), facing the TV.
+
+The ghodiyu is his **first throne**: a whole household bowing to a child on a small wooden seat with bells. It plants the film's last image, the king alone on a throne, without saying so.
+
+### The room
+
+- A middle-class Ahmedabad home, 1990s–2000s (`RECONSTRUCTION`, the creator can correct the city and era). Stone floor, a tube light, a **zero-watt bulb** for nights, a ceiling fan, a steel almirah, a small home **mandir** with a diya, a **wedding photograph** of the young parents on the wall, a doorway with a cloth curtain into the parents' room and kitchen.
+- The **ghodiyu**: turned teak, painted lacquer bands, small brass bells (*ghughra*) on the frame that ring with each swing, a sheet tied as a hammock inside.
+- The **TV**: a boxy CRT on a lace-covered stand. It is the **key light** of the scene (blue-white, flickering with whatever is playing), replacing the cave's warm filament as the light the creator liked. Its picture is generic 90s cartoons and serials (original, no copyrighted footage).
+- **Drips (kept from the cave):** the kitchen tap drips into a steel bucket, pitched and echoing. In the quiet after every fight, it is the only sound left.
+
+### The vignettes (non-linear)
+
+1. **The show (forward swings, day).** `MEMORY` / `RECONSTRUCTION`
+   - Faces lean in over the cradle from every side, ringed like an audience looking down into a stage: grandmother, aunts, uncles, neighbours.
+   - Hands keep entering frame with **food** (penda, a spoon of shiro, a biscuit), **toys** (a rattle, a tin car, a plastic phone) and a thin **gold chain** put on him.
+   - Grandmother presses a **black kajal dot** (*nazar no tiko*) onto his cheek to guard the pretty child from envious eyes. It is the first mark of the gaze, years before the eyes in the gallery walls.
+   - A relative's camera flashes. His young, beautiful parents pose on either side of the cradle and smile.
+   - Spoken lines (subtitled): `કેવો રૂપાળો છે!` / *how handsome he is!* and `આપણો રાજા` / *our little king*. Gujarati to be checked by the creator.
+2. **The other room (back swings).** `MEMORY` (fights happened in other rooms, sometimes in view), staging `COMPOSITE`
+   - Through the doorway, past the curtain: the young parents fight, shown **in full**, as people, not only as voices and shadows. The father is hard-faced and loud. The mother shouts back, crying.
+   - A steel thali is swept off the table. Food spills across the stone floor, which in an orthodox home is its own violence. The plate rolls into the front room and spins to a stop under the cradle (physics).
+   - The wedding photograph on the wall is knocked crooked and stays crooked for the rest of the scene.
+   - The grandmother steps between them. The grandfather turns the TV **louder**.
+   - On the next forward swing, the relatives are still smiling. On the next back swing, the fight is still going.
+3. **The night (the cradle still).** `MEMORY`
+   - The zero-watt bulb, the fan, the TV off. The camera is half-asleep: the eyelids drift (a soft vignette that opens and closes).
+   - The fight now happens **in the same room**, in whispers, two shapes on the bed in the dark. Her glass bangles clink as she wipes her face.
+   - Spoken line (whispered, subtitled): `ધીમે બોલ, છોકરો જાગી જશે.` / *quiet, the boy will wake up.*
+   - He is awake. The camera does not move, because he is pretending to sleep.
+4. **The morning (the rules).** `MEMORY` / `RECONSTRUCTION`
+   - Before light: grandmother's **puja bell**, the diya, incense smoke drifting across the cradle. He is woken at a fixed hour.
+   - The house is cleaned: the broom, wet mopping, laundry on the line through the window.
+   - At the meal, the men are served first and the mother eats last, standing (the household's gender rules, shown, not said).
+   - Food rules: no eating before the puja; certain foods not on certain days.
+   - The **stern father** scolds him over something small, standing over the cradle; his shadow fills the frame. The mother is emotional but also strict, and backs the rule.
+   - Afterwards: the father's sour silence over tea, and the mother's **wet cheeks**, which she wipes quickly when a guest arrives so she can smile for them.
+5. **Normal kid stuff, in between.** `MEMORY`
+   - He keeps watching TV, crawling, then toddling around the room, playing with the toys, while the household's weather changes around him. The film never stops for the fights, and neither did he.
+
+### Text (follows `11-voice.md`: one context card, up to three statements, one margin note, subtitles)
+
+- **Context card:** `I · the first throne` / `a house of five`
+- **Statements:**
+  > *Before I had a name, the light already knew my face.* (kept)
+
+  > *The first weight I learned to carry was the silence between two people.* (kept)
+
+  > *My first throne was a cradle. The whole house knelt to it, and fought behind it.* (new, replaces the cave-painting line)
+- **Margin note:** *mom wiped her cheeks before every photo. I learned to smile from her.* (`RECONSTRUCTION`: the wet cheeks are his memory, the wiping before a photo is authored. It sets up the gallery's "Smile. Again. Bigger.")
+
+### Kada and hands
+
+- The baby arm (`arm-baby.glb`) reaches up into the TV light and toward the hanging bells. A tiny silver **kada is on the right wrist**, as at every age.
+
+### Sound
+
+- Ghodiyu creak and its brass bells on every swing (the bells are the scene's rhythm, tied to scroll).
+- CRT whine on switch-on, the TV's muffled programme, then the grandfather turning it up.
+- Relatives' warm chatter and laughter, a camera shutter and flash.
+- The fight: raised voices (intelligible fragments), the thali clang and spin, a door slam.
+- Night: fan, bangles, whispering, breathing.
+- Morning: puja bell, incense crackle, broom swish.
+- Kept from the cave: the **dripping tap** with pitched echoes.
+
+### Exit → 01.2
+
+The last vignette is the night. The TV, left on low, is switched off. Its picture **collapses to a bright horizontal line**, then a dot. The dot slides off the screen as the filament, runs across the floor and up the wall, and meets a sharp right angle: the corner of a giant frame. From here, Chapter 01 continues unchanged into the first frame (the modelling portrait).
 
 ## 01.2 — The first frame
 
@@ -76,6 +143,8 @@ The loader's sigil has traced itself and `yoKi` has signed itself (see `06-exper
 - **Exit:** the last frame is empty and lit by one steady beam. The eyes close.
 
 ## 01.4 — The house of frosted glass
+
+> **2026-12-10:** the ghodiyu (01.1) now shows the first fights, ages 0–6. The house is the same home, years later (7–12): the fights are older and worse, and he is no longer in the cradle but standing between them. The grandparents lived in the same house; whether they still appear here is an open question for the creator.
 
 - **What we see:**
   - The empty frame **grows** into a doorway, and we step through into a corridor of frosted glass panes: a home seen from inside a child's height. The camera drops lower, to child eye level.
@@ -116,5 +185,5 @@ The loader's sigil has traced itself and `yoKi` has signed itself (see `06-exper
   - child's smile portrait (sepia);
   - 6 recognition photographs (modelling ×2, stage, spelling bee, olympiad, debate/MUN);
   - frosted-glass textures.
-- **3D:** procedural cave, giant frame, gallery frames, eye geometry (instanced), glass panes, kada.
-- **Sound:** drips, room tone, shutters, flash whine, crowd, applause, shouting through glass, plate shatter, fan.
+- **3D:** the ghodiyu room (cradle with bells, CRT TV, mandir, wedding photo, doorway; Blender prop kit), giant frame, gallery frames, eye geometry (instanced), glass panes, kada.
+- **Sound:** ghodiyu bells and creak, CRT whine, dripping tap, puja bell, room tone, shutters, flash whine, crowd, applause, shouting through glass, plate shatter, fan.

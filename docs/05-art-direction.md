@@ -26,7 +26,7 @@ The film is **not uniformly dark**. It breathes between ink and daylight.
 | Moment | Dominant | Accent | Key / brightness | Paint | Ink |
 |---|---|---|---|---|---|
 | Entry | ink `#0A0A0C` | bone `#EDE6D6`, ember | 5% | — | — |
-| 01 cave | velvet black, charcoal | warm filament `#FFCF8A` | 10% | medium | thin black |
+| 01 ghodiyu (home) | velvet black, warm stone, tungsten | CRT blue-white `#BFD3EA`, brass bells, diya amber | 20% (night 6%) | medium | thin black |
 | 01 gallery | black | flash white, sepia, brass | flashes to 100%, falls to 5% | medium | thin |
 | 01 house | frosted grey-blue | brass lamp | 25% | low | soft |
 | 01 name | black | bone light | 8% | low | none |

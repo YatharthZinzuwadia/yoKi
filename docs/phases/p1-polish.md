@@ -10,6 +10,7 @@
 | Loader          | Subtle and good. The sigil **doesn't look like him** yet, but the direction is right. Wants subtle life: fingers curling the moustache, a professional idle movement.                                              |
 | Entry           | **Abrupt.** One click and you're in the cave. Needs a smooth transition.                                                                                                                                           |
 | Cave            | **Illumination loved.** Drips and their sounds loved. Rock looks **bland, over-textured, unpolished, shiny**; needs refinement and more elements. The sandal, crayon and tooth feel **random and don't resonate**. |
+| Cave (2026-12-10) | **Replace the cave entirely.** Too bland, not resonating; the cave idea is only unsettling. Show his real childhood instead: pampered first son (food, toys, shown off, praised as a pretty child), young good-looking orthodox parents who fought (sometimes in the same room while he slept, sometimes elsewhere but in view; dad's sour mood, mom's wet cheeks), a home of five with the grandparents, rules (puja, food rules, gender bias, stern father, wake-ups, cleaning, laundry). Show the fights as more than voices and shadows. Not linear. Keep the rest of the chapter. See **P1-21**. |
 | Cave → frame    | Frame **pops up suddenly** while the scroll still rolls.                                                                                                                                                           |
 | First frame     | The anchor should be the **modelling** photo, not Colgate (Colgate moves to the wall showcase). The surroundings are **too blank and black**: show something.                                                      |
 | Frame → gallery | The flash white-out feels **forced, a novice transition**. Concept fine, execution lacking.                                                                                                                        |
@@ -59,6 +60,8 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 
 ### P1-04 · Cave v2: cave art and refined stone (A)
 
+> **Superseded 2026-12-10 by P1-21:** the cave is replaced by the ghodiyu room. Kept for history; reuse the drips, the puddle reflection and the walking light where they fit.
+
 - **Keep:** the filament, the illumination, the drips and their sounds.
 - **Stone:**
   - Replace the noisy shiny look with CC0 PBR rock (ambientCG / Poly Haven), **triplanar-mapped** in the painted material, roughness 0.85–0.95.
@@ -81,6 +84,8 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - **Files:** `src/scenes/p1/Cave.tsx`, `src/gl/parts/caveArt.ts` (new), `src/gl/materials/painted.ts` (triplanar map support).
 
 ### P1-05 · Cave → chamber with no pop (A)
+
+> **2026-12-10:** the rule below still applies to the new opening: the ghodiyu room → first frame move must not pop either.
 
 - **Cause:** the frame scene's lights and photo snap on at its `useSceneFrame` margin (−1.25 u) while its geometry is already visible from −3.5 u; the cold key light jumps from 0 to 1.2.
 - **Fix:**
@@ -235,6 +240,21 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - Text present throughout.
 - **Creator sign-off.**
 
+### P1-21 · The ghodiyu: the opening, rebuilt from his childhood (A)
+
+- **Design:** `p1-the-name.md` §01.1 (the full beat list). In short: the camera is the child in a ghodiyu (swinging cradle) in front of a CRT TV; **scroll rocks the cradle**; forward swings show him adored (food, toys, a gold chain, the nazar dot, relatives' praise, flashes), back swings show the young parents fighting in the next room in full view; a whispered night fight in the same room; a morning of rules (puja, wake-up, cleaning, the mother eating last, the stern father); the TV collapsing to a line becomes the filament to the first frame.
+- **Keep from the cave:** the light the creator liked (now the TV's glow as key light), the drips (now a dripping kitchen tap), the filament hand-over to the frame.
+- **Build notes:**
+  - Room from `roomKit.ts`; props via the Blender prop kit (ghodiyu with brass bells, CRT TV on a stand, steel almirah, mandir with diya, wedding photo, curtain doorway, thali, steel bucket).
+  - Cradle swing: the camera rides a pendulum whose phase follows scroll; amplitude grows through the scene; settles at rest facing the TV. Keep pitch swing ≤ 12° and honour `prefers-reduced-motion` (halve amplitude).
+  - Figures: posed MPFB bodies (`gl/parts/figure.ts`) for parents, grandparents and relatives; relatives' faces close to camera from above.
+  - CRT: an emissive screen shader with scanlines, a switch-on (line → picture) and a switch-off (picture → line → dot) driven by `u`.
+  - Night: zero-watt bulb, eyelid vignette in `fx.ts`.
+  - Text per `11-voice.md`: context card `I · the first throne`, three statements, one margin note, subtitled Gujarati lines (see §01.1).
+- **Code touch points (for the build session, not done yet):** `src/scenes/p1/Cave.tsx` → new `Ghodiyu.tsx`; `film.ts` scene `p1.cave` (title, maybe id); `copy.ts` and `info.ts` entries for `p1.cave`; `AGE_SPANS` `p1.cave` → `0–6 · the first throne`; `Loader.tsx`/`CameraRig.tsx` intro end key.
+- **Open questions for the creator:** were the fights ever physical, and how far should the film show it? Is Ahmedabad and the era right? Did the grandparents still live there at 7–12 (the house)? Check the Gujarati lines.
+- **Done when:** the creator says the opening feels like his childhood.
+
 ## 2. Shared systems this unlocks for Phases 02–05
 
 | System           | Reused by                                 |
@@ -285,6 +305,8 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 
 - **2026-12-10 (Claude project thread, cloud copy of the upload)** — finished the last open Chapter 01 tasks: P1-03 idle, P1-15 threshold, P1-16 sound, and the cloud half of P1-17. New: `src/ui/sigil/idle.ts`, `?lab=sigil`, `Sigil` handle methods (`morph`, `strokeAlpha`, `sheen`, `halo`, `body`), `Threshold.handover` in `content/copy.ts`, 11 new sounds (`synth.ts` "Chapter 01 sound pass"). Not done here: the sigil likeness (needs a photo), the real-GPU recording and sign-off. Checked: `yarn typecheck`, `yarn build`, screenshots in `Claude outputs/p1-finish/`.
 
+- **2026-12-10 (Claude project thread, docs only)** — creator: the cave doesn't resonate; replace it with his real childhood (pampered first son, young orthodox parents who fought, a home of five). Designed **P1-21, the ghodiyu** (`p1-the-name.md` §01.1). Docs updated; no code changed.
+
 **Resume rule:** if `git status` shows many modified files right after a session starts, a rewind probably happened. Compare against `HEAD` before doing anything.
 
 ## 4. Progress
@@ -308,4 +330,5 @@ Priority: **A** = blocks "locked", **B** = big quality jump, **C** = finish.
 - [x] P1-17 lock check, cloud half (2026-12-10: every Chapter 01 frame on software GL, camera track continuity, console errors; see the session log). **Still the creator's:** a scroll-through on the RTX 5050 and an iGPU, and sign-off
 - [x] P1-18 voice: Chapter 01 text rewritten (2026-12-09, `docs/11-voice.md`)
 - [x] P1-19 sigil v2: stoic coin profile (2026-12-09) — creator to confirm the likeness
-- [x] P1-20 cave v3: paintings tell the new arc, ending on the throne (2026-12-09)
+- [x] P1-20 cave v3: paintings tell the new arc, ending on the throne (2026-12-09) — superseded by P1-21
+- [ ] P1-21 the ghodiyu opening replaces the cave (designed 2026-12-10 in `p1-the-name.md` §01.1; not built)

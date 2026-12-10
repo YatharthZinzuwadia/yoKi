@@ -92,6 +92,8 @@
 
 ## Family
 
+- **Grandparents (paternal), Phase 01:** lived in the same home; the house was five people (father, mother, grandfather, grandmother, him) until the brother was born. Grandmother: the puja, the kajal dot, the rules, steps between the parents. Grandfather: quiet, turns the TV up during fights. (Staging authored; the creator can correct.)
+- **The parents in Phase 01:** both young adults when he was small (early twenties), both good-looking, both orthodox. The father is stern and scolds a lot; the mother is emotional but also strict. Discipline was real but not extreme: fixed wake-ups, cleaning, laundry, puja, food rules, gender bias at home.
 - **Father:**
   - An old-era gamer and PC builder: floppies, discs, a screwdriver, a beige tower opened on the floor.
   - His big hand guides the child's hand.
