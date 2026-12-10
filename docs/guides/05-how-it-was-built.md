@@ -146,3 +146,36 @@ The probe scripts are kept in `tools/qa/nan*.mjs`.
 ## 9. Blender (headless, from scripts)
 
 Blender runs **without its window** (`blender -b -P script.py -- args`). The full explanation, setup and every command are in **`tools/blender/README.md`**; the scripts themselves are commented step by step (start with `tools/blender/make_body.py`). In short, MakeHuman (MPFB2, CC0) builds a body from a JSON preset, fits a 53-bone skeleton, and exports `.glb`, and three.js poses the fingers by bone name. If you want to try Blender by hand, start with `docs/guides/02-blender-from-zero.md`.
+
+## Night build (2026-12-09): how Chapters 02–05 were made
+
+- **One toolkit for every chapter** (`src/scenes/kit.ts`). Each chapter lives in its own region
+  of the world (`O2…O5`), so scenes never overlap. Scenes push lights into the fixed pool with
+  `light(x, y, z, radius, '#hex', intensity)` and set the ambient with `hemi()` and the one
+  shadow-casting sun with `sun()`.
+- **Baked crowds.** Posing a skinned body every frame is expensive. `bakeFigure` runs the
+  skinning once on the CPU (`SkinnedMesh.applyBoneTransform` per vertex) and stores the posed
+  shape as a plain mesh; `instanced()` then draws hundreds of copies in one draw call. That is
+  how the club crowd (3 × 70), the phones (11) and the mountain of the dead (~1,700) are drawn.
+  The club's strobe shows a different baked crowd each flash — real time-slices.
+- **Live bodies** (`buildFigure`) are kept for the few people who move: Dharmesh, the man in
+  the white shirt, Sukki, Her, the king. They can now wear a top, trousers, a dress and hair
+  (plain meshes parented to bones, like the mother's sari).
+- **POV hands** (`src/scenes/pov.ts`). The arm rig's IK works in world space; `povPlace` converts
+  camera-local targets (x right, y up, −z forward) every frame, so the hand stays in frame while
+  the camera moves. A punch is `mixArgs(GUARD, PUNCH, k)`.
+- **Everything is a function of scene time u.** Blood drops, phone throws, glass, sparks,
+  thread whips: positions are computed from (u − eventTime), never simulated, so scrolling back
+  replays them exactly. One-shot sounds fire only when u crosses a point going forward.
+- **Exit veils must be gated.** A scene keeps running in the margins before and after it (so it
+  can fade in). Any `fx.flash`/`fx.black` at the end of a scene is multiplied by
+  `within(u, r.length)`, or it would bleed white/black into the next scene.
+- **Wind in the grass** (clearing): 9,000 blades in one InstancedMesh with a tiny vertex shader
+  that bends each blade by a travelling sine, strongest at the tip. No CPU cost per frame.
+- **Falling ash** (the mountain): a points cloud whose y is `mod(y − time·speed, 40)` in the
+  vertex shader, so it falls forever without updating any buffer.
+- **The music** (`src/audio/music.ts`): `<audio>` elements routed into the engine's master gain,
+  started/faded when film time enters/leaves each window.
+- **Gotcha:** drei `<Text>` (troika) fetches fallback fonts from the internet for characters
+  the given font lacks; Devanagari-only fonts lack the space character, so the film hung
+  offline. Non-Latin words are drawn on canvas textures instead.

@@ -123,6 +123,13 @@ The summit also keeps one **far ember** of the clearing's gold (`#FFC86B`) at th
 - **Text:**
   > *Nobody left me with nothing. I chose what to keep.*
 
+## 05.4b — The hunger (new scene `p5.hunger`, built 2026-12-09 night)
+
+- Night. A desk on a ledge above a city: one warm lamp, the laptop open (a revenue line
+  climbing, deploys and signed contracts scrolling), contracts weighted by a watch, a stack of
+  notes. Then the camera lifts and looks out over the city and toward the dark hill ahead.
+- **Text:** *Money was the third voice in every argument. Now it answers to me.* (answers 01.4)
+
 ## 05.5 — The climb through the discarded
 
 - **What we see:**

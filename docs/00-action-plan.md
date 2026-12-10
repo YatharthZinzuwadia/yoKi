@@ -8,18 +8,22 @@ The single source for **what's done, what's next, and what (optionally) needs th
 |---|---|---|
 | **M0** | Doc pack v3 (this folder) · engine · loader/sigil/nav/cursor/text/sound systems · **Phase 01 playable** · Phases 02–05 as traversable blockouts · local image generator · QA tooling | ✅ done (2026-10-11) |
 | **M1** | **Phase 01 polish to "locked"**: the 17-task punch list from the creator's first playthrough, in [`phases/p1-polish.md`](phases/p1-polish.md). Hands, entry transition, sigil likeness, cave art, gallery room, cabinet + physics, eyes v2, legible house, steamed mirror, infographics layer, sound, lock check. | ⏭ **in progress** |
-| **M2** | **Phase 02 · The Many**: pop-up paper world, the three drawings (generated), guitar landscape + harmonium + Casio keys with playable plucks, the court with ball physics and dribble, the stage with Dharmesh and the Nataraja freeze, the first machine (beige PC, CRT globe zoom, code), the convergence vista, the thread sigil | planned |
-| **M3** | **Phase 03 · The Law of Force**: night street with the Hanuman shrine, Ballers Club strobe time-slices, the wall of phones and three crisis doors, the graphic fight (blood physics), the ward (wall text, faces through membranes, the detaching shadow) | planned |
-| **M4** | **Phase 04 · Love, Loyalty & the Cost of Staying**: cast figures (Sukki, Panditaein, Shivi, Kshitij, the group, Her) generated as CC0 MakeHuman bodies with the creator's proportions; Sukki's room and the send-off; **the Hunter 350 crash**; Panditaein's long parallel; the terrace and Kshitij's decay; Shivi and the bite; the Midsommar clearing; **the push and the fall** | planned |
-| **M5** | **Phase 05 · The Throne**: the madness pit; the landing; what to carry; the cut (Gita 2.47, Krishna-blue light); the hunger (work, money, power); **the corpse mountain** of abandoned relations (posed MPFB bodies, the same `figure.ts` pipeline as the Phase 01 house); **the beaten, battered king on the throne** revealed by the out-of-body camera; he rises and walks on; the full sigil finale | planned (direction changed 2026-12-09) |
-| **M6** | Sound pass: per-scene beds and one-shots for 02–05, the generative score with the Phase 02 motif returning, the laugh | planned |
+| **M2** | **Phase 02 · The Many**: pop-up paper world, the three drawings, guitar landscape + harmonium + Casio keys with plucks, the court with the ball, the stage with Dharmesh and the Nataraja freeze, the first machine (beige PC, CRT globe zoom, code), the convergence vista, the thread sigil | ✅ **first pass built** (2026-12-09 night) |
+| **M3** | **Phase 03 · The Law of Force**: night street with the Hanuman shrine, Ballers Club strobe time-slices, the wall of phones and three crisis doors, the graphic fight (blood physics), the ward (wall text, faces through membranes, the detaching shadow) | ✅ **first pass built** (2026-12-09 night) |
+| **M4** | **Phase 04 · Love, Loyalty & the Cost of Staying**: cast figures (Sukki, Panditaein, Shivi, Kshitij, the group, Her) as posed MakeHuman bodies with hair/dresses/clothes; Sukki's room and the send-off; **the Hunter 350 crash**; Panditaein's long parallel; the terrace and Kshitij's decay; Shivi and the bite; the clearing; **the push and the fall** | ✅ **first pass built** (2026-12-09 night) |
+| **M5** | **Phase 05 · The Throne**: the madness pit; the landing; what to carry; the cut (Gita 2.47, Krishna-blue light); **the hunger** (new scene `p5.hunger`: the desk above the night city); **the corpse mountain** (~1,700 instanced baked bodies); **the battered king on the throne** revealed by the out-of-body camera; he rises and walks on; the full sigil finale | ✅ **first pass built** (2026-12-09 night) |
+| **M6** | Sound pass: per-scene beds and one-shots for 02–05 (✅ first pass: 17 new procedural one-shots + 4 beds), the creator's songs (✅ slots in `src/audio/music.ts`, files are his to add), the generative score, the laugh (procedural placeholder in) | ⏭ in progress |
 | **M7** | Hardening: compatibility matrix (Chrome/Edge/Firefox/Safari; Win/macOS/Linux; DPR 1–3; 720p–5K), reduced-motion variant, no-WebGL fallback page with phase posters, a performance budget pass | planned |
 | **M8** | Mobile: portrait recompositions of key shots, a lighter paint pass, touch reactions | planned |
 | **M9** | Deploy to a free static host + custom domain (optional) | planned |
 
 The order is built for momentum. Each milestone ends with screenshots (`yarn shots`) the creator can look at, and a playable build.
 
-## What exists right now (M0)
+## What exists right now
+
+**2026-12-09 night:** every scene of the take is built (first pass). Chapter 01 is polished (M1); Chapters 02–05 are first-pass scenes that need the creator's review on the real GPU. See `docs/phases/night-build.md` for what each scene contains, what is rough, and what to check first.
+
+## What existed at M0
 
 - **The whole take is traversable** from the loader to the summit. Built scenes render; unbuilt scenes are blockout stages that name themselves, so the pacing of the full film can already be felt.
 - **Phase 01 (5 scenes)** is fully built:
@@ -66,6 +70,7 @@ The creator said (2026-10-12) recordings and photos come later. Until then every
 |---|---|
 | 2026-10-11 | v3 doc pack; one-shot POV film; graphic register; sound on; desktop first |
 | 2026-10-12 | Renames; body description; kada on the right hand at every age; Phase 01 polished and locked before Phases 02–05 (shared systems may be built in parallel); mobile is Claude's call (after the Phase 01 lock); document-first workflow because of the creator's plan limits |
+| 2026-12-09 (night) | **Whole film first pass.** The creator asked for the whole project to take shape overnight. Chapters 02–05 were built from their docs (28 scenes, no placeholders left), with a shared toolkit (`src/scenes/kit.ts`: baked crowds, camera-space hands, lights), a pose library (`src/scenes/poses.ts`), clothes/hair/dresses on the body builder, and 17 new procedural sounds. **Sigil v3:** a front-facing engraved portrait measured from his GitHub photo (68 landmarks), replacing the profile v2. **Music:** song slots for Vayudevtha (02), Rabbit Run (03), Let It Happen (04); files are his to add. A new scene `p5.hunger` (the desk above the night city) carries the money/power drive. Full log: `docs/phases/night-build.md`. |
 | 2026-12-09 | **Story change:** he is alone now (the latest relationship ended), hungry for work, success, money and power. **New finale:** a beaten, battered king on a throne above a gory pile of bodies that stand for abandoned relations; then he walks on. The story will keep changing; docs follow his latest word. Image generation is parked: placeholder/online images are fine, he will swap them. Chapter 01 fixes this session: text rewritten to a calm, poetic voice (`11-voice.md`); the sigil redrawn as a stoic profile (v2); the house's stick-figure shadows replaced by real posed bodies; the cave paintings redrawn to tell the new arc, ending on the throne. |
 
 ## What Claude gathers or generates without asking

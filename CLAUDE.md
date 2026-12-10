@@ -32,6 +32,9 @@ No `pow()` of possibly negative bases; clamp `1 - dot()` before `pow`; guard `at
 All on-screen text follows `docs/11-voice.md` (calm, poetic, concrete; no codes or shock lines).
 
 ## Where things are
-- **Resume here:** `docs/phases/p1-polish.md` (Phase 01 punch list + progress), then `docs/00-action-plan.md`.
+- **Resume here:** `docs/phases/night-build.md` (2026-12-09 night: every chapter built, first pass; what's rough and what to check first), then `docs/00-action-plan.md`. Chapter 01's punch list stays in `docs/phases/p1-polish.md`.
+- Chapters 02–05 code: `src/scenes/p2…p5/` (one file per scene or pair of scenes, each with a header). Shared: `src/scenes/kit.ts` (baked crowds, lights, camera space, `within()` for exit veils), `pov.ts` (POV hands), `poses.ts`, `draw.ts` (canvas drawings). Songs: `src/audio/music.ts` + `public/audio/music/README.md`. Sigil: `tools/sigil/`.
+- Cloud QA (no GPU): `node tools/qa/cloud-check.mjs` (load + errors), `node tools/qa/cloud-shots.mjs p3.fight:1.6,2.25` (frames by scene id).
+- 3D text: drei `<Text>` only with Latin text (troika fetches fallback fonts from the internet for missing glyphs and hangs offline); Devanagari/Gujarati go on canvas textures.
 - How everything works (for the creator to learn): `docs/guides/05-how-it-was-built.md`. Update it when adding techniques.
 - Status and next steps: `docs/00-action-plan.md`. Scene-level direction: `docs/phases/`. Creator identity markers: `docs/02-sigil-and-identity.md`.

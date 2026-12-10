@@ -38,3 +38,21 @@ The summit laugh is the most important sound in the film. v1 uses a **procedural
 - Statements on screen duck the beds by 3 dB.
 - Nothing is louder than the crash and the push.
 - Silence is a cue: it gets scheduled like a sound.
+
+## Music (the creator's songs, 2026-12-09)
+
+The creator wants songs and song moments in the chapters. The engine now has **song slots**
+(`src/audio/music.ts`): each names a file in `public/audio/music/` and a film-time window. When
+the film enters the window the song plays from its offset and fades in; leaving fades it out.
+Songs are not scrubbed (they play in real time while you scroll). Missing files are skipped.
+
+| Slot | Song (creator's pick) | Window |
+|---|---|---|
+| `vayudevtha.mp3` | Vayudevtha — Dhanji | 02 · paper → converge |
+| `rabbit-run.mp3` | Rabbit Run — Eminem | 03 · street → fight |
+| `let-it-happen.mp3` | Let It Happen — Tame Impala | 04 · clearing → cut dead by the push |
+
+The songs are copyrighted and are not in the repo. The creator adds his own copies and decides
+what he can publish. Ideas for later "song experiences": lyrics-free visual beats synced to a
+song's sections (cue times per slot), a song that pauses when you stop scrolling, a single song
+line drawn by the film's motif line.

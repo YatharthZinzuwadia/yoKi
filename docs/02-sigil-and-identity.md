@@ -1,3 +1,11 @@
+> **v3 (2026-12-09 night):** the sigil is now a FRONT-FACING engraved portrait (banknote style:
+> rich, stoic), measured from the creator's own photo — 68 facial landmarks, the photo's light
+> turned into engraved lines, the defining lines and markers drawn around the measurements:
+> level brows, hooded eyes, closed mouth, Rajwadi moustache, groomed beard, arms crossed with the
+> kada on the right wrist, the thread and capsule, the scar under the left eye, the bite on the
+> left shoulder (his left = the viewer's right). Pipeline: `tools/sigil/README.md`. The profile
+> v2 described below is retired. A neutral front photo from the creator will make it exact.
+
 # 02 — The Sigil & the Body
 
 These are the marks and objects of utmost significance to yoKi. Wherever his body appears (POV hands, reflections, shadows, and the final reveal), they must be correct. They are also the basis of the emblem system that opens every chapter.
