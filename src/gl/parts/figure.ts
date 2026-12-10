@@ -152,6 +152,14 @@ export interface FigureOpts {
   head?: number
   /** Add a sari skirt and a hair bun (the mother). */
   sari?: boolean
+  /** Hair shape on the head bone: long (to the shoulders), bob, afro (big curls), ponytail. */
+  hair?: 'long' | 'bob' | 'afro' | 'ponytail'
+  /** A dress: 'short' (skirt to mid-thigh) or 'long' (to the ankle, wider, moves in the wind). */
+  dress?: 'short' | 'long'
+  /** A shirt/tee in this material: a torso shell and short sleeves (the body stays `material`). */
+  top?: Material
+  /** Trousers in this material: a shell over both legs to the ankle. */
+  bottom?: Material
   /** Material for the body and its garments (shadow/silhouette material). */
   material: Material
 }
@@ -203,12 +211,12 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
   const wp = (b: Object3D, out: Vector3) => b.getWorldPosition(out)
 
   // garments: a bone-aligned tapered tube (in the bone's local space, from joint to next joint)
-  const tube = (bone: Bone, next: Bone, r0: number, r1: number, extra = 1) => {
+  const tube = (bone: Bone, next: Bone, r0: number, r1: number, extra = 1, mat: Material = o.material) => {
     const len = next.position.length() * extra
     const g = new CylinderGeometry(r1, r0, len, 14, 1, true)
     // cylinder axis is +Y; move it so it starts at the joint, then turn it onto the bone
     g.translate(0, len / 2, 0)
-    const m = new Mesh(g, o.material)
+    const m = new Mesh(g, mat)
     m.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), next.position.clone().normalize())
     // sizes are metres of the unscaled body; the figure's scale applies through the bones
     bone.add(m)
@@ -231,6 +239,50 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
     const bun = new Mesh(new SphereGeometry(0.062, 16, 12), o.material)
     bun.position.copy(back).add(up)
     head.add(bun)
+  }
+  // ── hair and dresses (night build, Chapter 04): plain meshes on bones, like the sari ──────
+  if (o.dress) {
+    const long = o.dress === 'long'
+    for (const s of ['l', 'r'] as const) {
+      tube(bones[`thigh_${s}`], bones[`calf_${s}`], 0.12, long ? 0.2 : 0.15, long ? 1 : 0.55)
+      if (long) tube(bones[`calf_${s}`], bones[`foot_${s}`], 0.2, 0.28, 1.05)
+    }
+  }
+  if (o.top) {
+    // a shell around the torso (slightly larger than the body) and short sleeves
+    tube(bones.pelvis, bones.spine_01, 0.165, 0.165, 1, o.top)
+    tube(bones.spine_01, bones.spine_02, 0.165, 0.17, 1.05, o.top)
+    tube(bones.spine_02, bones.spine_03, 0.17, 0.175, 1.05, o.top)
+    tube(bones.spine_03, bones.neck_01, 0.175, 0.09, 1.0, o.top)
+    for (const s of ['l', 'r'] as const) tube(bones[`upperarm_${s}`], bones[`lowerarm_${s}`], 0.065, 0.055, 0.6, o.top)
+  }
+  if (o.bottom) {
+    for (const s of ['l', 'r'] as const) {
+      tube(bones[`thigh_${s}`], bones[`calf_${s}`], 0.095, 0.07, 1.04, o.bottom)
+      tube(bones[`calf_${s}`], bones[`foot_${s}`], 0.07, 0.058, 1.0, o.bottom)
+    }
+  }
+  if (o.hair) {
+    const head = bones.head
+    head.updateMatrixWorld(true)
+    const inv = head.getWorldQuaternion(new Quaternion()).invert()
+    const dir = (x: number, y: number, z: number, k: number) => new Vector3(x, y, z).applyQuaternion(inv).multiplyScalar(k)
+    const blob = (r: number, at: Vector3, sx = 1, sy = 1, sz = 1) => {
+      const m = new Mesh(new SphereGeometry(r, 18, 12), o.material)
+      m.position.copy(at)
+      m.scale.set(sx, sy, sz)
+      m.frustumCulled = false
+      head.add(m)
+      return m
+    }
+    if (o.hair === 'afro') blob(0.15, dir(0, 1, -0.2, 0.1), 1.15, 0.95, 1.1)
+    else {
+      // a cap over the crown, then the length behind
+      blob(0.1, dir(0, 1, -0.25, 0.085), 1.05, 0.9, 1.1)
+      if (o.hair === 'long') blob(0.11, dir(0, -0.2, -1, 0.07), 1.1, 1.9, 0.6)
+      if (o.hair === 'bob') blob(0.105, dir(0, 0.2, -1, 0.05), 1.15, 1.2, 0.9)
+      if (o.hair === 'ponytail') blob(0.045, dir(0, 0.1, -1, 0.14), 0.8, 2.2, 0.8)
+    }
   }
   root.updateMatrixWorld(true)
 

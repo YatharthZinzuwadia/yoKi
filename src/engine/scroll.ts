@@ -52,6 +52,8 @@ export function initScroll() {
       },
       ui: useUI,
       view,
+      // every scene's time range (QA scripts seek by scene id: tools/qa/cloud-shots.mjs)
+      ranges: RANGES.map(({ id, start, end }) => ({ id, start, end })),
     }
   }
 
