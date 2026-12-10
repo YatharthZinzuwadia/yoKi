@@ -2,7 +2,7 @@
 // Every path uses pathLength=1 so "draw progress" is just a dash offset.
 
 import { forwardRef, useImperativeHandle, useRef } from 'react'
-import { SIGIL, SIGIL_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX, type SigilPart } from './paths'
+import { SIGIL, SIGIL_SHADE, SIGIL_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX, type SigilPart } from './paths'
 
 export const PART_COLOR: Record<SigilPart, string> = {
   contour: '#ede6d6',
@@ -51,6 +51,9 @@ export const Sigil = forwardRef<SigilHandle, { className?: string; stroke?: numb
   const base = useRef<Partial<Record<SigilPart, SVGGElement | null>>>({})
   const glow = useRef<Partial<Record<SigilPart, SVGGElement | null>>>({})
   const state = useRef<Record<string, PartState>>({})
+  // the engraving (hatch lines carrying the light on his face): it follows the contour's draw
+  // and opacity, thinner and dimmer, with no glow (hundreds of paths under a blur would be slow)
+  const shade = useRef<SVGGElement>(null)
 
   useImperativeHandle(ref, () => ({
     root: root.current,
@@ -60,11 +63,13 @@ export const Sigil = forwardRef<SigilHandle, { className?: string; stroke?: numb
         cur.draw = s.draw
         setPaths(base.current[part] ?? null, s.draw)
         setPaths(glow.current[part] ?? null, s.draw)
+        if (part === 'contour') setPaths(shade.current, s.draw)
       }
       if (s.alpha !== undefined && s.alpha !== cur.alpha) {
         cur.alpha = s.alpha
         const b = base.current[part]
         if (b) b.style.opacity = String(s.alpha)
+        if (part === 'contour' && shade.current) shade.current.style.opacity = String(s.alpha * 0.62)
       }
       if (s.glow !== undefined && s.glow !== cur.glow) {
         cur.glow = s.glow
@@ -87,6 +92,12 @@ export const Sigil = forwardRef<SigilHandle, { className?: string; stroke?: numb
           </feMerge>
         </filter>
       </defs>
+      {/* the engraving plate, under every stroke */}
+      <g ref={shade} style={{ opacity: 0 }} stroke={PART_COLOR.contour} strokeWidth={stroke * 0.34} fill="none" strokeLinecap="round">
+        {SIGIL_SHADE.map((d, i) => (
+          <path key={i} d={d} pathLength={1} style={dashed} />
+        ))}
+      </g>
       {ORDER.map((part) => (
         <g key={part} data-part={part}>
           <g
