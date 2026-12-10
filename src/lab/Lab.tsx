@@ -3,6 +3,7 @@
 //   /?lab=tex    — triplanar texture sets on spheres and boxes
 //   /?lab=pic    — the five cave paintings as flat textures on sandstone colour
 //   /?lab=fig    — whole-body figures in every named pose, side view, as black shadows
+//   /?lab=cast&who=yoki&clip=b_foot&strip=0,0.5,1   — one person at several moments of a clip
 //   /?lab=cast   — the clothed cast: &who=mother,father &clip=idle&t=1 &face=shout:1 &cam=face|full|back
 //   /?lab=sigil  — the sigil fully drawn, idle running (P1-03); freeze it with
 //                  &blink=0..1&twirlL=0..1&twirlR=0..1, light the kada with &sheen=0..1 (P1-15)
@@ -157,7 +158,8 @@ function MoBench() {
 }
 
 // The cast in a row under a warm key and a cool fill (see the header for the parameters).
-const CAST_NAMES = (Q.get('who') ?? Object.keys(CAST).join(',')).split(',') as CastName[]
+const STRIP = Q.get('strip')?.split(',').map(Number)
+const CAST_NAMES = (STRIP ? STRIP.map(() => Q.get('who') ?? 'yoki') : (Q.get('who') ?? Object.keys(CAST).join(',')).split(',')) as CastName[]
 function CastBench() {
   useMotionLibrary()
   const make = useCastBuilder(CAST_NAMES)
@@ -167,14 +169,16 @@ function CastBench() {
   useFrame((st, dt) => {
     const cam = camera as PerspectiveCamera
     const mode = Q.get('cam') ?? 'full'
-    const gap = mode === 'face' ? 0.42 : 1.0
+    const gap = mode === 'face' ? 0.42 : STRIP ? 1.5 : 1.0
     const w = (CAST_NAMES.length - 1) * gap
     const turn = Number(Q.get('turn') ?? 0.35)
     const time = T ? Number(T) : st.clock.elapsedTime
     people.forEach((a, i) => {
       const c = clip(Q.get('clip') ?? 'idle')
-      sampleClip(c, time, a.target, true)
-      a.lift = sampleLift(c, time, true)
+      const t = STRIP ? STRIP[i] : time
+      sampleClip(c, t, a.target, !c.full)
+      a.lift = sampleLift(c, t, !c.full)
+      a.fig.allFours = c.full
       a.update(T ? 1 / 60 : dt, tmp.at.set(i * gap, 0, 0), tmp.face.set(Math.sin(turn), 0, Math.cos(turn) * (mode === 'back' ? -1 : 1)))
       const f = a.fig as CastFigure
       for (const e of (Q.get('face') ?? '').split(',').filter(Boolean)) f.face(e.split(':')[0] as Expression, Number(e.split(':')[1] ?? 1))

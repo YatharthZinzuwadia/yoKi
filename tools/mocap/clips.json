@@ -286,6 +286,103 @@
       "end": 12.0,
       "loop": true,
       "note": "relaxed walk/stand"
+    },
+    "b_top": {
+      "src": "85_11.bvh",
+      "start": 1.6,
+      "end": 15,
+      "loop": false,
+      "full": true,
+      "bpm": 122,
+      "note": "b-boy toprock"
+    },
+    "b_top2": {
+      "src": "85_14.bvh",
+      "start": 1.0,
+      "end": 10.2,
+      "loop": false,
+      "full": true,
+      "bpm": 120,
+      "note": "b-boy toprock, kicks, drop"
+    },
+    "b_groove": {
+      "src": "85_03.bvh",
+      "start": 5.0,
+      "end": 25.0,
+      "loop": false,
+      "full": true,
+      "bpm": 133,
+      "note": "hip-hop grooves and drops"
+    },
+    "b_foot": {
+      "src": "85_04.bvh",
+      "start": 5.0,
+      "end": 18.0,
+      "loop": false,
+      "full": true,
+      "bpm": 133,
+      "note": "footwork on the floor"
+    },
+    "b_freeze": {
+      "src": "85_04.bvh",
+      "start": 15.2,
+      "end": 20.3,
+      "loop": false,
+      "full": true,
+      "note": "footwork into a one-hand freeze on the LEFT hand (18.5 s)"
+    },
+    "b_power": {
+      "src": "85_14.bvh",
+      "start": 15.6,
+      "end": 23.0,
+      "loop": false,
+      "full": true,
+      "note": "floor power, inverted kick, up"
+    },
+    "c_turn": {
+      "src": "05_06.bvh",
+      "start": 0.0,
+      "end": 5.6,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: tilt, turns, leap"
+    },
+    "c_leap": {
+      "src": "05_20.bvh",
+      "start": 4.5,
+      "end": 8.8,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: long line, leap, back bend"
+    },
+    "c_fold": {
+      "src": "05_04.bvh",
+      "start": 4.3,
+      "end": 9.6,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: arabesque, fold, reach"
+    },
+    "c_high": {
+      "src": "05_08.bvh",
+      "start": 0.0,
+      "end": 4.2,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: high leg, leap"
+    },
+    "c_phrase": {
+      "src": "05_18.bvh",
+      "start": 9.9,
+      "end": 15.4,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: kick, spiral, jump, reach"
     }
   }
 }

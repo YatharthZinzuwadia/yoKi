@@ -21,7 +21,7 @@ import { Vector3 } from 'three'
 import { film } from '../../engine/director'
 import { toMPose, type Figure, type FigurePose } from '../parts/figure'
 import { CH, CHANNELS, MSIZE, NCH, UPPER, mixM, mpose, type Channel, type MPose } from './channels'
-import { clip, sampleClip, sampleLift } from './clips'
+import { clip, sampleClip, sampleLift, sampleRoot } from './clips'
 
 // ── acts and keys ─────────────────────────────────────────────────────────────────────────
 
@@ -347,4 +347,71 @@ export function livePose(f: Figure, p: FigurePose, at: Vector3, facing: Vector3,
   a.lift = 0
   a.update(film.dt, at, facing)
   return a
+}
+
+// ── performances: dance and fights with their real travel ────────────────────────────────
+/** One `full` clip at a moment: where its first frame stands, and how far in we are (seconds). */
+export interface Take {
+  clip: string
+  t: number
+  x: number
+  z: number
+  mirror?: boolean
+}
+const _r0: [number, number, number] = [0, 0, 0], _r1: [number, number, number] = [0, 0, 0]
+const _pos = new Vector3(), _mixT = mpose()
+
+/**
+ * Play a `full` clip: spins, travel, floor work and handstands as captured. `into` crossfades to a
+ * second take by k. Both takes share one facing (the directions hold all the turning).
+ * `scale` shrinks the travel for small bodies.
+ */
+export function perform(a: Animator, take: Take, facing: Vector3, into?: Take | null, k = 0, scale = 1, y = 0, shape?: (target: MPose) => void) {
+  const prev = lastDriven.get(a)
+  if (prev === undefined || film.clock - prev > 0.5) a.snap()
+  lastDriven.set(a, film.clock)
+  a.fig.allFours = true
+  const yaw = Math.atan2(facing.x, facing.z), c = Math.cos(yaw), s = Math.sin(yaw)
+  const c0 = clip(take.clip)
+  sampleClip(c0, take.t, a.target, false, take.mirror)
+  a.lift = sampleLift(c0, take.t)
+  sampleRoot(c0, take.t, _r0)
+  let rx = _r0[0] * (take.mirror ? -1 : 1) * scale, rz = _r0[1] * scale
+  let x = take.x + c * rx + s * rz, z = take.z - s * rx + c * rz
+  if (into && k > 0) {
+    const c1 = clip(into.clip)
+    sampleClip(c1, into.t, _mixT, false, into.mirror)
+    mixM(a.target, _mixT, k, a.target)
+    a.lift += (sampleLift(c1, into.t) - a.lift) * k
+    sampleRoot(c1, into.t, _r1)
+    rx = _r1[0] * (into.mirror ? -1 : 1) * scale
+    rz = _r1[1] * scale
+    x += (into.x + c * rx + s * rz - x) * k
+    z += (into.z - s * rx + c * rz - z) * k
+  }
+  a.lift *= scale
+  shape?.(a.target)
+  a.update(film.dt, _pos.set(x, y, z), facing)
+}
+
+/** A routine: takes back to back, each crossfading into the next over `fade` s; loops for ever. */
+export type Routine = readonly { clip: string; x: number; z: number; from?: number; to?: number; mirror?: boolean }[]
+const _ta: Take = { clip: '', t: 0, x: 0, z: 0 }, _tb: Take = { clip: '', t: 0, x: 0, z: 0 }
+/** Play a routine at `clock` seconds (use `audio.beatClock()` so it sits on the music). */
+export function performRoutine(a: Animator, list: Routine, clock: number, facing: Vector3, ox = 0, oz = 0, fade = 0.35, scale = 1, y = 0, shape?: (target: MPose) => void) {
+  const len = (i: number) => (list[i].to ?? clip(list[i].clip).dur) - (list[i].from ?? 0)
+  let total = 0
+  for (let i = 0; i < list.length; i++) total += len(i)
+  let t = ((clock % total) + total) % total, i = 0
+  while (t >= len(i) && i < list.length - 1) t -= len(i++)
+  const set = (o: Take, j: number, tt: number) => {
+    const e = list[j]
+    o.clip = e.clip; o.t = (e.from ?? 0) + tt; o.x = ox + e.x; o.z = oz + e.z; o.mirror = e.mirror
+    return o
+  }
+  // the fade belongs to the end of each take, so every take's first beat lands in full
+  const left = len(i) - t, n = (i + 1) % list.length
+  let k = left < fade ? 1 - left / fade : 0
+  k = k * k * (3 - 2 * k)
+  perform(a, set(_ta, i, t), facing, k > 0 ? set(_tb, n, -left) : null, k, scale, y, shape)
 }

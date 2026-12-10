@@ -752,6 +752,26 @@ export function bedTv() {
 }
 
 
+// ── the dance (P2-01) ───────────────────────────────────────────────────────────────────
+/** A breakbeat at 120 BPM, four bars (8 s exactly, so it loops on the count): kick, snare, hats, a bass line. */
+export function bedBeat() {
+  const beat = 0.5, sec = 8, out = buf(sec)
+  const n = white(sec, 2101), hat = highpass(white(sec, 2102), 7000)
+  const add = (t0: number, len: number, f: (t: number, i: number) => number) => {
+    const i0 = Math.floor(t0 * SR)
+    for (let i = 0; i < len * SR; i++) out[(i0 + i) % out.length] += f(i / SR, (i0 + i) % out.length)
+  }
+  const bass = [55, 55, 65.4, 49]
+  for (let bar = 0; bar < 4; bar++) {
+    const b0 = bar * 4 * beat
+    for (const q of [0, 0.75, 2.5, ...(bar === 3 ? [3.25] : [])]) add(b0 + q * beat, 0.3, (t) => Math.sin(2 * Math.PI * (48 * t + 9 * (1 - Math.exp(-t * 30)))) * Math.exp(-t * 13))
+    for (const q of [1, 3, ...(bar % 2 ? [3.75] : [])]) add(b0 + q * beat, 0.22, (t, i) => (n[i] * 0.55 + Math.sin(2 * Math.PI * 190 * t) * 0.4) * Math.exp(-t * 24))
+    for (let e = 0; e < 8; e++) add(b0 + (e / 2 + (e % 2 ? 0.06 : 0)) * beat, 0.06, (t, i) => hat[i] * 0.3 * (e % 2 ? 1 : 0.6) * Math.exp(-t * 70))
+    for (const q of [0, 1.5, 2.5, 3.5]) add(b0 + q * beat, 0.24, (t) => Math.tanh(Math.sin(2 * Math.PI * bass[bar] * t) * 2) * 0.35 * Math.exp(-t * 5) * Math.min(1, t * 200))
+  }
+  return normalize(out, 0.8)
+}
+
 /** Generated impulse response for the reverb send (stereo). */
 export function impulse(ctx: BaseAudioContext, sec = 3.2, decay = 2.6) {
   const b = ctx.createBuffer(2, Math.floor(sec * ctx.sampleRate), ctx.sampleRate)

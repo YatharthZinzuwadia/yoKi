@@ -33,6 +33,13 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 BVH_DIR = os.environ.get('YOKI_BVH_DIR', os.path.join(ROOT, '..', 'mocap-src'))
 OUT = os.path.join(ROOT, 'public', 'motion', 'library.json')
 
+# Tempo every `bpm` clip is conformed to (the procedural dance beat in src/audio/synth.ts uses it)
+BEAT_BPM = 120
+# what can touch the floor in a `full` clip: joint, height of the joint above its contact (metres).
+# Mirrors the contacts in src/gl/parts/figure.ts.
+BODY_CONTACTS = [(s + j, r) for s in ('Left', 'Right') for j, r in
+                 (('Foot', 0.075), ('ToeBase', 0.025), ('Leg', 0.055), ('Hand', 0.03), ('FingerBase', 0.015), ('ForeArm', 0.04), ('Arm', 0.07))] + [('Hips', 0.1), ('Head', 0.1)]
+
 # Output sample rate. 30 fps is plenty: the runtime interpolates between samples.
 FPS = 30
 
@@ -186,8 +193,15 @@ def load(path: str, skel: str = 'cmu'):
 
 
 def convert(path: str, start: float, end: float | None, loop: bool, skel: str = 'cmu', blend: float = 0.35,
-            mirror: bool = False, speed: float = 1.0):
-    """One clip: directions/facings per output frame, lift, root motion, mean speed."""
+            mirror: bool = False, speed: float = 1.0, full: bool = False, bpm: float | None = None):
+    """One clip: directions/facings per output frame, lift, root motion, mean speed.
+
+    full: a dance or a fight. The whole turn of the body stays in the directions (one fixed
+    heading), the root carries only travel, and `lift` counts every limb that can touch the floor,
+    so spins, floor work and handstands survive.
+    bpm: the take's own tempo. It is resampled to BEAT_BPM, starts on a foot plant, and lasts a
+    whole number of 8-counts, so clips can be cut together on the music.
+    """
     S = SKELETONS[skel]
     names, pos, rot, src_fps = load(path, skel)
     J = lambda n: names[n]
@@ -201,6 +215,22 @@ def convert(path: str, start: float, end: float | None, loop: bool, skel: str = 
     fwd = np.stack([-left[:, 2], np.zeros(len(left)), left[:, 0]], -1)
     head = np.unwrap(np.arctan2(fwd[:, 0], fwd[:, 2]))
     head = gaussian_filter1d(head, sigma=src_fps * 0.4, mode='nearest')
+
+    if full:
+        head = np.full_like(head, head[int(start * src_fps)])
+    if bpm:
+        # the beat = the moment both feet and the hips move least; fold the take onto one beat
+        speed = BEAT_BPM / bpm
+        mv = np.linalg.norm(np.diff(pos[:, [J(f) for f in S['feet'][:2]] + [J('Hips')]], axis=0), axis=2).sum(1)
+        per = 60 / bpm * src_fps
+        idx = np.arange(int(start * src_fps), int(min(end or 1e9, len(mv) / src_fps) * src_fps))
+        idx = idx[idx < len(mv)]
+        bins = np.zeros(24); np.add.at(bins, ((idx % per) / per * 24).astype(int) % 24, mv[idx])
+        phase = int(np.argmin(gaussian_filter1d(bins, 1.5, mode='wrap'))) / 24 * per / src_fps
+        beat = 60 / bpm
+        start = phase + math.ceil((start - phase) / beat) * beat
+        count = math.floor(((end or len(pos) / src_fps) - start) / beat / 8) * 8
+        end = start + count * beat
 
     # resample to FPS (linear) inside [start, end] (plus a pre-roll for the loop blend)
     n_src = len(pos)
@@ -242,6 +272,10 @@ def convert(path: str, start: float, end: float | None, loop: bool, skel: str = 
     # lift: how far the lowest foot joint is above the clip's floor (jumps, steps up)
     feet = np.stack([P[:, J(f), 1] for f in S['feet']], 1).min(1)
     floor = np.percentile(feet, 3)
+    if full:
+        # the lowest of everything that can carry weight (joint height minus its flesh)
+        low = np.stack([P[:, J(n), 1] - r for n, r in BODY_CONTACTS if n in names], 1).min(1)
+        feet, floor = low, np.percentile(low, 3)
     lift = np.maximum(0.0, feet - floor)
     lift[lift < 0.025] = 0.0
     # root motion in the clip's START heading frame (metres) + yaw since the start
@@ -302,8 +336,10 @@ def build():
     for name, e in manifest['clips'].items():
         src = os.path.join(BVH_DIR, e['src'])
         c = convert(src, e.get('start', 0.0), e.get('end'), e.get('loop', False), mirror=e.get('mirror', False),
-                    speed=e.get('speed', 1.0))
+                    speed=e.get('speed', 1.0), full=e.get('full', False), bpm=e.get('bpm'))
         lib['clips'][name] = pack(c)
+        if e.get('full'):
+            lib['clips'][name]['full'] = True
         print(f"{name:18s} {e['src']:12s} {c['dur']:5.2f}s  {c['n']:4d} frames  speed {c['speed']:.2f} m/s  loop={e.get('loop', False)}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f:

@@ -196,6 +196,8 @@ export interface Figure {
    * `ground` false skips grounding (`at` is then the pelvis root position as authored).
    */
   poseM(m: MPose, at: Vector3, facing: Vector3, lift?: number, ground?: boolean): void
+  /** Let hands, knees, elbows, shoulders and the head carry the body too (floor work, handstands, the fallen). */
+  allFours: boolean
   /** World position of a bone (after `pose`). */
   bonePos(name: string, out: Vector3): Vector3
 }
@@ -357,8 +359,13 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
     [bones.foot_l, 0.075 * k], [bones.foot_r, 0.075 * k], [bones.ball_l, 0.025 * k], [bones.ball_r, 0.025 * k], [bones.pelvis, 0.09 * k],
   ]
 
+  // everything else that can carry weight, used while `allFours` is on (mirrors BODY_CONTACTS in bvh_to_clip.py)
+  const limbs: [Bone, number][] = (['l', 'r'] as const).flatMap((s) => ([[`calf_${s}`, 0.055], [`hand_${s}`, 0.03], [`middle_01_${s}`, 0.015], [`lowerarm_${s}`, 0.04], [`upperarm_${s}`, 0.07]] as const).map(([n, r]) => [bones[n], r * k] as [Bone, number])).filter(([b]) => b)
+  limbs.push([bones.head, 0.1 * k])
+
   const fig: Figure = {
     root,
+    allFours: false,
     bonePos: (name, out) => wp(bones[name], out),
     pose(p, at, facing) {
       fig.poseM(toMPose(p, _m), at, facing)
@@ -421,6 +428,11 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
           wp(c, _a)
           low = Math.min(low, _a.y - off)
         }
+        if (fig.allFours)
+          for (const [c, off] of limbs) {
+            wp(c, _a)
+            low = Math.min(low, _a.y - off)
+          }
         root.position.y += at.y + lift - low
       } else root.position.y += lift
       root.updateMatrixWorld(true)

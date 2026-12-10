@@ -27,6 +27,8 @@ const BED_SOURCES = {
   steam: () => S.bedSteam(),
   // P1-21: the family television
   tv: () => S.bedTv(),
+  // P2-01: the dance beat, 120 BPM (the tempo every dance clip is conformed to)
+  beat: () => S.bedBeat(),
 }
 
 const ONE_SHOTS = {
@@ -182,8 +184,17 @@ class AudioEngine {
     const send = ctx.createGain()
     send.gain.value = 0.5
     gain.connect(send).connect(this.wet)
-    src.start(ctx.currentTime + Math.random() * 0.05)
+    const at = ctx.currentTime + Math.random() * 0.05
+    if (name === 'beat') this.beatStart = at
+    src.start(at)
     this.beds.set(name, { gain, level: 0 })
+  }
+
+  private beatStart = -1
+  /** Seconds into the dance beat as heard now; the film's own clock before sound is unlocked. */
+  beatClock() {
+    const c = this.ctx
+    return c && this.beatStart >= 0 && c.state === 'running' ? Math.max(0, c.currentTime - this.beatStart - (c.outputLatency || 0)) : film.clock
   }
 
   setMuted(m: boolean) {

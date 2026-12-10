@@ -23,6 +23,8 @@ export interface Clip {
   dur: number
   /** Average root speed over the clip (m/s): move a walker at this speed so its feet don't slide. */
   speed: number
+  /** The body's whole turning is in the directions and any limb may carry it (see `perform`). */
+  full: boolean
   /** n × NCH × 3 unit vectors. */
   v: Float32Array
   /** Metres above the clip's floor per frame (jumps, steps). */
@@ -49,7 +51,7 @@ async function load(): Promise<Library> {
   if (!res.ok) throw new Error(`motion library: ${res.status}`)
   const json = (await res.json()) as {
     channels: string[]
-    clips: Record<string, { n: number; fps: number; speed: number; v: string; lift: string; root: string }>
+    clips: Record<string, { n: number; fps: number; speed: number; v: string; lift: string; root: string; full?: boolean }>
   }
   if (json.channels.length !== NCH) throw new Error('motion library: channel layout differs from channels.ts')
   const lib: Library = {}
@@ -63,8 +65,8 @@ async function load(): Promise<Library> {
     for (let i = 0; i < l16.length; i++) lift[i] = l16[i] / 100
     const root = new Float32Array(r16.length)
     for (let i = 0; i < r16.length; i++) root[i] = r16[i] / 100
-    if (!HANGING.has(name)) levelHead(v, c.n)
-    lib[name] = { name, n: c.n, fps: c.fps, dur: (c.n - 1) / c.fps, speed: c.speed, v, lift, root }
+    if (!HANGING.has(name) && !c.full) levelHead(v, c.n)
+    lib[name] = { name, n: c.n, fps: c.fps, dur: (c.n - 1) / c.fps, speed: c.speed, full: !!c.full, v, lift, root }
   }
   return lib
 }
