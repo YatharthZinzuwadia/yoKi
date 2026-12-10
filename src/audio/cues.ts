@@ -1,7 +1,7 @@
 // The cue sheet for ambient beds: gain curves along each scene's local time.
 // One-shots are fired by the scenes themselves (audio.cue(...)).
 
-import { RANGES, sceneRange } from '../content/film'
+import { sceneRange } from '../content/film'
 
 type Curve = { bed: string; scene: string; keys: [u: number, gain: number][] }
 
@@ -16,10 +16,44 @@ const CURVES: Curve[] = [
   { bed: 'room', scene: 'p1.house', keys: [[0, 0.1], [1, 0.35], [5.2, 0.35], [6, 0.0]] },
   { bed: 'hum', scene: 'p1.house', keys: [[0, 0], [1, 0.08], [5.5, 0.08], [6, 0]] },
   { bed: 'droneDark', scene: 'p1.name', keys: [[0, 0], [1.5, 0.22], [5, 0.26], [6, 0.1]] },
-  // placeholders downstream get a quiet bed so silence never feels broken
-  ...RANGES.filter((r) => !r.id.startsWith('p1.')).map(
-    (r): Curve => ({ bed: r.phase >= 4 ? 'droneDark' : 'wind', scene: r.id, keys: [[0, 0.05], [0.5, 0.16], [r.length - 0.5, 0.16], [r.length, 0.05]] }),
-  ),
+  // ── 02: daylight, then the wood and the court, the stage, the bedroom at night ─────────
+  { bed: 'wind', scene: 'p2.paper', keys: [[0, 0.05], [0.6, 0.22], [5, 0.2]] },
+  { bed: 'wind', scene: 'p2.drawings', keys: [[0, 0.2], [6, 0.12]] },
+  { bed: 'droneWarm', scene: 'p2.strings', keys: [[0, 0.05], [1, 0.18], [4.5, 0.22], [5, 0.0]] },
+  { bed: 'room', scene: 'p2.court', keys: [[0, 0.1], [1, 0.3], [5.5, 0.3], [6, 0]] },
+  { bed: 'droneWarm', scene: 'p2.stage', keys: [[0, 0], [0.6, 0.16], [4.6, 0.16], [5, 0]] },
+  { bed: 'hum', scene: 'p2.machine', keys: [[0, 0], [0.5, 0.12], [5.6, 0.12], [6, 0]] },
+  { bed: 'droneWarm', scene: 'p2.converge', keys: [[0, 0.05], [1.5, 0.28], [3.6, 0.3], [6, 0.1]] },
+  // ── 03: the street at night, the club through the stage, the calls, the fight, the ward ─
+  { bed: 'wind', scene: 'p3.street', keys: [[0, 0.04], [0.6, 0.14], [6, 0.12]] },
+  { bed: 'club', scene: 'p3.street', keys: [[0, 0], [4.8, 0], [6, 0.1]] },
+  { bed: 'club', scene: 'p3.club', keys: [[0, 0.2], [0.4, 0.55], [4.6, 0.55], [5, 0]] },
+  { bed: 'room', scene: 'p3.calls', keys: [[0, 0.05], [0.6, 0.2], [6, 0.18]] },
+  { bed: 'droneDark', scene: 'p3.fight', keys: [[0, 0.1], [1, 0.22], [4.4, 0.25], [6, 0.05]] },
+  { bed: 'fluoro', scene: 'p3.ward', keys: [[0, 0.1], [0.6, 0.3], [6.4, 0.3], [7, 0.1]] },
+  { bed: 'droneDark', scene: 'p3.ward', keys: [[0, 0.05], [3.4, 0.3], [5, 0.12], [7, 0.05]] },
+  // ── 04: the corridor, the rooms, the road at dawn, the terrace, the neon, the meadow ─────
+  { bed: 'droneDark', scene: 'p4.corridor', keys: [[0, 0.1], [1, 0.2], [6, 0.18]] },
+  { bed: 'room', scene: 'p4.sukki', keys: [[0, 0.1], [0.5, 0.25], [6, 0.2]] },
+  { bed: 'air', scene: 'p4.sendoff', keys: [[0, 0.1], [0.5, 0.35], [5, 0.3]] },
+  { bed: 'wind', scene: 'p4.crash', keys: [[0, 0.2], [1.5, 0.35], [1.6, 0.0], [3.9, 0.0], [4.4, 0.15], [6, 0.1]] },
+  { bed: 'droneWarm', scene: 'p4.panditaein', keys: [[0, 0.05], [1, 0.2], [4.5, 0.2], [6, 0.08], [8, 0.04]] },
+  { bed: 'crowd', scene: 'p4.group', keys: [[0, 0.1], [0.5, 0.25], [2.4, 0.25], [4.4, 0.0]] },
+  { bed: 'wind', scene: 'p4.group', keys: [[0, 0.05], [4.4, 0.18], [7, 0.15]] },
+  { bed: 'hum', scene: 'p4.shivi', keys: [[0, 0.05], [0.5, 0.18], [6, 0.12]] },
+  { bed: 'wind', scene: 'p4.clearing', keys: [[0, 0.1], [1, 0.3], [5, 0.32]] },
+  { bed: 'wind', scene: 'p4.push', keys: [[0, 0.3], [1.5, 0.3], [2, 0.6], [5, 0.0]] },
+  // ── 05: the pit, the grey quiet, the city, the mountain, the summit ───────────────────
+  { bed: 'droneDark', scene: 'p5.madness', keys: [[0, 0], [1.8, 0.35], [6.2, 0.35], [7, 0]] },
+  { bed: 'air', scene: 'p5.landing', keys: [[0, 0], [1.2, 0.2], [4, 0.2]] },
+  { bed: 'air', scene: 'p5.carry', keys: [[0, 0.2], [4, 0.2]] },
+  { bed: 'wind', scene: 'p5.cut', keys: [[0, 0.1], [3, 0.2], [6, 0.3]] },
+  { bed: 'hum', scene: 'p5.hunger', keys: [[0, 0], [0.5, 0.1], [5, 0.08]] },
+  { bed: 'droneLow', scene: 'p5.hunger', keys: [[0, 0], [1, 0.15], [5, 0.2]] },
+  { bed: 'flies', scene: 'p5.climb', keys: [[0, 0.1], [1, 0.3], [7, 0.25], [9, 0.05]] },
+  { bed: 'wind', scene: 'p5.climb', keys: [[0, 0.15], [9, 0.3]] },
+  { bed: 'wind', scene: 'p5.summit', keys: [[0, 0.3], [3.4, 0.15], [9, 0.1]] },
+  { bed: 'droneLow', scene: 'p5.summit', keys: [[0, 0.05], [4.2, 0.25], [9, 0.3]] },
 ]
 
 const compiled = CURVES.map((c) => ({ ...c, r: sceneRange(c.scene) }))

@@ -4,6 +4,8 @@
 
 import { film, useUI } from '../engine/director'
 import { BEDS } from './cues'
+import { MUSIC } from './music'
+import { RANGES } from '../content/film'
 import * as S from './synth'
 
 type BedName = keyof typeof BED_SOURCES
@@ -16,6 +18,11 @@ const BED_SOURCES = {
   crowd: () => S.bedCrowd(),
   droneLow: () => S.bedDrone([73.42, 110, 146.83], 8, 21), // D2 A2 D3
   droneDark: () => S.bedDrone([55, 82.41, 130.81], 8, 22), // A1 E2 C3
+  // night build: a club through the floor, the ward's tubes, flies on the mountain, a warm pad
+  club: () => S.bedClub(),
+  fluoro: () => S.bedFluoro(),
+  flies: () => S.bedFlies(),
+  droneWarm: () => S.bedDrone([73.42, 110, 138.59, 220], 8, 23), // D2 A2 C#3 A3
 }
 
 const ONE_SHOTS = {
@@ -39,6 +46,24 @@ const ONE_SHOTS = {
   pluckD: () => S.pluck(146.83, 2.8, 0.6, 61),
   pluckA: () => S.pluck(220, 2.6, 0.6, 62),
   pluckF: () => S.pluck(174.61, 2.6, 0.6, 63),
+  // night build (Chapters 02–05)
+  bell: () => S.bell(),
+  kick: () => S.kick(false),
+  kickMuffled: () => S.kick(true),
+  buzz: () => S.buzz(),
+  punch0: () => S.punch(1),
+  punch1: () => S.punch(2),
+  metal: () => S.metal(),
+  tinnitus: () => S.tinnitus(),
+  whisper0: () => S.whisper(1),
+  whisper1: () => S.whisper(2),
+  whisper2: () => S.whisper(3),
+  crash: () => S.crash(),
+  snap: () => S.snap(),
+  laugh: () => S.laugh(),
+  chord: () => S.chord(),
+  bodyFall: () => S.bodyFall(),
+  crow: () => S.crow(),
 }
 export type Cue = keyof typeof ONE_SHOTS
 
@@ -101,6 +126,7 @@ class AudioEngine {
     }
     setTimeout(step, 30)
 
+    this.startMusic()
     this.unsub = film.onAfterFrame(() => this.update())
     useUI.subscribe((s) => {
       if (s.muted !== this.muted) this.setMuted(s.muted)
@@ -158,8 +184,57 @@ class AudioEngine {
     src.start(ctx.currentTime + delay)
   }
 
+  // ── music: the creator's songs (src/audio/music.ts) ──────────────────────────────────
+  private songs: { el: HTMLAudioElement; gain: GainNode; t0: number; t1: number; level: number; offset: number; fade: number; ok: boolean; playing: boolean }[] = []
+
+  /** Create one element per slot; slots whose file doesn't load stay silent (ok = false). */
+  private startMusic() {
+    const ctx = this.ctx!
+    const at = (scene: string, u: number) => (RANGES.find((r) => r.id === scene)?.start ?? 0) + u
+    for (const m of MUSIC) {
+      const el = new Audio()
+      el.crossOrigin = 'anonymous'
+      el.preload = 'auto'
+      el.src = `${import.meta.env.BASE_URL}audio/music/${m.file}`
+      const gain = ctx.createGain()
+      gain.gain.value = 0
+      const song = { el, gain, t0: at(...m.from), t1: at(...m.to), level: m.gain ?? 0.5, offset: m.offset ?? 0, fade: m.fade ?? 2, ok: false, playing: false }
+      el.addEventListener('canplay', () => (song.ok = true), { once: true })
+      el.addEventListener('error', () => (song.ok = false), { once: true })
+      ctx.createMediaElementSource(el).connect(gain).connect(this.master)
+      this.songs.push(song)
+    }
+  }
+
+  /** Start, fade and pause songs as film time enters and leaves their windows. */
+  private updateMusic() {
+    const ctx = this.ctx
+    if (!ctx) return
+    const t = film.t
+    for (const s of this.songs) {
+      if (!s.ok) continue
+      const inside = t >= s.t0 && t <= s.t1
+      if (inside && !s.playing) {
+        s.playing = true
+        if (s.el.currentTime < s.offset || s.el.ended) s.el.currentTime = s.offset
+        s.el.play().catch(() => (s.playing = false))
+        s.gain.gain.cancelScheduledValues(ctx.currentTime)
+        s.gain.gain.setTargetAtTime(s.level, ctx.currentTime, s.fade / 3)
+      } else if (!inside && s.playing) {
+        s.playing = false
+        s.gain.gain.cancelScheduledValues(ctx.currentTime)
+        s.gain.gain.setTargetAtTime(0, ctx.currentTime, s.fade / 3)
+        const el = s.el
+        window.setTimeout(() => {
+          if (!s.playing) el.pause()
+        }, s.fade * 1000 + 200)
+      }
+    }
+  }
+
   /** Bed levels follow film time (evaluated from the cue sheet). */
   private update() {
+    this.updateMusic()
     const ctx = this.ctx
     if (!ctx) return
     const now = ctx.currentTime

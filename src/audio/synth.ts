@@ -333,6 +333,215 @@ export function shout(seed = 1, sec = 0.9) {
   return normalize(out, 0.7)
 }
 
+
+// ── Chapters 02–05 (2026-12-09 night build) ────────────────────────────────
+
+/** A temple bell: inharmonic partials, long ring. */
+export function bell(sec = 4.5) {
+  const out = buf(sec)
+  const parts: [number, number, number][] = [[392, 1, 0.9], [784 * 1.01, 0.5, 1.4], [1176 * 0.98, 0.35, 2.2], [1650, 0.2, 3.1], [2390, 0.12, 4.5]]
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    let v = 0
+    for (const [f, a, d] of parts) v += Math.sin(2 * Math.PI * f * t) * a * Math.exp(-t * d)
+    out[i] = v * (1 - Math.exp(-t * 400))
+  }
+  return normalize(out, 0.6)
+}
+/** A club kick through a wall or on stage: a pitched-down sine thump with a click. */
+export function kick(muffled = false) {
+  const sec = 0.5, out = buf(sec)
+  let ph = 0
+  const n = white(sec, 401)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    ph += (2 * Math.PI * (48 + 110 * Math.exp(-t * 35))) / SR
+    out[i] = Math.sin(ph) * Math.exp(-t * 7) + (muffled ? 0 : n[i] * Math.exp(-t * 120) * 0.4)
+  }
+  if (muffled) lowpass(out, 180)
+  return normalize(out, 0.95)
+}
+/** A phone vibrating on a hard surface: a buzzing square burst. */
+export function buzz(sec = 0.7) {
+  const out = buf(sec)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    const on = (t % 0.35) < 0.22 ? 1 : 0
+    out[i] = Math.sign(Math.sin(2 * Math.PI * 170 * t)) * on * (0.6 + 0.4 * Math.sin(2 * Math.PI * 23 * t))
+  }
+  lowpass(out, 1200)
+  return normalize(out, 0.4)
+}
+/** A real punch: a dull low thud, a slap of skin, no movie whoosh. */
+export function punch(seed = 1) {
+  const sec = 0.45, out = buf(sec), r = rng(600 + seed)
+  let ph = 0
+  const n = white(sec, 601 + seed)
+  bandpass(n, 900 + r() * 500, 1.2)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    ph += (2 * Math.PI * (70 + 60 * Math.exp(-t * 40))) / SR
+    out[i] = Math.sin(ph) * Math.exp(-t * 16) + n[i] * Math.exp(-t * 60) * 1.4
+  }
+  return normalize(out, 0.95)
+}
+/** A rolling shutter hit by a body: a metallic crash with a long rattling ring. */
+export function metal(sec = 2) {
+  const out = buf(sec), r = rng(700)
+  const n = white(sec, 701)
+  highpass(n, 600)
+  const fs = Array.from({ length: 14 }, () => 300 + r() * 3500)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    let v = n[i] * Math.exp(-t * 6) * 0.6
+    for (let k = 0; k < fs.length; k++) v += Math.sin(2 * Math.PI * fs[k] * t + k) * Math.exp(-t * (2 + k * 0.6)) * 0.12
+    out[i] = v * (1 + 0.5 * Math.sin(2 * Math.PI * 22 * t))
+  }
+  return normalize(out, 0.9)
+}
+/** Tinnitus: a thin high sine that slowly falls in level. */
+export function tinnitus(sec = 5) {
+  const out = buf(sec)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    out[i] = Math.sin(2 * Math.PI * 7400 * t) * Math.exp(-t * 0.5) * Math.min(1, t * 20)
+  }
+  return normalize(out, 0.18)
+}
+/** Whispers: breathy formant noise in short syllables (unintelligible on purpose). */
+export function whisper(seed = 1, sec = 1.6) {
+  const r = rng(800 + seed), out = buf(sec)
+  const n = pink(sec, 801 + seed)
+  const a = bandpass(n.slice(), 1800 + r() * 900, 2.5), b = bandpass(n.slice(), 3200 + r() * 1200, 3)
+  const syl = 4 + Math.floor(r() * 4)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, k = t / sec
+    out[i] = (a[i] + b[i] * 0.6) * Math.pow(Math.max(0, Math.sin(Math.PI * ((k * syl) % 1))), 1.5) * Math.sin(Math.PI * k)
+  }
+  return normalize(out, 0.45)
+}
+/** The crash: a horn, an impact, then metal and skin grinding on asphalt (3 s, then cut). */
+export function crash() {
+  const sec = 4.2, out = buf(sec)
+  const n = white(sec, 901)
+  const grind = bandpass(white(sec, 902), 2400, 0.8)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    // horn 0–0.5 s
+    const horn = t < 0.5 ? Math.sign(Math.sin(2 * Math.PI * 420 * t)) * 0.35 * Math.sin(Math.PI * (t / 0.5)) : 0
+    // impact at 0.55 s
+    const ti = t - 0.55
+    const hit = ti > 0 ? n[i] * Math.exp(-ti * 9) * 1.2 + Math.sin(2 * Math.PI * 60 * ti) * Math.exp(-ti * 6) : 0
+    // the scrape 0.7–3.7 s, high and ugly, then cut dead
+    const ts = t - 0.7
+    const scrape = ts > 0 && ts < 3 ? grind[i] * (0.8 + 0.4 * Math.sin(t * 61)) * (1 - ts / 4) : 0
+    out[i] = horn + hit + scrape
+  }
+  return normalize(out, 0.95)
+}
+/** A single cable snapping: a sharp crack with a whipping fall in pitch. */
+export function snap() {
+  const sec = 0.8, out = buf(sec)
+  let ph = 0
+  const n = white(sec, 1001)
+  highpass(n, 2000)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    ph += (2 * Math.PI * (2200 * Math.exp(-t * 7) + 120)) / SR
+    out[i] = n[i] * Math.exp(-t * 50) + Math.sin(ph) * Math.exp(-t * 6) * 0.5
+  }
+  return normalize(out, 0.9)
+}
+/** The low, private laugh (a placeholder until the creator records his own). */
+export function laugh() {
+  const sec = 2.6, out = buf(sec)
+  let ph = 0
+  const n = pink(sec, 1101)
+  bandpass(n, 500, 1.5)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    // exhale through the nose first, then three low "ha"s
+    const pulses = t > 0.7 ? Math.pow(Math.max(0, Math.sin(Math.PI * ((t - 0.7) / 0.32))), 2) * Math.exp(-(t - 0.7) * 1.1) : 0
+    ph += (2 * Math.PI * (98 + 8 * Math.sin(t * 4))) / SR
+    const voice = (2 * (ph - Math.floor(ph / (2 * Math.PI)) * 2 * Math.PI) / (2 * Math.PI) - 1) * pulses
+    out[i] = voice * 0.6 + n[i] * (t < 0.6 ? Math.sin(Math.PI * t / 0.6) * 0.7 : pulses * 0.4)
+  }
+  lowpass(out, 1400)
+  return normalize(out, 0.6)
+}
+/** A wide, warm major chord (the clearing): slow attack, long tail. */
+export function chord(freqs: number[] = [146.83, 185, 220, 293.66, 369.99], sec = 7) {
+  const out = buf(sec)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    const env = Math.min(1, t / 1.6) * Math.exp(-Math.max(0, t - 2) * 0.5)
+    let v = 0
+    for (let k = 0; k < freqs.length; k++) v += Math.sin(2 * Math.PI * freqs[k] * t * (1 + 0.002 * Math.sin(t * (0.7 + k)))) / (k + 1.5)
+    out[i] = v * env
+  }
+  return normalize(out, 0.55)
+}
+/** A heavy body falling somewhere below (the cut threads): low thud, a little debris. */
+export function bodyFall() {
+  const t = thud(42, 1.4)
+  const n = lowpass(white(1.4, 1201), 700)
+  for (let i = 0; i < t.length; i++) t[i] += n[i] * Math.exp(-(i / SR) * 5) * 0.3
+  lowpass(t, 500)
+  return normalize(t, 0.7)
+}
+/** A crow, once. */
+export function crow() {
+  const sec = 0.9, out = buf(sec)
+  let ph = 0
+  for (let c = 0; c < 2; c++) {
+    const t0 = c * 0.42
+    for (let i = 0; i < 0.3 * SR; i++) {
+      const t = i / SR
+      ph += (2 * Math.PI * (620 - t * 500)) / SR
+      const saw = Math.sin(ph) + 0.6 * Math.sin(ph * 2.1) + 0.4 * Math.sin(ph * 3.3)
+      out[Math.floor(t0 * SR) + i] += saw * Math.sin(Math.PI * t / 0.3)
+    }
+  }
+  bandpass(out, 1100, 1.2)
+  return normalize(out, 0.5)
+}
+/** Flies: a cloud of thin, wobbling buzzes (a bed). */
+export function bedFlies() {
+  const sec = 6, out = buf(sec), r = rng(1301)
+  const fs = Array.from({ length: 7 }, () => 180 + r() * 160)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    let v = 0
+    for (let k = 0; k < fs.length; k++) v += Math.sin(2 * Math.PI * fs[k] * t + 3 * Math.sin(t * (2 + k))) * (0.5 + 0.5 * Math.sin(t * (0.7 + k * 0.3) + k))
+    out[i] = v
+  }
+  return loopify(normalize(out, 0.35))
+}
+/** A club heard from inside: four-on-the-floor kick, offbeat hats, a sub bass (a bed). */
+export function bedClub() {
+  const sec = 4, out = buf(sec), bpm = 120, beat = 60 / bpm
+  const k = kick(false), h = highpass(white(0.05, 1401), 6000)
+  for (let b = 0; b < sec / beat; b++) {
+    const s = Math.floor(b * beat * SR)
+    for (let i = 0; i < k.length && s + i < out.length; i++) out[s + i] += k[i] * 0.8
+    const sh = Math.floor((b + 0.5) * beat * SR)
+    for (let i = 0; i < h.length && sh + i < out.length; i++) out[sh + i] += h[i] * Math.exp(-(i / SR) * 80) * 0.3
+  }
+  for (let i = 0; i < out.length; i++) out[i] += Math.sin(2 * Math.PI * 55 * (i / SR)) * 0.25 * (0.5 + 0.5 * Math.sin(2 * Math.PI * (i / SR) / beat))
+  return normalize(out, 0.8)
+}
+/** The fluorescent hum of a ward (a bed). */
+export function bedFluoro() {
+  const sec = 4, out = buf(sec)
+  const n = white(sec, 1501)
+  highpass(n, 3000)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    out[i] = Math.sin(2 * Math.PI * 100 * t) * 0.5 + Math.sin(2 * Math.PI * 200 * t) * 0.25 + n[i] * 0.03 * (1 + Math.sin(t * 9))
+  }
+  return loopify(normalize(out, 0.4))
+}
+
 /** Generated impulse response for the reverb send (stereo). */
 export function impulse(ctx: BaseAudioContext, sec = 3.2, decay = 2.6) {
   const b = ctx.createBuffer(2, Math.floor(sec * ctx.sampleRate), ctx.sampleRate)
