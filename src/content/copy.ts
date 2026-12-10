@@ -126,6 +126,19 @@ export const STATEMENTS: Statement[] = [
     to: 4.2,
     text: "I wanted to be everything. So I tried.",
   },
+  // the dance: the count in his head is the only text until the end (P2-01)
+  {
+    scene: "p2.stage",
+    from: 0.45,
+    to: 1.5,
+    text: "5, 6, 7, 8",
+  },
+  {
+    scene: "p2.stage",
+    from: 12.5,
+    to: 13.6,
+    text: "I danced until my hand gave out. I never got the floor back.",
+  },
   {
     scene: "p2.converge",
     from: 1.4,

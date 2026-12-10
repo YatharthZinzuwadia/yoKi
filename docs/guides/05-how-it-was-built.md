@@ -239,3 +239,22 @@ per wave. Behind the glass his lines are shouts and hers are pleas (higher, soft
 bathroom hisses with steam. The kada's ignition rings a struck steel chime: partials at 1, 2.76,
 5.40 and 8.93 times the fundamental (the modes of a free metal ring), each doubled and detuned a
 hair so it shimmers as it fades.
+
+## Chapter 02: the dance (2026-12-11)
+
+**Whole-body takes.** Ordinary clips keep the pelvis upright and only plant the feet. Dance takes are
+marked `full`: the body may turn upside down, and hands, knees, elbows, shoulders or the head can
+carry it. `figure.ts` drops the lowest of those points onto the floor, so a freeze really stands on
+its hand.
+
+**On the beat.** The converter estimates each take's tempo from its foot plants, stretches it to
+120 BPM, and starts it on a plant. `audio.beatClock()` says how far into the loop the speakers are;
+the dancers read that clock, not the scroll, so steps land on the music even while you stop. Only the
+freeze that breaks is tied to the scroll.
+
+**The mirror is not a reflection.** The dancer is solved on our side of the glass, then one matrix
+flips the whole group through the mirror plane (z becomes -z). No second render, and left stays
+left as in a real mirror. Our camera follows a third of the head's sway.
+
+**Contact shadows** (`src/gl/parts/contact.ts`). The small lamps cast no shadows, so every foot, hand
+and hip gets a soft dark disc that fades with height. One instanced draw for everyone.

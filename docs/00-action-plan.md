@@ -91,3 +91,5 @@ The creator said (2026-10-12) recordings and photos come later. Until then every
 - No visible hitch anywhere in the take at 60 fps on the RTX 5050. The iGPU is degraded but smooth.
 - Each phase holds at least one frame that would stand next to The Monolith Project or Artisans d'Idées.
 - Every scene still reads with sound off.
+
+| 2026-12-11 | **P1-21 ghodiyu opening built. P2-01 dance sequence built** (studio, stage, class, cypher, ward). Next: P2-02, then Chapters 03 to 05 and the end page. |

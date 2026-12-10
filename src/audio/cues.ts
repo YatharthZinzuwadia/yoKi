@@ -27,7 +27,12 @@ const CURVES: Curve[] = [
   { bed: 'wind', scene: 'p2.drawings', keys: [[0, 0.2], [6, 0.12]] },
   { bed: 'droneWarm', scene: 'p2.strings', keys: [[0, 0.05], [1, 0.18], [4.5, 0.22], [5, 0.0]] },
   { bed: 'room', scene: 'p2.court', keys: [[0, 0.1], [1, 0.3], [5.5, 0.3], [6, 0]] },
-  { bed: 'droneWarm', scene: 'p2.stage', keys: [[0, 0], [0.6, 0.16], [4.6, 0.16], [5, 0]] },
+  // the beat carries the dance: through a studio speaker, full on stage, small in class, boomy in the
+  // car park; it holds its breath in the freeze, dies with the hand, and never comes back
+  { bed: 'beat', scene: 'p2.stage', keys: [[0, 0], [0.3, 0.3], [2.9, 0.34], [3.1, 0.5], [6.25, 0.55], [6.3, 0], [7.2, 0], [7.5, 0.18], [9.1, 0.2], [9.25, 0.5], [10.9, 0.55], [10.92, 0], [14, 0]] },
+  { bed: 'crowd', scene: 'p2.stage', keys: [[0, 0], [3.0, 0], [3.2, 0.1], [6.2, 0.16], [6.3, 0.02], [6.7, 0.05], [7.0, 0.4], [7.3, 0], [9.2, 0], [9.4, 0.22], [10.9, 0.28], [10.94, 0]] },
+  { bed: 'droneWarm', scene: 'p2.stage', keys: [[0, 0], [3, 0], [3.4, 0.16], [5.0, 0.12], [5.2, 0], [7.2, 0], [7.6, 0.1], [9.1, 0.1], [9.3, 0], [14, 0]] },
+  { bed: 'fluoro', scene: 'p2.stage', keys: [[0, 0.03], [2.9, 0.03], [3, 0], [11.3, 0], [11.9, 0.12], [13.4, 0.12], [14, 0]] },
   { bed: 'hum', scene: 'p2.machine', keys: [[0, 0], [0.5, 0.12], [5.6, 0.12], [6, 0]] },
   { bed: 'droneWarm', scene: 'p2.converge', keys: [[0, 0.05], [1.5, 0.28], [3.6, 0.3], [6, 0.1]] },
   // ── 03: the street at night, the club through the stage, the calls, the fight, the ward ─

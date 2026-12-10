@@ -142,7 +142,9 @@
 
 > **Creator:** nothing to cut. Give this chapter the same depth of polish Chapter 01 got, and **make dance a real part of it**: he danced professionally, and the current dance animation is stiff. This section wins over the beats above where they differ.
 
-### P2-01 · Dance becomes a showpiece (A)
+### P2-01 · Dance becomes a showpiece (A) — built 2026-12-11, waiting for the creator's eye
+
+> **As built** (`src/scenes/p2/Stage.tsx`, 14 units): studio mirror (0–3), stage with Dharmesh and the Nataraja hold (3–7.2), the class and the child's arm (7.2–9.2), the cypher and the freeze that breaks (9.2–11.2), the ward (11.25–14). Motion is CMU b-boy, hip-hop and contemporary capture on a 120 BPM clock. Guesses: the clothes, the car-park cypher, the number of children, no dialogue. **His own capture can still replace any clip** (`tools/mocap/README.md`).
 
 02.4 grows from one stage beat into a **four-part dance sequence**, the emotional peak of the chapter:
 

@@ -114,5 +114,7 @@
       {"kind": "skirt", "mat": "dress", "low": 0.06, "high": 0.06, "pleats": 18, "depth": 0.03, "flare": 1.35, "push": 0.008, "sub": 1}
     ],
     "paint": {"kajal": 0.4, "lips": [0.85, 0.45, 0.45]}
-  }
+  },
+  "kid_boy": {"macro": {"gender": 0.9, "age": 0.2, "muscle": 0.45, "weight": 0.45, "height": 0.5, "proportions": 0.6, "race": {"caucasian": 0.6, "asian": 0.2, "african": 0.2}}, "hair": "short02", "brow": "eyebrow001", "suit": "male_casualsuit06", "shoes": "shoes05", "paint": {}},
+  "kid_girl": {"macro": {"gender": 0.1, "age": 0.2, "muscle": 0.45, "weight": 0.45, "height": 0.5, "proportions": 0.6, "race": {"caucasian": 0.6, "asian": 0.2, "african": 0.2}}, "hair": "bob02", "brow": "eyebrow009", "suit": "male_casualsuit06", "shoes": "shoes05", "paint": {}}
 }

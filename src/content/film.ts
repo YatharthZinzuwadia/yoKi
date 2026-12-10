@@ -42,7 +42,7 @@ export const SCENES: SceneDef[] = [
   { id: 'p2.drawings', phase: 2, title: 'The drawings', length: 6, source: 'MEMORY' },
   { id: 'p2.strings', phase: 2, title: 'Strings, keys and bellows', length: 5, source: 'MEMORY' },
   { id: 'p2.court', phase: 2, title: 'The court', length: 6, source: 'MEMORY' },
-  { id: 'p2.stage', phase: 2, title: 'The stage', length: 5, source: 'MEMORY' },
+  { id: 'p2.stage', phase: 2, title: 'The dance', length: 14, source: 'MEMORY' },
   { id: 'p2.machine', phase: 2, title: 'The first machine', length: 6, source: 'MEMORY' },
   { id: 'p2.converge', phase: 2, title: 'One man, every material', length: 6, source: 'SYMBOLIC' },
 

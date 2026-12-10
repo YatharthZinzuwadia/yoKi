@@ -190,6 +190,10 @@ class AudioEngine {
     this.beds.set(name, { gain, level: 0 })
   }
 
+  /** True while one of the creator's songs is sounding (the procedural beat then stays out of its way). */
+  private songOn() {
+    return this.songs.some((s) => s.playing && s.ok)
+  }
   private beatStart = -1
   /** Seconds into the dance beat as heard now; the film's own clock before sound is unlocked. */
   beatClock() {
@@ -282,7 +286,8 @@ class AudioEngine {
     if (!ctx) return
     const now = ctx.currentTime
     for (const [name, bed] of this.beds) {
-      const target = BEDS.level(name, film.t)
+      // the procedural beat gives way to a real song
+      const target = name === 'beat' && this.songOn() ? 0 : BEDS.level(name, film.t)
       if (Math.abs(target - bed.level) > 0.002) {
         bed.level = target
         bed.gain.gain.setTargetAtTime(target, now, 0.25)

@@ -390,6 +390,16 @@ export function perform(a: Animator, take: Take, facing: Vector3, into?: Take | 
     z += (into.z - s * rx + c * rz - z) * k
   }
   a.lift *= scale
+  // a hand carrying weight lies flat: the closer the wrist is to the floor, the more it bends back
+  for (const side of ['l', 'r'] as const) {
+    const h = a.fig.bonePos(`hand_${side}`, _pos).y - y, i = CH[`hand_${side}`] * 3
+    const flat = Math.max(0, Math.min(1, (0.26 - h) / 0.12))
+    if (flat <= 0) continue
+    const t = a.target, l = Math.hypot(t[i], t[i + 2])
+    // keep its own heading; a hand pointing straight down turns the way the forearm leans
+    const hx = l > 0.2 ? t[i] / l : side === 'l' ? 0.6 : -0.6, hz = l > 0.2 ? t[i + 2] / l : 0.8
+    t[i] += (hx - t[i]) * flat; t[i + 1] += (-0.06 - t[i + 1]) * flat; t[i + 2] += (hz - t[i + 2]) * flat
+  }
   shape?.(a.target)
   a.update(film.dt, _pos.set(x, y, z), facing)
 }

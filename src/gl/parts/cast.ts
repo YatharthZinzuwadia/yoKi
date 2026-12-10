@@ -128,6 +128,9 @@ export const WHO = {
   grandmother: { skin: 'skin_oldwoman', hair: ['long01', '#b8b2a8'], brow: 'eyebrow001', wear: sari('#d8d2c2', '#7a8a5a', '#c8c0ac') },
   grandfather: { skin: 'skin_oldman', hair: ['short01', '#c8c4bc'], brow: 'eyebrow006', wear: { top: plain('#e6e0d2'), bottom: plain('#ded8ca') } },
   yoki: { skin: 'skin_man', hair: ['short02', '#120d0a'], brow: 'eyebrow006', wear: suit('male_casualsuit06', '#1c1a1c', '#24262c') },
+  // two children of about ten (the dance class), in plain tees and trousers
+  kid_boy: { skin: 'skin_woman', hair: ['short02', '#140e0a'], wear: suit('male_casualsuit06', '#c8843c', '#3a4254') },
+  kid_girl: { skin: 'skin_woman', hair: ['bob02', '#1a110c'], brow: 'eyebrow009', wear: suit('male_casualsuit06', '#4c8a94', '#4a3a44') },
   dharmesh: { skin: 'skin_man2', hair: ['short02', '#140e0a'], wear: suit('male_casualsuit02', '#b8b0a4', '#1c1c20') },
   man_shirt: { skin: 'skin_man2', hair: ['short01', '#100c0a'], brow: 'eyebrow006', wear: suit('male_casualsuit01', '#e4e0d8', '#2c2e36') },
   man_jacket: { skin: 'skin_man', hair: ['short04', '#100c0a'], wear: suit('male_casualsuit05', '#4c4a3c', '#34465c') },
