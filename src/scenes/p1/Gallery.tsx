@@ -19,6 +19,11 @@ import type { SceneSpec } from '../types'
 import { Cabinet, CABINET, cabinetKick } from './Cabinet'
 import { GALLERY, GALLERY_FRAMES, STUDIO_WALL } from './world'
 
+// P1-16 sound sets: one camera body per photographer, one motif cue per wave of eyes
+const SHUTTERS = ['shutterA', 'shutterB', 'shutterC', 'shutterD', 'shutter'] as const
+const EYE_CUES = ['eyes0', 'eyes1', 'eyes2', 'eyes3', 'eyes4'] as const
+const EYE_WAVES = [0, 1, 2, 3, 4].map((w) => 4.15 + w * 0.38 + 0.04)
+
 /** Flash times (scene-local units) → which frame they hit (-1 = a distant audience flash). */
 const FLASHES: [number, number][] = [
   [0.7, 0], [1.25, -1], [1.7, 1], [2.25, -1], [2.65, 2], [3.05, -1], [3.6, 3], [3.95, -1],
@@ -216,8 +221,18 @@ function Gallery({ range: r }: { range: SceneRange }) {
     let flashSum = 0
     FLASHES.forEach(([at, target], k) => {
       if (trig.crossed(p, u, at)) {
-        audio.cue('shutter', { gain: target < 0 ? 0.35 : 0.7, pan: target < 0 ? (k % 2 ? 0.6 : -0.6) : target === CABINET_TARGET ? 0.5 : GALLERY_FRAMES[target].side * 0.5 })
-        if (target >= 0 && k % 2 === 0) audio.cue('flash', { gain: 0.35, delay: 0.02 })
+        // P1-16: each photographer has their own camera body (shutter set picked by target), and
+        // the flash's whine-and-pop is pitched per body too
+        const body = SHUTTERS[(target < 0 ? k : target + 1) % SHUTTERS.length]
+        audio.cue(body, { gain: target < 0 ? 0.35 : 0.7, pan: target < 0 ? (k % 2 ? 0.6 : -0.6) : target === CABINET_TARGET ? 0.5 : GALLERY_FRAMES[target].side * 0.5 })
+        if (target >= 0 && k % 2 === 0) audio.cue('flash', { gain: 0.35, delay: 0.02, rate: 0.9 + ((target * 7) % 5) * 0.05 })
+        // the almirah answers a flash aimed at it: the glass doors rattle, medals clink on their ribbons
+        if (target === CABINET_TARGET) {
+          audio.cue('rattle', { gain: 0.5, pan: 0.5, wet: 0.5, delay: 0.04 })
+          audio.cue('clink', { gain: 0.35, pan: 0.45, delay: 0.12 })
+          audio.cue('clink2', { gain: 0.3, pan: 0.55, delay: 0.27 })
+          audio.cue('clink3', { gain: 0.22, pan: 0.5, delay: 0.46 })
+        }
       }
       if (u < at) return
       const e = Math.exp(-(u - at) * 7.5)
@@ -280,6 +295,11 @@ function Gallery({ range: r }: { range: SceneRange }) {
     sceneLights.push(0, 3.2, z1 + 5, 9, 1, 0.9, 0.75, 4.5 * beam)
     sceneLights.push(0, 7.4, z1 + 2, 6, 1, 0.92, 0.8, 3 * beam)
 
+    // P1-16: the paranoid motif, once per opening wave (eyes.ts: wave w opens at 4.15 + w·0.38),
+    // a semitone higher each time, alternating sides
+    EYE_WAVES.forEach((at, w) => {
+      if (trig.crossed(p, u, at)) audio.cue(EYE_CUES[w], { gain: 0.42 + w * 0.05, pan: w % 2 ? 0.45 : -0.45, wet: 0.7 })
+    })
     // eyes: open in five waves from u≈4.2, all close as the beam finds the empty frame
     if (cam) eyes.update(u, film.clock, cam.position, clamp(flashSum * 1.2 + beam * 0.3, 0, 1.6), smoothstep(8.0, 8.6, u))
 

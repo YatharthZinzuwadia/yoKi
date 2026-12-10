@@ -542,6 +542,150 @@ export function bedFluoro() {
   return loopify(normalize(out, 0.4))
 }
 
+// ── Chapter 01 sound pass (P1-16, 2026-12-10) ─────────────────────────────
+
+/** The cave's own tone: rumbling air through three low room modes that breathe slowly (a bed). */
+export function bedCave() {
+  const sec = 10, out = buf(sec)
+  const n = brown(sec, 1601)
+  // the cave's modes: each a narrow band of the rumble, swelling on its own slow cycle (whole
+  // cycles per loop, so the loop stays seamless)
+  const modes: [hz: number, q: number, cycles: number][] = [[68, 6, 1], [113, 7, 2], [187, 8, 3]]
+  for (const [hz, q, cyc] of modes) {
+    const m = bandpass(n.slice(), hz, q)
+    for (let i = 0; i < out.length; i++) {
+      const t = i / SR
+      out[i] += m[i] * (0.55 + 0.45 * Math.sin((2 * Math.PI * cyc * t) / sec + hz))
+    }
+  }
+  // a faint high whistle of air at the mouth, almost subliminal
+  const w = bandpass(pink(sec, 1602), 1400, 9)
+  for (let i = 0; i < out.length; i++) out[i] += w[i] * 0.05 * (0.5 + 0.5 * Math.sin((2 * Math.PI * i) / SR / sec))
+  return normalize(loopify(out, 1), 0.5)
+}
+
+/** Steam: a soft, wide hiss that never quite settles (the bathroom; a bed). */
+export function bedSteam() {
+  const sec = 6, n = white(sec, 1701)
+  highpass(n, 2500)
+  lowpass(n, 9000)
+  for (let i = 0; i < n.length; i++) {
+    const t = i / SR
+    n[i] *= 0.6 + 0.25 * Math.sin((2 * Math.PI * t) / 3) + 0.15 * Math.sin((2 * Math.PI * t) / 2 + 1)
+  }
+  return normalize(loopify(n, 0.8), 0.3)
+}
+
+/** Dry paper or a brittle leaf of rock-dust: a cluster of tiny crackles (near the cave art). */
+export function rustle(seed = 1, sec = 0.9) {
+  const r = rng(1800 + seed), out = buf(sec)
+  const n = white(sec, 1801 + seed)
+  bandpass(n, 2600 + r() * 1400, 0.9)
+  // 30–50 crackle grains under a soft swell
+  const grains = 30 + Math.floor(r() * 20)
+  for (let g = 0; g < grains; g++) {
+    const t0 = r() * sec * 0.85, len = 0.004 + r() * 0.02, a = 0.3 + r() * 0.7
+    const s0 = Math.floor(t0 * SR)
+    for (let i = 0; i < len * SR && s0 + i < out.length; i++) out[s0 + i] += n[s0 + i] * a * Math.exp(-(i / SR) * 260)
+  }
+  for (let i = 0; i < out.length; i++) out[i] += n[i] * 0.08 * Math.sin((Math.PI * i) / out.length)
+  return normalize(out, 0.5)
+}
+
+/**
+ * One photographer's camera: each body has its own shutter (pitch, the gap between the two
+ * curtain clicks, a little mirror slap) so the gallery reads as many people, not one sample.
+ */
+export function shutterOf(seed = 1) {
+  const r = rng(1900 + seed), sec = 0.4, out = buf(sec)
+  const n = white(sec, 1901 + seed)
+  bandpass(n, 2400 + r() * 2200, 1 + r() * 0.8)
+  const gap = 0.06 + r() * 0.08, slap = r() * 0.6
+  let ph = 0
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    const c1 = Math.exp(-t * 320), c2 = t > gap ? Math.exp(-(t - gap) * 280) * 0.85 : 0
+    ph += (2 * Math.PI * (180 + 60 * r())) / SR
+    out[i] = n[i] * (c1 + c2) + Math.sin(ph) * Math.exp(-t * 60) * slap * 0.4
+  }
+  return normalize(out, 0.8)
+}
+
+/** The almirah's glass doors and metal rattling after a hit: a buzz of tiny impacts, dying away. */
+export function rattle(sec = 1.2) {
+  const r = rng(2001), out = buf(sec)
+  const fs = [1900, 2700, 3400, 5200]
+  for (let k = 0; k < 26; k++) {
+    const t0 = Math.pow(r(), 1.6) * sec * 0.8, f = fs[k % fs.length] * (0.94 + r() * 0.12)
+    const a = (0.2 + r() * 0.8) * Math.exp(-t0 * 3)
+    const s0 = Math.floor(t0 * SR)
+    for (let i = 0; i < 0.05 * SR && s0 + i < out.length; i++) out[s0 + i] += Math.sin((2 * Math.PI * f * i) / SR) * Math.exp(-(i / SR) * 90) * a
+  }
+  const n = bandpass(white(sec, 2002), 700, 1.2)
+  for (let i = 0; i < out.length; i++) out[i] += n[i] * Math.exp(-(i / SR) * 14) * 0.5
+  return normalize(out, 0.6)
+}
+
+/**
+ * The paranoid eye motif: a wet lid-click, then three glassy notes a semitone apart that
+ * hang, out of tune with each other (the gaze, made audible). Each wave plays it a step higher.
+ */
+export function eyes(step = 0) {
+  const sec = 2.4, out = buf(sec)
+  // the lid: a soft wet click
+  const n = bandpass(white(0.06, 2100 + step), 1200, 2)
+  for (let i = 0; i < n.length; i++) out[i] += n[i] * Math.exp(-(i / SR) * 120) * 0.9
+  // the motif: E5 · F5 · E5+ (a little sharp), a semitone higher per wave
+  const base = 659.25 * Math.pow(2, step / 12)
+  const notes: [t0: number, f: number][] = [[0.05, base], [0.22, base * 1.0595], [0.39, base * 1.012]]
+  for (const [t0, f] of notes) {
+    const s0 = Math.floor(t0 * SR)
+    for (let i = 0; s0 + i < out.length; i++) {
+      const t = i / SR
+      const vib = 1 + 0.004 * Math.sin(2 * Math.PI * 5.5 * t)
+      out[s0 + i] += (Math.sin(2 * Math.PI * f * vib * t) + 0.3 * Math.sin(2 * Math.PI * f * 2.01 * t)) * Math.min(1, t / 0.02) * Math.exp(-t * 1.6) * 0.3
+    }
+  }
+  return normalize(out, 0.45)
+}
+
+/** Her voice through the glass: higher, softer, pleading, the pitch falling at each phrase end. */
+export function plead(seed = 1, sec = 1.1) {
+  const r = rng(2200 + seed), out = buf(sec)
+  const f0 = 230 + r() * 50
+  let ph = 0
+  const syl = 3 + Math.floor(r() * 3)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, k = t / sec
+    const f = f0 * (1.08 - 0.22 * k + 0.05 * Math.sin(t * 23 + seed))
+    ph += f / SR
+    const saw = 2 * (ph - Math.floor(ph)) - 1
+    const env = Math.pow(Math.max(0, Math.sin(Math.PI * ((k * syl) % 1))), 0.9) * Math.sin(Math.PI * k)
+    out[i] = saw * env
+  }
+  const a = bandpass(out.slice(), 820 + r() * 120, 3.5), b = bandpass(out.slice(), 1500 + r() * 300, 4.5)
+  for (let i = 0; i < out.length; i++) out[i] = a[i] + b[i] * 0.6
+  lowpass(out, 1100) // through the glass
+  return normalize(out, 0.55)
+}
+
+/**
+ * The kada's chime (the Chapter 01 threshold): a struck steel ring. Partials follow a free
+ * ring/bar (1 : 2.76 : 5.40 : 8.93), slightly detuned pairs so it shimmers as it decays.
+ */
+export function chime(sec = 5) {
+  const out = buf(sec)
+  const f0 = 523.25
+  const parts: [ratio: number, amp: number, decay: number][] = [[1, 1, 0.9], [2.76, 0.55, 1.5], [5.4, 0.3, 2.4], [8.93, 0.16, 3.6]]
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    let v = 0
+    for (const [m, a, d] of parts) v += (Math.sin(2 * Math.PI * f0 * m * t) + Math.sin(2 * Math.PI * f0 * m * 1.0021 * t)) * 0.5 * a * Math.exp(-t * d)
+    out[i] = v * (1 - Math.exp(-t * 900))
+  }
+  return normalize(out, 0.5)
+}
+
 /** Generated impulse response for the reverb send (stereo). */
 export function impulse(ctx: BaseAudioContext, sec = 3.2, decay = 2.6) {
   const b = ctx.createBuffer(2, Math.floor(sec * ctx.sampleRate), ctx.sampleRate)

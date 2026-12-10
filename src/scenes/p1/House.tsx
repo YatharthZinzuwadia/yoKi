@@ -511,9 +511,12 @@ function House({ range: r }: { range: SceneRange }) {
         gl.setClearColor(T.clear, prevA)
       }
     })
-    // the shouting, through glass
+    // the argument, through glass (P1-16): his lines are shouts (even), hers are pleas (odd),
+    // each from their own side of the corridor
     ;[1.3, 1.75, 2.15, 2.45, 3.35, 3.8].forEach((at, i) => {
-      if (trig.crossed(p, u, at)) audio.cue((['shout0', 'shout1', 'shout2'] as const)[i % 3], { gain: 0.55, pan: i % 2 ? -0.5 : 0.4, wet: 0.5 })
+      if (!trig.crossed(p, u, at)) return
+      const cue = i % 2 ? (['plead0', 'plead1', 'plead2'] as const)[(i >> 1) % 3] : (['shout0', 'shout1', 'shout2'] as const)[(i >> 1) % 3]
+      audio.cue(cue, { gain: i % 2 ? 0.5 : 0.58, pan: i % 2 ? -0.5 : 0.4, wet: 0.5 })
     })
     if (trig.crossed(p, u, 2.98)) {
       audio.cue('shatter', { gain: 0.8, pan: 0.5, wet: 0.5 })

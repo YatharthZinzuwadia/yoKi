@@ -37,9 +37,14 @@ import { sepiaPortrait, useImage } from '../../gl/parts/images'
 import { painted } from '../../gl/materials/painted'
 import { preloadProps, Prop } from '../../gl/parts/propKit'
 import { WORDMARK } from '../../ui/sigil/paths'
+import { THRESHOLDS } from '../../content/copy'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
 import { GLASS } from './world'
+
+// scene-local u of the kada's ignition in this chapter's threshold (for the chime)
+const KADA_TH = THRESHOLDS.find((th) => th.scene === 'p1.name')
+const CHIME_AT = KADA_TH ? KADA_TH.from + 0.25 * (KADA_TH.to - KADA_TH.from) : 4.4
 
 /** Writing happens across these scene-local units. */
 const WRITE = { from: 1.6, to: 3.9 }
@@ -292,6 +297,8 @@ function Name({ range: r }: { range: SceneRange }) {
     if (trig.crossed(p, u, WRITE.from + 0.05)) audio.cue('squeak', { gain: 0.32 })
     if (trig.crossed(p, u, WRITE.from + 1.0)) audio.cue('squeak', { gain: 0.28, rate: 1.12 })
     if (trig.crossed(p, u, WRITE.from + 1.8)) audio.cue('squeak', { gain: 0.25, rate: 0.92 })
+    // P1-16: the steel chime as the kada ignites (Overlays.tsx Threshold: ignite starts at k .24)
+    if (trig.crossed(p, u, CHIME_AT)) audio.cue('chime', { gain: 0.55, wet: 0.8 })
 
     // one warm bulb above the mirror, its reflection behind the glass, and the bounce off the tiles
     const zm = GLASS.center.z

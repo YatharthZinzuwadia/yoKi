@@ -26,6 +26,7 @@ import { audio } from '../../audio/engine'
 import { sceneRange, type SceneRange } from '../../content/film'
 import { setAnchor, view } from '../../engine/anchors'
 import { film } from '../../engine/director'
+import { makeTriggers } from '../../engine/triggers'
 import { env, sceneLights } from '../../engine/fx'
 import { clamp, fbm3, range, rng, smoothstep } from '../../engine/math'
 import { makeDust } from '../../gl/parts/Dust'
@@ -265,10 +266,15 @@ function Cave({ range: r }: { range: SceneRange }) {
     [paintings],
   )
 
+  // P1-16: one-shot sounds fired as scroll crosses a point (forward only)
+  const trig = useMemo(() => makeTriggers(), [])
+
   useSceneFrame(
     r,
     (u) => {
       const t = film.t
+      // previous frame's u (named so it doesn't shadow the painting `p` below)
+      const prev = trig.step(u)
       // once you're deep in the chamber the cave's lights stop mattering — fade them out so
       // the shared light pool (12 slots) is free for the frame and the gallery behind it
       const away = 1 - smoothstep(r.length + 1.5, r.length + 3, u)
@@ -307,6 +313,13 @@ function Cave({ range: r }: { range: SceneRange }) {
         const k = smoothstep(h - 1.0, h - 0.25, u) * (1 - smoothstep(h + 0.5, h + 1.2, u))
         const L = tmp.current.L.copy(p.point).addScaledVector(p.normal, 1.8)
         sceneLights.push(L.x, p.point.y - 0.25, L.z, 4.6, 1, 0.78, 0.52, 2.3 * k)
+        // P1-16: a dry rustle as the torchlight finds the painting (ochre flaking off old rock),
+        // panned toward the wall it is on
+        if (trig.crossed(prev, u, h - 0.55)) {
+          const cam1 = view.camera
+          const pan = cam1 ? clamp((p.point.x - cam1.position.x) / 2.5, -0.8, 0.8) : 0
+          audio.cue(i % 2 ? 'rustle1' : 'rustle0', { gain: 0.32, pan, wet: 0.7, rate: 0.9 + (i % 3) * 0.08 })
+        }
         setAnchor(p.id, p.point.x, p.point.y + p.size * 0.42, p.point.z)
       })
 

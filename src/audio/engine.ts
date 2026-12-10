@@ -23,6 +23,9 @@ const BED_SOURCES = {
   fluoro: () => S.bedFluoro(),
   flies: () => S.bedFlies(),
   droneWarm: () => S.bedDrone([73.42, 110, 138.59, 220], 8, 23), // D2 A2 C#3 A3
+  // P1-16: the cave's breathing room modes; steam in the bathroom
+  cave: () => S.bedCave(),
+  steam: () => S.bedSteam(),
 }
 
 const ONE_SHOTS = {
@@ -64,6 +67,25 @@ const ONE_SHOTS = {
   chord: () => S.chord(),
   bodyFall: () => S.bodyFall(),
   crow: () => S.crow(),
+  // P1-16 — Chapter 01 sound pass
+  rustle0: () => S.rustle(1),
+  rustle1: () => S.rustle(2),
+  shutterA: () => S.shutterOf(1),
+  shutterB: () => S.shutterOf(2),
+  shutterC: () => S.shutterOf(3),
+  shutterD: () => S.shutterOf(4),
+  rattle: () => S.rattle(),
+  clink2: () => S.clink(2),
+  clink3: () => S.clink(3),
+  eyes0: () => S.eyes(0),
+  eyes1: () => S.eyes(1),
+  eyes2: () => S.eyes(2),
+  eyes3: () => S.eyes(3),
+  eyes4: () => S.eyes(4),
+  plead0: () => S.plead(1),
+  plead1: () => S.plead(2),
+  plead2: () => S.plead(3),
+  chime: () => S.chime(),
 }
 export type Cue = keyof typeof ONE_SHOTS
 

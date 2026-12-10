@@ -16,6 +16,12 @@ const CURVES: Curve[] = [
   { bed: 'room', scene: 'p1.house', keys: [[0, 0.1], [1, 0.35], [5.2, 0.35], [6, 0.0]] },
   { bed: 'hum', scene: 'p1.house', keys: [[0, 0], [1, 0.08], [5.5, 0.08], [6, 0]] },
   { bed: 'droneDark', scene: 'p1.name', keys: [[0, 0], [1.5, 0.22], [5, 0.26], [6, 0.1]] },
+  // P1-16 — the cave breathes (its own room modes), and darkens under two of the paintings:
+  // III the house (hold 4.05) and V the throne (hold 6.95); steam hisses in the bathroom
+  { bed: 'cave', scene: 'p1.cave', keys: [[0, 0.15], [1.2, 0.35], [6.8, 0.42], [8, 0.2]] },
+  { bed: 'cave', scene: 'p1.frame', keys: [[0, 0.2], [1.5, 0.05], [5, 0]] },
+  { bed: 'droneDark', scene: 'p1.cave', keys: [[0, 0], [3.3, 0], [4.05, 0.14], [5.0, 0.03], [6.3, 0.03], [6.95, 0.18], [8, 0.04]] },
+  { bed: 'steam', scene: 'p1.name', keys: [[0, 0], [0.7, 0.22], [3.6, 0.2], [5.0, 0.06], [5.6, 0]] },
   // ── 02: daylight, then the wood and the court, the stage, the bedroom at night ─────────
   { bed: 'wind', scene: 'p2.paper', keys: [[0, 0.05], [0.6, 0.22], [5, 0.2]] },
   { bed: 'wind', scene: 'p2.drawings', keys: [[0, 0.2], [6, 0.12]] },
