@@ -52,7 +52,8 @@ const CURVES: Curve[] = [
   { bed: 'droneWarm', scene: 'p4.panditaein', keys: [[0, 0.05], [1, 0.2], [4.5, 0.2], [6, 0.08], [8, 0.04]] },
   { bed: 'crowd', scene: 'p4.group', keys: [[0, 0.1], [0.5, 0.25], [2.4, 0.25], [4.4, 0.0]] },
   { bed: 'wind', scene: 'p4.group', keys: [[0, 0.05], [4.4, 0.18], [7, 0.15]] },
-  { bed: 'hum', scene: 'p4.shivi', keys: [[0, 0.05], [0.5, 0.18], [6, 0.12]] },
+  { bed: 'hum', scene: 'p4.shivi', keys: [[0, 0.05], [0.5, 0.18], [8.6, 0.12], [9.2, 0.04], [11.4, 0.02], [14.2, 0.16], [18, 0.1]] },
+  { bed: 'beat', scene: 'p4.shivi', keys: [[0, 0.0], [0.2, 0.35], [3.0, 0.3], [3.3, 0.0]] },
   { bed: 'wind', scene: 'p4.clearing', keys: [[0, 0.1], [1, 0.3], [5, 0.32]] },
   { bed: 'wind', scene: 'p4.push', keys: [[0, 0.3], [1.5, 0.3], [2, 0.6], [5, 0.0]] },
   // ── 05: the pit, the grey quiet, the city, the mountain, the summit ───────────────────

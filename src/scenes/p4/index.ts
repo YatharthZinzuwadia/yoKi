@@ -5,6 +5,7 @@ import { clearingSpecs, pushSpec } from './Clearing'
 import { crashSpec } from './Crash'
 import { groupSpecs } from './Group'
 import { panditaeinSpec } from './Panditaein'
+import { shiviSpec } from './Shivi'
 import { sukkiSpecs } from './Sukki'
 
-export const P4_SPECS: SceneSpec[] = [...sukkiSpecs, crashSpec, panditaeinSpec, ...groupSpecs, ...clearingSpecs(sceneRange('p4.push')), pushSpec()]
+export const P4_SPECS: SceneSpec[] = [...sukkiSpecs, crashSpec, panditaeinSpec, ...groupSpecs, shiviSpec, ...clearingSpecs(sceneRange('p4.push')), pushSpec()]

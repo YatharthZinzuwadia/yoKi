@@ -243,12 +243,40 @@ export const STATEMENTS: Statement[] = [
     to: 6.9,
     text: "Some of them left me. Some of them, I left. I’d do it again.",
   },
+  // Shivi: her words that never reach us (empty subtitles), the statement, the reassurance, the note
   {
     scene: "p4.shivi",
-    from: 3.6,
-    to: 5.4,
+    from: 3.7,
+    to: 4.3,
+    text: "…",
+    quote: true,
+  },
+  {
+    scene: "p4.shivi",
+    from: 4.5,
+    to: 5.2,
+    text: "…",
+    quote: true,
+  },
+  {
+    scene: "p4.shivi",
+    from: 6.0,
+    to: 7.2,
+    text: "She stayed through everything. She could never reach where I was.",
+  },
+  {
+    scene: "p4.shivi",
+    from: 14.6,
+    to: 15.8,
     text: "You’re not a bad person. You’re just misunderstood.",
     quote: true,
+  },
+  {
+    scene: "p4.shivi",
+    from: 16.5,
+    to: 17.5,
+    text: "I loved her. My pride loved me more.",
+    at: "right",
   },
   // 05 THE THRONE
   {

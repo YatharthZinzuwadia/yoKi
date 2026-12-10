@@ -60,7 +60,7 @@ export const SCENES: SceneDef[] = [
   { id: 'p4.crash', phase: 4, title: 'The crash', length: 6, source: 'MEMORY' },
   { id: 'p4.panditaein', phase: 4, title: 'Panditaein · the long parallel', length: 8, source: 'RECONSTRUCTION' },
   { id: 'p4.group', phase: 4, title: 'The group · Kshitij', length: 7, source: 'COMPOSITE' },
-  { id: 'p4.shivi', phase: 4, title: 'Shivi · the bite', length: 6, source: 'RECONSTRUCTION' },
+  { id: 'p4.shivi', phase: 4, title: 'Shivi · the bite, and the leaving', length: 18, source: 'RECONSTRUCTION' },
   { id: 'p4.clearing', phase: 4, title: 'The clearing', length: 5, source: 'SYMBOLIC' },
   { id: 'p4.push', phase: 4, title: 'The push', length: 5, source: 'SYMBOLIC' },
 

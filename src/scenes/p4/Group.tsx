@@ -5,20 +5,15 @@
 // water tank and comes out onto an empty circle of chairs, one still rocking, a dead speaker.
 // "Some of them left me. Some of them, I left. I'd do it again."
 //
-// 04.6 — Shivi · the bite (now). Crimson and black: a small room lit by a red neon sign through
-// the window. Her silhouette against the neon, hair to the shoulders, nails; she leans in and
-// bites our left shoulder — the camera turns to look and the bite mark ignites in the corner
-// sigil. Later, the same bed, she turned to the wall: "You're not a bad person. You're just
-// misunderstood." Under the door, a line of sunlight. We walk toward it.
+// (04.6, Shivi, lives in Shivi.tsx since 2026-12-11.)
 //
 // HOW: friends are live posed bodies (few); each has a "leave" time after which it is hidden,
 // so the circle empties as u grows (and refills if you scroll back).
 // v2 motion: every friend is an Animator sitting on a seated mocap clip with a real laugh layered
 // over the upper body (four different CMU laughs, offset in time and mirrored, so nobody moves in
 // unison), all of them glancing at Kshitij; as the light turns they fall quiet (chin in hand,
-// eyes down). Shivi breathes, leans in on springs and holds our eyes before the bite.
+// eyes down).
 
-import { Text } from '@react-three/drei'
 import { useMemo } from 'react'
 import { BoxGeometry, CatmullRomCurve3, Color, Group, Mesh, SphereGeometry, Vector3 } from 'three'
 import { audio } from '../../audio/engine'
@@ -35,8 +30,7 @@ import { painted } from '../../gl/materials/painted'
 import { makeDust } from '../../gl/parts/Dust'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
-import { FONT, glow, hemi, light, O4, silhouette, skyMaterial, within } from '../kit'
-import { P } from '../poses'
+import { glow, hemi, light, O4, skyMaterial, within } from '../kit'
 
 // ── 04.5 the terrace ────────────────────────────────────────────────────────────────────
 const OG = new Vector3(O4.x, 0, O4.z - 1000)
@@ -182,88 +176,7 @@ function Terrace({ range: r }: { range: SceneRange }) {
   )
 }
 
-// ── 04.6 Shivi ──────────────────────────────────────────────────────────────────────────
-const OH = new Vector3(O4.x, 0, O4.z - 1200)
-
-function Shivi({ range: r }: { range: SceneRange }) {
-  const body = useFigureSource()
-  const her = useMemo(() => buildFigure(body, { material: silhouette('#0b0b0b', [1, 0.18, 0.3, 1.2]), top: silhouette('#050505', [1, 0.18, 0.3, 1.2]), scale: 0.96, hair: 'bob', dress: 'short' }), [body])
-  const shivi = useMemo(() => new Animator(her, { seed: 51, softness: 1.25, breath: 1.4 }), [her])
-  const wall = useMemo(() => painted({ color: '#2a0a12', roughness: 0.9 }), [])
-  const sheet = useMemo(() => painted({ color: '#3a1018', roughness: 0.95 }), [])
-  const trig = useMemo(() => makeTriggers(), [])
-  const tmp = useMemo(() => ({ at: new Vector3(), face: new Vector3() }), [])
-
-  useSceneFrame(r, (u) => {
-    const p = trig.step(u)
-    hemi([0.04, 0.005, 0.01], [0.01, 0.0, 0.004])
-    // the neon through the window (buzzing), and a low red bounce
-    const buzz = 0.85 + 0.15 * Math.sin(u * 60) * Math.sin(u * 7)
-    light(OH.x + 1.6, 1.8, OH.z - 2.4, 6, '#ff2e4d', 4.5 * buzz)
-    light(OH.x - 1, 0.6, OH.z - 1, 3, '#b0002a', 1.2)
-    // she sits on the bed, leans in (the bite), then lies turned toward the wall
-    const leaning = smoothstep(1.4, 2.2, u) * (1 - smoothstep(2.9, 3.3, u))
-    const lying = smoothstep(3.3, 3.8, u)
-    const sit = { ...P.sitChair, neck_01: [0.3, 0.8, 0.5] as const, spine_03: [0.15, 1, 0.3 * leaning] as const }
-    // she holds our eyes until the bite; lying down is a different body: snap the springs
-    shivi.lookAt = view.camera ? view.camera.position : null
-    shivi.lookWeight = 1 - smoothstep(2.1, 2.3, u)
-    if (trig.crossed(p, u, 3.55)) shivi.snap()
-    shivi.setPose(lying > 0.5 ? P.curled : sit)
-    shivi.update(film.dt, tmp.at.set(OH.x + 0.2 - leaning * 0.35, 0.5, OH.z - 1.4 + leaning * 0.5), tmp.face.set(lying > 0.5 ? 1 : -0.6, 0, lying > 0.5 ? 0 : 1))
-    if (lying > 0.5) {
-      her.root.rotation.z = Math.PI / 2
-      her.root.position.y = 0.72
-    } else her.root.rotation.z = 0
-    // the bite: a jolt and a red flash on the left
-    const bite = smoothstep(2.25, 2.35, u) * (1 - smoothstep(2.4, 2.9, u))
-    fx.blood += bite * 0.4
-    fx.shake += bite * 0.01
-    if (trig.crossed(p, u, 2.3)) audio.cue('breath', { gain: 0.5, rate: 1.3 })
-    // the sun under the door at the end
-    const sunK = smoothstep(4.8, 6, u)
-    if (sunK > 0) light(OH.x - 1.7, 0.2, OH.z + 0.2, 3, '#fff1c8', 4 * sunK)
-    fx.flash += smoothstep(5.6, 6, u) * 0.9 * within(u, r.length)
-  })
-
-  return (
-    <SceneRoot range={r}>
-      <mesh position={[OH.x, 0, OH.z - 1]} rotation-x={-Math.PI / 2} material={wall}>
-        <planeGeometry args={[5, 5]} />
-      </mesh>
-      <mesh position={[OH.x, 1.5, OH.z - 3]} material={wall}>
-        <planeGeometry args={[5, 3]} />
-      </mesh>
-      <mesh position={[OH.x + 2.2, 1.5, OH.z - 1]} rotation-y={-Math.PI / 2} material={wall}>
-        <planeGeometry args={[5, 3]} />
-      </mesh>
-      <mesh position={[OH.x - 2.2, 1.5, OH.z - 1]} rotation-y={Math.PI / 2} material={wall}>
-        <planeGeometry args={[5, 3]} />
-      </mesh>
-      {/* the window with the neon sign beyond it */}
-      <mesh position={[OH.x + 1.6, 1.7, OH.z - 2.97]} material={glow('#ff2e4d', 0.35)}>
-        <planeGeometry args={[1.2, 1.1]} />
-      </mesh>
-      <Text font={FONT.serifItalic} fontSize={0.22} color="#ff4d6a" position={[OH.x + 1.6, 1.75, OH.z - 2.95]} anchorX="center" anchorY="middle">
-        {'open late'}
-      </Text>
-      <mesh position={[OH.x + 0.1, 0.25, OH.z - 1.5]} material={sheet}>
-        <boxGeometry args={[1.5, 0.5, 2]} />
-      </mesh>
-      {/* the door, and the line of sun under it */}
-      <mesh position={[OH.x - 2.18, 1.05, OH.z + 0.2]} rotation-y={Math.PI / 2} material={painted({ color: '#140508', roughness: 0.6 })}>
-        <boxGeometry args={[0.9, 2.1, 0.05]} />
-      </mesh>
-      <mesh position={[OH.x - 2.15, 0.015, OH.z + 0.2]} rotation-y={Math.PI / 2} material={glow('#fff1c8')}>
-        <boxGeometry args={[0.9, 0.02, 0.03]} />
-      </mesh>
-      <primitive object={her.root} />
-    </SceneRoot>
-  )
-}
-
 const vg = (x: number, y: number, z: number) => [OG.x + x, y, OG.z + z] as const
-const vh = (x: number, y: number, z: number) => [OH.x + x, y, OH.z + z] as const
 
 export const groupSpecs: SceneSpec[] = [
   {
@@ -286,23 +199,6 @@ export const groupSpecs: SceneSpec[] = [
     ],
     fog: { color: '#0a0c10', near: 8, far: 40 },
   },
-  {
-    id: 'p4.shivi',
-    Component: Shivi,
-    camera: [
-      { u: 0, pos: vh(-1.2, 1.5, 0.8), at: vh(0.3, 1.0, -1.6), fov: 54, cut: true },
-      { u: 1.8, pos: vh(-0.6, 1.35, -0.4), at: vh(0.2, 1.0, -1.4), fov: 50 },
-      // the bite: the camera turns down and left to look at its own shoulder
-      { u: 2.35, pos: vh(-0.6, 1.35, -0.4), at: vh(-1.6, 0.9, -0.2), fov: 50, tension: 0.6 },
-      { u: 3.4, pos: vh(-0.8, 1.2, -0.2), at: vh(0.3, 0.7, -1.5), fov: 50 },
-      { u: 5.0, pos: vh(-1.0, 1.3, -0.2), at: vh(-2.0, 0.2, 0.2), fov: 54 },
-      { u: 6, pos: vh(-1.6, 1.4, 0.1), at: vh(-2.2, 0.3, 0.2), fov: 50 },
-    ],
-    look: [
-      { u: 0, veilBlack: 0.9, exposure: 0.35, saturation: 1.25, contrast: 1.18, tint: [1.12, 0.86, 0.9], paint: 0.5, ink: 0.4, bloom: 1.3, vignette: 0.6, grain: 0.45, paper: 0.1, bloodLeft: 0.35 },
-      { u: 0.5, veilBlack: 0 },
-    ],
-    fog: { color: '#12040a', near: 3, far: 14 },
-  },
+
 ]
 

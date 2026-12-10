@@ -759,6 +759,29 @@ export function splat(seed = 1) {
   for (let i = 0; i < out.length; i++) out[i] *= Math.exp(-(i / SR) * 30) * (1 + 0.6 * Math.sin(i * 0.02))
   return normalize(out, 0.6)
 }
+/** A tattoo machine: a coil motor buzzing at ~120 Hz, rough and close, with its little rattle. */
+export function tattoo(sec = 1.6) {
+  const out = buf(sec), r = rng(2100)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    // pulse train from the armature (rich harmonics), plus rattle noise riding each stroke
+    const ph = (t * 118) % 1
+    const stroke = ph < 0.18 ? 1 : -0.25
+    out[i] = (stroke * 0.7 + (r() - 0.5) * 0.5 * (ph < 0.3 ? 1 : 0.2)) * Math.min(1, t * 30) * Math.min(1, (sec - t) * 30)
+  }
+  lowpass(out, 4200)
+  return normalize(out, 0.5)
+}
+/** An Indian ringback tone, ringing out: two 400 Hz bursts, then a gap. */
+export function ringout(sec = 3) {
+  const out = buf(sec)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, c = t % 2
+    const on = c < 0.4 || (c > 0.6 && c < 1.0) ? 1 : 0
+    out[i] = Math.sin(2 * Math.PI * 400 * t) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 25 * t)) * on
+  }
+  return normalize(out, 0.3)
+}
 /** A television in the next corner of the room: a thin looping tune and chatter through a 3-inch speaker. */
 export function bedTv() {
   const sec = 9.6, out = buf(sec), r = rng(1900)

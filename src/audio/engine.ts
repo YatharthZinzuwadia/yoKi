@@ -103,6 +103,9 @@ const ONE_SHOTS = {
   whistle: () => S.whistle(),
   splat0: () => S.splat(1),
   splat1: () => S.splat(2),
+  // Chapter 04 — Shivi
+  tattoo: () => S.tattoo(),
+  ringout: () => S.ringout(),
 }
 export type Cue = keyof typeof ONE_SHOTS
 
