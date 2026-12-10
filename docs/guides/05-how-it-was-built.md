@@ -267,3 +267,22 @@ sight from the eye to the far point, about 45 cm out, so on screen they meet. It
 **The graphite drawings** (`tools/portraits`). The cast are photographed on green in the lab, then a
 script lays tone down as pencil: noise smeared along three directions, each joining in only where the
 tone is dark enough, plus redrawn contours, paper tooth, and a fade to unfinished at the edges.
+
+## Chapter 03: the street, the turf war, the ward (2026-12-11)
+
+**A set from parts** (`src/gl/parts/setkit.ts`). Builders put boxes, cylinders and bars into a set by
+material; `build()` merges each material's pieces into one mesh. A whole street is a few dozen draw calls.
+
+**Crowds of real people** (`src/scenes/crowd.ts`). A cast figure is posed once and baked into one plain
+mesh with its clothes as vertex colours (`bakeCast`). Hundreds of copies are then one instanced draw.
+The club's strobe shows a different baked pose on each flash, which reads as dancing.
+
+**One take, scripted by lists** (`src/scenes/p3/Fight.tsx`). Every person has waypoints (where they are
+at each u) and acts (which capture or pose). Running feet are locked to the distance covered, and blows
+are a list of [u, who] that kick a spring in the victim's neck and chest. All of it is a function of the
+scroll, so the fight plays backwards when you scroll up.
+
+**Faces through latex** (`src/gl/parts/membrane.ts`). Each face is a real cast head: its skin is posed on
+the CPU and drawn into a small grid of heights, like a tiny depth camera made in code. A fine patch of the
+wall is pushed out by that grid, with a soft stretched margin, and its UVs are cut from the wall's so the
+writing runs over the face without a seam.

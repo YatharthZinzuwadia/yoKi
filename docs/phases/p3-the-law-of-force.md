@@ -142,3 +142,25 @@
 - **Order:** free to reorder for flow (for example, calls before the club), as long as the chapter still ends in the ward.
 - **Text** per `11-voice.md`; **sound pass** per beat.
 
+
+## As built (2026-12-11)
+
+- **Street:** a real Ahmedabad pol at night from the street kit (`gl/parts/street.ts`): shopfronts with
+  Gujarati boards and shutters, flats with grilles and washing, wires, bikes, a chai cart. Men turn as we
+  pass. Our shadow walks three storeys tall on the wall. At the shrine (a sindoor murti with silver eyes)
+  our fingertip touches the diya by forced perspective; the red thread on our neck swings.
+- **Ballers Club:** 150 baked dancers in four strobe poses (one pose per flash), five live ones in front,
+  six beams through haze, the neon sign, the mic in our hand.
+- **The calls:** 3 a.m. stairwell with phones buzzing on the steps and the one in our hand; the friend on
+  the bathroom floor and our hand on his back, riding his breath; the man in the doorway with his hand up
+  over the old one until we step between; two groups squared up in a parking lot under one lamp.
+- **The turf war** (now 16 units, one take): the playground at dusk (words first, subtitled Gujarati and
+  Hindi; the shove; a stump pulled from the pitch; a belt; we hit the leader down), the run through the
+  sabzi mandi (crates over, tomatoes rolling and bursting, a bat through a hanging bulb, the belt catches
+  us, we hit back), the parking lot (the man in white, blood hanging in the light, his head into the
+  shutter, the raised fist that opens and shakes, the ring of phones), then the police (siren, jeep,
+  red and blue, everyone scatters, a constable's hand on our collar, we twist free and run).
+- **The ward:** the room is real (tiled dado, steel bed, drip stand, blister packs, a chair, the nurse in
+  the door window). The walls turn to latex and the faces of his people press through them (mother,
+  father, Shivi, a rival, a friend, the panditaein, and finally his own, biggest). His shadow stands up
+  off the floor and reaches for his throat; his hand closes on its wrist. Then the seam of light.
