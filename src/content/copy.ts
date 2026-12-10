@@ -167,7 +167,7 @@ export const STATEMENTS: Statement[] = [
     text: "You’re not a bad person. You’re just misunderstood.",
     quote: true,
   },
-  // 05 THE QUIET THRONE
+  // 05 THE THRONE
   {
     scene: "p5.landing",
     from: 2.2,
@@ -187,6 +187,12 @@ export const STATEMENTS: Statement[] = [
     from: 4.0,
     to: 5.8,
     text: "Nothing was taken from me. I let go of it, one hand at a time.",
+  },
+  {
+    scene: "p5.hunger",
+    from: 2.0,
+    to: 3.9,
+    text: "Money was the third voice in every argument. Now it answers to me.",
   },
   {
     scene: "p5.climb",

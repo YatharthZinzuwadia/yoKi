@@ -11,7 +11,7 @@ export const AGE_SPANS: { scene: string; from: number; to: number; label: string
   { scene: 'p1.name', from: 14, to: 15, label: 'age 14 · the name' },
 ]
 /** The ruler's scale for each phase. */
-export const AGE_SCALE: Record<number, [number, number]> = { 1: [0, 15], 2: [8, 22], 3: [17, 24], 4: [18, 29], 5: [29, 29] }
+export const AGE_SCALE: Record<number, [number, number]> = { 1: [0, 15], 2: [8, 22], 3: [17, 24], 4: [18, 29], 5: [24, 30] }
 
 // ── margin notes (handwritten, first person; project-authored, not quotes) ───
 export interface MarginNote {

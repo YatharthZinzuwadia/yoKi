@@ -64,11 +64,13 @@ export const SCENES: SceneDef[] = [
   { id: 'p4.clearing', phase: 4, title: 'The clearing', length: 5, source: 'SYMBOLIC' },
   { id: 'p4.push', phase: 4, title: 'The push', length: 5, source: 'SYMBOLIC' },
 
-  // ── 05 THE QUIET THRONE ──────────────────────────────────────
+  // ── 05 THE THRONE ────────────────────────────────────────────
   { id: 'p5.madness', phase: 5, title: 'The pit', length: 7, source: 'SYMBOLIC' },
   { id: 'p5.landing', phase: 5, title: 'The landing', length: 4, source: 'SYMBOLIC' },
   { id: 'p5.carry', phase: 5, title: 'What is worth carrying', length: 4, source: 'SYMBOLIC' },
   { id: 'p5.cut', phase: 5, title: 'The cut', length: 6, source: 'SYMBOLIC' },
+  // the hunger (creator, 2026-12-09): work, money and power as wants, not apologies
+  { id: 'p5.hunger', phase: 5, title: 'The hunger', length: 5, source: 'COMPOSITE' },
   { id: 'p5.climb', phase: 5, title: 'The climb through the discarded', length: 9, source: 'SYMBOLIC' },
   { id: 'p5.summit', phase: 5, title: 'The throne', length: 9, source: 'SYMBOLIC' },
 ]

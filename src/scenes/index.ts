@@ -8,8 +8,12 @@ import { LinearTrack, Track, type Key } from '../engine/track'
 import { makePlaceholder } from './Placeholder'
 import type { SceneSpec } from './types'
 import { P1_SPECS } from './p1'
+import { P2_SPECS } from './p2'
+import { P3_SPECS } from './p3'
+import { P4_SPECS } from './p4'
+import { P5_SPECS } from './p5'
 
-const BUILT: SceneSpec[] = [...P1_SPECS]
+const BUILT: SceneSpec[] = [...P1_SPECS, ...P2_SPECS, ...P3_SPECS, ...P4_SPECS, ...P5_SPECS]
 
 const byId = new Map(BUILT.map((s) => [s.id, s]))
 
@@ -44,6 +48,11 @@ export const lookTrack = (() => {
       state = { ...state, ...partial } as Look
       keys.push({ t: range.start + u, v: flattenLook(state) })
     }
+    // hold the scene's last look until its end: otherwise the track would interpolate from the
+    // last key all the way to the NEXT scene's first key (a scene opening on a black veil would
+    // slowly darken the whole scene before it)
+    const lastU = ls[ls.length - 1].u
+    if (lastU < range.end - range.start - 0.02) keys.push({ t: range.end - 0.01, v: flattenLook(state) })
   }
   return new LinearTrack(keys)
 })()
