@@ -134,6 +134,11 @@ export const WHO = {
   dharmesh: { skin: 'skin_man2', hair: ['short02', '#140e0a'], wear: suit('male_casualsuit02', '#b8b0a4', '#1c1c20') },
   man_shirt: { skin: 'skin_man2', hair: ['short01', '#100c0a'], brow: 'eyebrow006', wear: suit('male_casualsuit01', '#e4e0d8', '#2c2e36') },
   man_jacket: { skin: 'skin_man', hair: ['short04', '#100c0a'], wear: suit('male_casualsuit05', '#4c4a3c', '#34465c') },
+  // the street: friends, rivals, a constable, a vegetable seller
+  lad: { skin: 'skin_man', hair: ['short02', '#140e0a'], brow: 'eyebrow006', wear: suit('male_casualsuit04', '#a8483a', '#2c3444') },
+  brute: { skin: 'skin_man2', hair: ['short01', '#0e0b09'], wear: suit('male_casualsuit02', '#2c2a2c', '#3a3c44') },
+  cop: { skin: 'skin_man2', hair: ['short01', '#1a1613'], brow: 'eyebrow006', wear: suit('male_casualsuit01', '#b08a50', '#a07c48') },
+  vendor: { skin: 'skin_oldman', hair: ['short04', '#6a625a'], wear: { top: plain('#b8c0b0'), bottom: plain('#c8c2b0') } },
   kshitij: { skin: 'skin_man', hair: ['afro01', '#150f0b'], brow: 'eyebrow006', wear: suit('male_casualsuit04', '#8a9a3c', '#3a4658') },
   sukki: { skin: 'skin_woman', hair: ['long01', '#140d0a'], brow: 'eyebrow009', lash: 'eyelashes02', wear: { top: plain('#8a7a68'), bottom: plain('#16161a', 0.7) } },
   panditaein: { skin: 'skin_woman', hair: ['bob02', '#20130d'], brow: 'eyebrow009', lash: 'eyelashes02', wear: { top: plain('#e8b8a4') } },
@@ -162,7 +167,7 @@ const COMMON: Record<string, Dye> = {
 }
 /** Which shoe texture each person's `shoes` mesh uses (tools/cast/cast.json). */
 const SHOES: Partial<Record<string, string>> = {
-  yoki: 'shoes05', dharmesh: 'shoes06', man_shirt: 'shoes04', man_jacket: 'shoes02', kshitij: 'shoes05', sukki: 'shoes05', shivi: 'shoes03',
+  yoki: 'shoes05', dharmesh: 'shoes06', man_shirt: 'shoes04', man_jacket: 'shoes02', kshitij: 'shoes05', sukki: 'shoes05', lad: 'shoes05', brute: 'shoes06', cop: 'shoes04', shivi: 'shoes03',
 }
 
 const mats = new Map<string, PaintedMaterial>()

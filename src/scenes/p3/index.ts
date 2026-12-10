@@ -2,7 +2,8 @@
 import type { SceneSpec } from '../types'
 import { callsSpec } from './Calls'
 import { fightSpec } from './Fight'
-import { streetSpecs } from './Street'
+import { clubSpec } from './Club'
+import { streetSpec } from './Street'
 import { wardSpec } from './Ward'
 
-export const P3_SPECS: SceneSpec[] = [...streetSpecs, callsSpec, fightSpec, wardSpec]
+export const P3_SPECS: SceneSpec[] = [streetSpec, clubSpec, callsSpec, fightSpec, wardSpec]

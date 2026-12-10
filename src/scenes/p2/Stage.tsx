@@ -20,7 +20,7 @@
 
 import { useMemo } from 'react'
 import {
-  AdditiveBlending, BackSide, BoxGeometry, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion,
+  BackSide, BoxGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Group, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion,
   ShaderMaterial, SphereGeometry, TubeGeometry, Vector2, Vector3, type BufferGeometry, type Material, type Object3D,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -42,6 +42,7 @@ import { makeDust } from '../../gl/parts/Dust'
 import { FIG, mixFigure, type FigurePose } from '../../gl/parts/figure'
 import { canvasTex, glow, hemi, instanced, light, O2, useBaked, within, type Placement } from '../kit'
 import { NATARAJA, P as POSE } from '../poses'
+import { beamCone } from '../../gl/parts/beam'
 import { povPlace } from '../pov'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { CamKey, SceneSpec, V3 } from '../types'
@@ -149,20 +150,6 @@ function buildStudio() {
   })
   put(g, new PlaneGeometry(10.4, 2.6), new MeshBasicMaterial({ map: smudge, transparent: true, depthWrite: false, color: '#8fa4ac', opacity: 0.22 }), 0, 1.42, 0.004)
   return { g, pane, tube, woofers }
-}
-
-/** A light cone whose edges and foot fade out (no hard silhouette). */
-function beamCone(color: string, h: number, r: number) {
-  const geo = new ConeGeometry(r, h, 48, 1, true)
-  geo.translate(0, -h / 2, 0)
-  const m = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, toneMapped: false,
-    uniforms: { uColor: { value: new Color(color) }, uK: { value: 0 } },
-    vertexShader: /* glsl */ `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: /* glsl */ `uniform vec3 uColor; uniform float uK; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-      void main(){ float f = clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0); gl_FragColor = vec4(uColor * uK * f * f * f * smoothstep(0.02, 0.75, vUv.y) * (0.3 + 0.7 * vUv.y), 1.0); }`,
-  })
-  return new Mesh(geo, m)
 }
 
 /** The black box: boards, a brick wall, a truss with lamps, and the front rows' heads. */

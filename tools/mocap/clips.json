@@ -383,6 +383,93 @@
       "full": true,
       "speed": 0.85,
       "note": "contemporary: kick, spiral, jump, reach"
+    },
+    "strike": {
+      "src": "02_05.bvh",
+      "start": 1.5,
+      "end": 14.0,
+      "loop": true,
+      "note": "overhand punches and strikes: stick, stump, belt"
+    },
+    "sword": {
+      "src": "02_07.bvh",
+      "start": 1.0,
+      "end": 17.5,
+      "loop": true,
+      "note": "swordplay: swinging a stump or a stick, two ways"
+    },
+    "bat_swing": {
+      "src": "124_07.bvh",
+      "start": 2.2,
+      "end": 5.0,
+      "loop": false,
+      "note": "baseball swing: the cricket bat"
+    },
+    "hooks": {
+      "src": "113_13.bvh",
+      "start": 0.6,
+      "end": 8.4,
+      "loop": true,
+      "note": "wide street punches"
+    },
+    "kick": {
+      "src": "111_19.bvh",
+      "start": 5.0,
+      "end": 8.0,
+      "loop": false,
+      "note": "front kick"
+    },
+    "duck": {
+      "src": "77_09.bvh",
+      "start": 0.8,
+      "end": 4.4,
+      "loop": false,
+      "note": "ducks with the arms over the head"
+    },
+    "fall_back": {
+      "src": "90_17.bvh",
+      "start": 2.2,
+      "end": 5.4,
+      "loop": false,
+      "full": true,
+      "note": "feet go, lands on his back"
+    },
+    "fall_flat": {
+      "src": "90_18.bvh",
+      "start": 0.0,
+      "end": 3.0,
+      "loop": false,
+      "full": true,
+      "note": "legs taken, falls flat"
+    },
+    "getup_b": {
+      "src": "139_17.bvh",
+      "start": 0.6,
+      "end": 5.9,
+      "loop": false,
+      "full": true,
+      "note": "pushes himself up off the ground"
+    },
+    "kneel": {
+      "src": "23_03.bvh",
+      "start": 0.3,
+      "end": 5.0,
+      "loop": false,
+      "note": "kneels to comfort someone"
+    },
+    "run": {
+      "src": "16_35.bvh",
+      "start": 0.37,
+      "end": 1.17,
+      "loop": true,
+      "note": "run: the chase"
+    },
+    "run_fast": {
+      "src": "16_45.bvh",
+      "start": 0.36,
+      "end": 1.06,
+      "loop": true,
+      "note": "fast run: scattering from the police"
     }
   }
 }
