@@ -63,9 +63,32 @@ async function load(): Promise<Library> {
     for (let i = 0; i < l16.length; i++) lift[i] = l16[i] / 100
     const root = new Float32Array(r16.length)
     for (let i = 0; i < r16.length; i++) root[i] = r16[i] / 100
+    if (!HANGING.has(name)) levelHead(v, c.n)
     lib[name] = { name, n: c.n, fps: c.fps, dur: (c.n - 1) / c.fps, speed: c.speed, v, lift, root }
   }
   return lib
+}
+
+/** Clips where the bowed head IS the acting: left as captured. */
+const HANGING = new Set(['walk_sad', 'sit_hang', 'sit_chin', 'sit_ground', 'cry', 'sad', 'mope', 'push', 'fall_face', 'getup', 'sit_rise_b'])
+/**
+ * CMU's head markers read 15–40° too low (the capture's head joint is not level when the actor
+ * looks straight ahead). On a faceless shadow nobody saw it; on a face everyone stares at the
+ * floor. Pitch the whole clip's face up so its average gaze is just below the horizon.
+ */
+function levelHead(v: Float32Array, n: number) {
+  const o = (NCH - 1) * 3 // headFwd is the last channel
+  let up = 0
+  for (let f = 0; f < n; f++) up += Math.asin(Math.max(-1, Math.min(1, v[f * NCH * 3 + o + 1])))
+  const lift = -0.06 - up / n
+  if (lift <= 0) return
+  for (let f = 0; f < n; f++) {
+    const i = f * NCH * 3 + o
+    const h = Math.hypot(v[i], v[i + 2])
+    const p = Math.atan2(v[i + 1], h) + lift
+    const k = Math.cos(p) / Math.max(1e-4, h)
+    v[i] *= k; v[i + 2] *= k; v[i + 1] = Math.sin(p)
+  }
 }
 
 let promise: Promise<Library> | null = null

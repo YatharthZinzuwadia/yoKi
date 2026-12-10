@@ -29,3 +29,6 @@
 |---|---|---|
 | `public/motion/library.json` (43 clips: walks, idles, waits, talking, sitting, laughing, crying, dancing, boxing, getting up, throwing) | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH conversion by Bruce Hahne (cgspeed.com), via github.com/sfd158/cmu-mocap; converted to bone directions by `tools/mocap/bvh_to_clip.py`. The database was created with funding from NSF EIA-0196217. | Free for any use (CMU and B. Hahne place no restrictions; not resold as data) |
 | `.claude/skills/blender-web-pipeline` (agent skill, not shipped in the site) | github.com/freshtechbro/claudedesignskills @1da73fe | MIT |
+
+## The cast (public/models/cast, public/textures/cast)
+Bodies, clothes, hair, eyes and skin textures: MakeHuman system assets via MPFB2, CC0. Saris, kurtas, dresses, buns, nails and jewellery are made by `tools/cast/make_cast.py`.

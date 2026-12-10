@@ -183,8 +183,8 @@ export interface FigureOpts {
   top?: Material
   /** Trousers in this material: a shell over both legs to the ankle. */
   bottom?: Material
-  /** Material for the body and its garments (shadow/silhouette material). */
-  material: Material
+  /** Material for the body and its garments (shadow/silhouette). Omit to keep the GLB's own (cast.ts). */
+  material?: Material
 }
 
 export interface Figure {
@@ -202,12 +202,14 @@ export interface Figure {
 
 // scratch objects (posing is synchronous, so sharing is safe)
 const _a = new Vector3(), _b = new Vector3(), _d = new Vector3(), _q = new Quaternion(), _qw = new Quaternion(), _qp = new Quaternion()
-const _f = new Vector3(), _w = new Vector3(), _ax = new Vector3(), _c = new Vector3(), _qt = new Quaternion()
+const _f = new Vector3(), _w = new Vector3(), _ax = new Vector3(), _c = new Vector3(), _qt = new Quaternion(), _qc = new Quaternion()
 // one scratch flat pose for the FigurePose → MPose path of `pose()`
 const _m = mpose()
 
 /** Chain index → facing channel that twists that bone after it is aimed (pelvis, chest). */
 const TWIST_AFTER: Record<number, number> = { 0: CH.pelvisFwd, 3: CH.chestFwd }
+/** Chain index of an upper arm → its collarbone. */
+const CLAVICLE: Record<number, string> = { 5: 'clavicle_r', 8: 'clavicle_l' }
 /** The head is turned outright to its facing right after the neck is aimed (chain index 4). */
 const HEAD_AFTER = 4
 
@@ -225,7 +227,7 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
   scene.traverse((ob) => {
     if ((ob as SkinnedMesh).isSkinnedMesh) {
       const m = ob as SkinnedMesh
-      m.material = o.material
+      if (o.material) m.material = o.material
       // skinned bounds don't follow the pose; never cull (figures are few)
       m.frustumCulled = false
     }
@@ -247,7 +249,7 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
   const wp = (b: Object3D, out: Vector3) => b.getWorldPosition(out)
 
   // garments: a bone-aligned tapered tube (in the bone's local space, from joint to next joint)
-  const tube = (bone: Bone, next: Bone, r0: number, r1: number, extra = 1, mat: Material = o.material) => {
+  const tube = (bone: Bone, next: Bone, r0: number, r1: number, extra = 1, mat: Material = o.material!) => {
     const len = next.position.length() * extra
     const g = new CylinderGeometry(r1, r0, len, 14, 1, true)
     // cylinder axis is +Y; move it so it starts at the joint, then turn it onto the bone
@@ -378,6 +380,15 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
           // a zero-length bone (or a zero direction) would give NaN rotations: skip it
           if (cur.lengthSq() > 1e-10) {
             cur.normalize()
+            // the collarbone takes part of every arm movement (shoulders drop with hanging arms
+            // and rise with raised ones); the arm then covers the rest
+            const clav = CLAVICLE[i] ? bones[CLAVICLE[i]] : undefined
+            if (clav) {
+              _q.setFromUnitVectors(cur, _d)
+              turnWorld(clav, _qc.identity().slerp(_q, 0.2))
+              wp(bone, _a)
+              cur.copy(wp(next, _b)).sub(_a).normalize()
+            }
             // shortest rotation from the current to the wanted direction, in world space
             turnWorld(bone, _q.setFromUnitVectors(cur, _d))
           }

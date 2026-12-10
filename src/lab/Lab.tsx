@@ -3,6 +3,7 @@
 //   /?lab=tex    — triplanar texture sets on spheres and boxes
 //   /?lab=pic    — the five cave paintings as flat textures on sandstone colour
 //   /?lab=fig    — whole-body figures in every named pose, side view, as black shadows
+//   /?lab=cast   — the clothed cast: &who=mother,father &clip=idle&t=1 &face=shout:1 &cam=face|full|back
 //   /?lab=sigil  — the sigil fully drawn, idle running (P1-03); freeze it with
 //                  &blink=0..1&twirlL=0..1&twirlR=0..1, light the kada with &sheen=0..1 (P1-15)
 // Used by tools/qa (screenshots) and by you, to see one thing at a time.
@@ -15,17 +16,20 @@ import { MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three'
 import { sceneLights } from '../engine/fx'
 import { mixPose, newPose, POSES, useArm, type ArmAge } from '../gl/parts/arm'
 import { buildFigure, FIG, useFigureSource, walk } from '../gl/parts/figure'
+import { useCastBuilder, WHO as CAST, type CastFigure, type CastName, type Expression } from '../gl/parts/cast'
 import { PICTOGRAPHS, pictographTexture } from '../gl/parts/pictographs'
 import { painted, triSet, sharedUniforms } from '../gl/materials/painted'
 import { Animator } from '../gl/motion/animator'
 import { clip, sampleClip, sampleLift, useMotionLibrary } from '../gl/motion/clips'
 
+const Q = new URLSearchParams(location.search)
+
 function Lights() {
   const camera = useThree((s) => s.camera)
   useFrame(() => {
-    sceneLights.reset()
-    sceneLights.push(0.8, 1.0, 0.2, 6, 1, 0.9, 0.78, 5)
-    sceneLights.push(-1.2, 0.2, -0.8, 6, 0.6, 0.7, 0.9, 2)
+    if (Q.get('lab') !== 'cast') sceneLights.reset()
+    if (Q.get('lab') !== 'cast') sceneLights.push(0.8, 1.0, 0.2, 6, 1, 0.9, 0.78, 5)
+    if (Q.get('lab') !== 'cast') sceneLights.push(-1.2, 0.2, -0.8, 6, 0.6, 0.7, 0.9, 2)
     const m = camera.matrixWorldInverse
     sceneLights.select(camera.position.x, camera.position.y, camera.position.z)
     for (let i = 0; i < sceneLights.count; i++) {
@@ -41,7 +45,6 @@ function Lights() {
 // One arm at a time, placed as in the film: camera at the origin looking down −Z, the
 // shoulder just below/behind the camera on the right, the hand out in front.
 //   /?lab=arm&age=teen&pose=write&sleeve=1   (sleeve=1 adds the hoodie sleeve)
-const Q = new URLSearchParams(location.search)
 const AGE = (Q.get('age') ?? 'adult') as ArmAge
 const POSE = (Q.get('pose') ?? 'point') as keyof typeof POSES
 
@@ -153,6 +156,52 @@ function MoBench() {
   return <>{rows.flat().map((a, i) => <primitive key={i} object={a.fig.root} />)}</>
 }
 
+// The cast in a row under a warm key and a cool fill (see the header for the parameters).
+const CAST_NAMES = (Q.get('who') ?? Object.keys(CAST).join(',')).split(',') as CastName[]
+function CastBench() {
+  useMotionLibrary()
+  const make = useCastBuilder(CAST_NAMES)
+  const camera = useThree((s) => s.camera)
+  const people = useMemo(() => CAST_NAMES.map((n, i) => new Animator(make(n, { seed: i * 3 + 1 }), { seed: i })), [make])
+  const tmp = useMemo(() => ({ at: new Vector3(), face: new Vector3(), head: new Vector3() }), [])
+  useFrame((st, dt) => {
+    const cam = camera as PerspectiveCamera
+    const mode = Q.get('cam') ?? 'full'
+    const gap = mode === 'face' ? 0.42 : 1.0
+    const w = (CAST_NAMES.length - 1) * gap
+    const turn = Number(Q.get('turn') ?? 0.35)
+    const time = T ? Number(T) : st.clock.elapsedTime
+    people.forEach((a, i) => {
+      const c = clip(Q.get('clip') ?? 'idle')
+      sampleClip(c, time, a.target, true)
+      a.lift = sampleLift(c, time, true)
+      a.update(T ? 1 / 60 : dt, tmp.at.set(i * gap, 0, 0), tmp.face.set(Math.sin(turn), 0, Math.cos(turn) * (mode === 'back' ? -1 : 1)))
+      const f = a.fig as CastFigure
+      for (const e of (Q.get('face') ?? '').split(',').filter(Boolean)) f.face(e.split(':')[0] as Expression, Number(e.split(':')[1] ?? 1))
+    })
+    people[0].fig.bonePos('head', tmp.head)
+    const y = mode === 'face' ? tmp.head.y + 0.05 : 0.9
+    cam.fov = 24
+    cam.updateProjectionMatrix()
+    const d = mode === 'face' ? 0.75 + w * 1.5 : Math.max(5, w * 1.45)
+    cam.position.set(w / 2, y, d)
+    cam.lookAt(w / 2, y, 0)
+    sceneLights.reset()
+    sceneLights.push(w / 2 - 2.2, y + 1.5, 2.6, 14, 1, 0.86, 0.7, 11)
+    sceneLights.push(w / 2 + 3, y + 0.6, 0.5, 12, 0.5, 0.65, 1, 5)
+    sceneLights.push(w / 2, y + 1.4, -2.2, 10, 1, 0.75, 0.5, 7)
+  }, -20)
+  return (
+    <>
+      {people.map((a, i) => <primitive key={i} object={a.fig.root} />)}
+      <mesh rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[40, 40]} />
+        <meshStandardMaterial color="#3a3836" />
+      </mesh>
+    </>
+  )
+}
+
 // The five paintings side by side, unlit, on a sandstone colour, to judge what they say.
 function PicBench() {
   const camera = useThree((s) => s.camera)
@@ -208,7 +257,7 @@ export function Lab({ name }: { name: string }) {
       <color attach="background" args={[name === 'fig' || name === 'mo' ? '#e9dcc4' : name === 'pic' ? '#b49a7a' : '#18181c']} />
       <Lights />
       <Suspense fallback={null}>
-        {name === 'arm' ? <ArmBench /> : name === 'fig' ? <FigBench /> : name === 'mo' ? <MoBench /> : name === 'pic' ? <PicBench /> : <TexBench />}
+        {name === 'cast' ? <CastBench /> : name === 'arm' ? <ArmBench /> : name === 'fig' ? <FigBench /> : name === 'mo' ? <MoBench /> : name === 'pic' ? <PicBench /> : <TexBench />}
       </Suspense>
     </Canvas>
   )
