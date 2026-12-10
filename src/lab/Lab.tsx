@@ -187,7 +187,8 @@ function CastBench() {
     const y = mode === 'face' ? tmp.head.y + 0.05 : 0.9
     cam.fov = 24
     cam.updateProjectionMatrix()
-    const d = mode === 'face' ? 0.75 + w * 1.5 : Math.max(5, w * 1.45)
+    // &dist= steps back for a bust (the portraits in tools/portraits)
+    const d = Q.get('dist') ? Number(Q.get('dist')) : mode === 'face' ? 0.75 + w * 1.5 : Math.max(5, w * 1.45)
     cam.position.set(w / 2, y, d)
     cam.lookAt(w / 2, y, 0)
     sceneLights.reset()
@@ -198,10 +199,18 @@ function CastBench() {
   return (
     <>
       {people.map((a, i) => <primitive key={i} object={a.fig.root} />)}
-      <mesh rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color="#3a3836" />
-      </mesh>
+      {/* &key: a flat green ground instead of a floor, to cut the person out */}
+      {Q.has('key') ? (
+        <mesh position={[0, 0, -6]}>
+          <planeGeometry args={[60, 60]} />
+          <meshBasicMaterial color="#00ff00" toneMapped={false} />
+        </mesh>
+      ) : (
+        <mesh rotation-x={-Math.PI / 2}>
+          <planeGeometry args={[40, 40]} />
+          <meshStandardMaterial color="#3a3836" />
+        </mesh>
+      )}
     </>
   )
 }

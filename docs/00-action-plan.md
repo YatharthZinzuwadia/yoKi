@@ -75,6 +75,7 @@ The creator said (2026-10-12) recordings and photos come later. Until then every
 | 2026-12-09 | **Story change:** he is alone now (the latest relationship ended), hungry for work, success, money and power. **New finale:** a beaten, battered king on a throne above a gory pile of bodies that stand for abandoned relations; then he walks on. The story will keep changing; docs follow his latest word. Image generation is parked: placeholder/online images are fine, he will swap them. Chapter 01 fixes this session: text rewritten to a calm, poetic voice (`11-voice.md`); the sigil redrawn as a stoic profile (v2); the house's stick-figure shadows replaced by real posed bodies; the cave paintings redrawn to tell the new arc, ending on the throne. |
 | 2026-12-10 | **Chapter 01 opening replaced:** the cave goes. The chapter now opens on his real childhood: the **ghodiyu** (swinging cradle) before the TV, pampered first son in front, young orthodox parents fighting behind, a home of five with the grandparents, not told in order. Design in `phases/p1-the-name.md` §01.1, task **P1-21** in `phases/p1-polish.md`. The rest of Chapter 01 stays. Story updates for Chapters 02–05 are being collected chapter by chapter; docs first, then building. |
 | 2026-12-10 | **Story updates, Chapters 02–05 (creator):** 02: nothing cut; Chapter 01-level polish and a real **dance** sequence (he danced professionally; capture his own dance with FreeMoCap). 03: order is flexible; presentation, fluidity, depth and emotion matter; the fight grows into **turf wars** (belts, sticks, bats, stumps; playgrounds, sabzi mandis, parking lots; police). 04: **he left Shivi** (breakups, his psychosis, pressure, lost friends, pride; Dehradun video call; the tattoo), worthy details shown, the rest as metaphor. 05: a **land of bodies**, dark-fantasy war ambience, a war-hurt fur-mantled king on a morbid throne, much higher model quality, and an **end page with Replay and Autoplay**. Docs only; nothing built yet. |
+| 2026-12-11 | **P1-21 ghodiyu opening built. P2-01 dance sequence built** (studio, stage, class, cypher, ward). Next: P2-02, then Chapters 03 to 05 and the end page. |
 
 ## What Claude gathers or generates without asking
 
@@ -91,5 +92,3 @@ The creator said (2026-10-12) recordings and photos come later. Until then every
 - No visible hitch anywhere in the take at 60 fps on the RTX 5050. The iGPU is degraded but smooth.
 - Each phase holds at least one frame that would stand next to The Monolith Project or Artisans d'Idées.
 - Every scene still reads with sound off.
-
-| 2026-12-11 | **P1-21 ghodiyu opening built. P2-01 dance sequence built** (studio, stage, class, cypher, ward). Next: P2-02, then Chapters 03 to 05 and the end page. |
