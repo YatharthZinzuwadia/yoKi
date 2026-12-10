@@ -13,11 +13,16 @@
 //  • After posing, the figure is "grounded": the lowest of feet, toes and hips is moved to
 //    the floor, so a crouch or a slide down a wall stays on the ground by itself.
 //  • Garments (a sari skirt, a hair bun) are plain meshes parented to bones; they follow.
+//  • v2 (motion pass): poses are also flat arrays (`MPose`, gl/motion/channels.ts) so mocap
+//    clips, springs and blends work without allocating. Three FACING vectors (hips, chest,
+//    face) add the twist a direction cannot carry: after a bone is aimed it is turned about
+//    its own axis until its forward matches (hips/chest), or turned outright (head).
 
 import { useLoader } from '@react-three/fiber'
 import { Bone, CylinderGeometry, Group, Mesh, Object3D, Quaternion, SkinnedMesh, SphereGeometry, Vector3, type Material } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as skeletonClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { CH, CHANNELS, mpose, type MPose } from '../motion/channels'
 
 const URL_BODY = '/models/yoki-body.glb'
 
@@ -29,8 +34,9 @@ export const useFigureSource = () => useLoader(GLTFLoader, URL_BODY).scene
 
 type Dir = readonly [number, number, number]
 
-/** Every bone a pose can aim, in parent → child order (the order they are solved in). */
+/** Every bone a pose can aim, in parent → child order (the order they are solved in). Matches CHANNELS 0–16. */
 const CHAIN = [
+  ['pelvis', 'spine_01'],
   ['spine_01', 'spine_02'],
   ['spine_02', 'spine_03'],
   ['spine_03', 'neck_01'],
@@ -49,14 +55,31 @@ const CHAIN = [
   ['foot_l', 'ball_l'],
 ] as const
 export type AimBone = (typeof CHAIN)[number][0]
+/** The three facing channels (twist): hips, chest, face. */
+export type FacingKey = 'pelvisFwd' | 'chestFwd' | 'headFwd'
 
 /** A pose: wanted bone directions in the figure frame (+Y up, +Z facing, −X its right). Missing = rest. */
-export type FigurePose = Partial<Record<AimBone, Dir>>
+export type FigurePose = Partial<Record<AimBone | FacingKey, Dir>>
+
+/** Write a hand-made pose into a flat MPose (unset channels become NaN). */
+export function toMPose(p: FigurePose, out: MPose = mpose()): MPose {
+  for (let c = 0; c < CHANNELS.length; c++) {
+    const d = p[CHANNELS[c]]
+    const i = c * 3
+    if (!d) {
+      out[i] = out[i + 1] = out[i + 2] = NaN
+      continue
+    }
+    const l = Math.hypot(d[0], d[1], d[2]) || 1
+    out[i] = d[0] / l; out[i + 1] = d[1] / l; out[i + 2] = d[2] / l
+  }
+  return out
+}
 
 /** Mix two poses (direction lerp; normalised when applied). Bones missing in one side keep the other. */
 export function mixFigure(a: FigurePose, b: FigurePose, k: number): FigurePose {
   const out: FigurePose = {}
-  for (const [name] of CHAIN) {
+  for (const name of CHANNELS) {
     const da = a[name], db = b[name]
     if (da && db) out[name] = [da[0] + (db[0] - da[0]) * k, da[1] + (db[1] - da[1]) * k, da[2] + (db[2] - da[2]) * k]
     else out[name] = (k < 0.5 ? da : db) ?? da ?? db
@@ -168,12 +191,25 @@ export interface Figure {
   root: Group
   /** Apply a pose; `facing` is the world direction the figure faces (y ignored). */
   pose(p: FigurePose, at: Vector3, facing: Vector3): void
+  /**
+   * Apply a flat pose (mocap/animator). `lift` raises the grounded figure (a jump, a step up);
+   * `ground` false skips grounding (`at` is then the pelvis root position as authored).
+   */
+  poseM(m: MPose, at: Vector3, facing: Vector3, lift?: number, ground?: boolean): void
   /** World position of a bone (after `pose`). */
   bonePos(name: string, out: Vector3): Vector3
 }
 
 // scratch objects (posing is synchronous, so sharing is safe)
 const _a = new Vector3(), _b = new Vector3(), _d = new Vector3(), _q = new Quaternion(), _qw = new Quaternion(), _qp = new Quaternion()
+const _f = new Vector3(), _w = new Vector3(), _ax = new Vector3(), _c = new Vector3(), _qt = new Quaternion()
+// one scratch flat pose for the FigurePose → MPose path of `pose()`
+const _m = mpose()
+
+/** Chain index → facing channel that twists that bone after it is aimed (pelvis, chest). */
+const TWIST_AFTER: Record<number, number> = { 0: CH.pelvisFwd, 3: CH.chestFwd }
+/** The head is turned outright to its facing right after the neck is aimed (chain index 4). */
+const HEAD_AFTER = 4
 
 /** Clone the body into a poseable figure (see the header for how posing works). */
 export function buildFigure(src: Object3D, o: FigureOpts): Figure {
@@ -287,6 +323,30 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
   root.updateMatrixWorld(true)
 
   const pairs = CHAIN.map(([a, b]) => [bones[a], bones[b]] as const)
+  // each twistable bone's "forward" in its own local space, measured at rest (root has no
+  // rotation yet and `inner` turned the body to face +Z, so world +Z is the figure's forward)
+  const restFwd = (b: Bone) => new Vector3(0, 0, 1).applyQuaternion(b.getWorldQuaternion(new Quaternion()).invert())
+  const fwdLocal = { pelvis: restFwd(bones.pelvis), chest: restFwd(bones.spine_03), head: restFwd(bones.head) }
+  const twistBone: Record<number, [Bone, Vector3]> = { 0: [bones.pelvis, fwdLocal.pelvis], 3: [bones.spine_03, fwdLocal.chest] }
+
+  /** Rotate `bone` by the world rotation `qWorld` (pre-multiplied), stored in parent space. */
+  const turnWorld = (bone: Bone, qWorld: Quaternion) => {
+    bone.getWorldQuaternion(_qp)
+    _qt.copy(qWorld).multiply(_qp)
+    bone.parent!.getWorldQuaternion(_qp)
+    bone.quaternion.copy(_qp.invert().multiply(_qt))
+    bone.updateMatrixWorld(true)
+  }
+
+  /** Read channel c of `m` into `out` (figure frame → world); false when unset. */
+  const want = (m: MPose, c: number, out: Vector3) => {
+    const i = c * 3
+    if (Number.isNaN(m[i])) return false
+    out.set(m[i], m[i + 1], m[i + 2])
+    if (out.lengthSq() < 1e-8) return false
+    out.normalize().applyQuaternion(_qw)
+    return true
+  }
   // ground contacts: whichever is lowest touches the floor (feet standing, hips sitting).
   // Each joint sits above the surface that really touches: ankle ~7.5 cm, toe joint
   // ~2.5 cm, the pelvis joint ~9 cm above the seat (metres, scaled with the figure).
@@ -295,10 +355,13 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
     [bones.foot_l, 0.075 * k], [bones.foot_r, 0.075 * k], [bones.ball_l, 0.025 * k], [bones.ball_r, 0.025 * k], [bones.pelvis, 0.09 * k],
   ]
 
-  return {
+  const fig: Figure = {
     root,
     bonePos: (name, out) => wp(bones[name], out),
     pose(p, at, facing) {
+      fig.poseM(toMPose(p, _m), at, facing)
+    },
+    poseM(m, at, facing, lift = 0, ground = true) {
       // 1. place the figure upright at `at`, turned to face `facing`
       root.position.copy(at)
       root.rotation.set(0, Math.atan2(facing.x, facing.z), 0)
@@ -307,35 +370,50 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
       root.getWorldQuaternion(_qw)
       // 2. aim each bone, parents first
       for (let i = 0; i < CHAIN.length; i++) {
-        const want = p[CHAIN[i][0]]
-        if (!want) continue
         const [bone, next] = pairs[i]
-        wp(bone, _a)
-        wp(next, _b)
-        const cur = _b.sub(_a)
-        // a zero-length bone (or a zero direction) would give NaN rotations: skip it
-        if (cur.lengthSq() < 1e-10) continue
-        cur.normalize()
-        _d.set(want[0], want[1], want[2])
-        if (_d.lengthSq() < 1e-8) continue
-        _d.normalize().applyQuaternion(_qw)
-        // shortest rotation from the current to the wanted direction, applied in world space…
-        _q.setFromUnitVectors(cur, _d)
-        bone.getWorldQuaternion(_qp)
-        _q.multiply(_qp)
-        // …then expressed in the parent's space (q_local = q_parent⁻¹ · q_world)
-        bone.parent!.getWorldQuaternion(_qp)
-        bone.quaternion.copy(_qp.invert().multiply(_q))
-        bone.updateMatrixWorld(true)
+        if (want(m, i, _d)) {
+          wp(bone, _a)
+          wp(next, _b)
+          const cur = _b.sub(_a)
+          // a zero-length bone (or a zero direction) would give NaN rotations: skip it
+          if (cur.lengthSq() > 1e-10) {
+            cur.normalize()
+            // shortest rotation from the current to the wanted direction, in world space
+            turnWorld(bone, _q.setFromUnitVectors(cur, _d))
+          }
+        }
+        // 2b. twist the hips / chest about their own axis until their forward matches
+        const tc = TWIST_AFTER[i]
+        if (tc !== undefined && want(m, tc, _w)) {
+          const [tb, local] = twistBone[i]
+          wp(pairs[i][1], _b)
+          _ax.copy(_b.sub(wp(tb, _a))).normalize()
+          _f.copy(local).applyQuaternion(tb.getWorldQuaternion(_qp))
+          // project both forwards onto the plane across the bone; the signed angle between them
+          _f.addScaledVector(_ax, -_f.dot(_ax))
+          _w.addScaledVector(_ax, -_w.dot(_ax))
+          if (_f.lengthSq() > 0.04 && _w.lengthSq() > 0.04) {
+            const ang = Math.atan2(_c.crossVectors(_f, _w).dot(_ax), _f.dot(_w))
+            turnWorld(tb, _q.setFromAxisAngle(_ax, ang))
+          }
+        }
+        // 2c. after the neck: turn the head so the face looks along headFwd (yaw and nod)
+        if (i === HEAD_AFTER && want(m, CH.headFwd, _w)) {
+          _f.copy(fwdLocal.head).applyQuaternion(bones.head.getWorldQuaternion(_qp)).normalize()
+          turnWorld(bones.head, _q.setFromUnitVectors(_f, _w))
+        }
       }
-      // 3. ground: lift or drop the whole figure so its lowest contact touches y = at.y
-      let low = Infinity
-      for (const [c, off] of contacts) {
-        wp(c, _a)
-        low = Math.min(low, _a.y - off)
-      }
-      root.position.y += at.y - low
+      // 3. ground: lift or drop the whole figure so its lowest contact touches y = at.y (+ lift)
+      if (ground) {
+        let low = Infinity
+        for (const [c, off] of contacts) {
+          wp(c, _a)
+          low = Math.min(low, _a.y - off)
+        }
+        root.position.y += at.y + lift - low
+      } else root.position.y += lift
       root.updateMatrixWorld(true)
     },
   }
+  return fig
 }

@@ -17,3 +17,6 @@ tools/qa/out/
 tools/blender/out/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Python bytecode
+__pycache__/

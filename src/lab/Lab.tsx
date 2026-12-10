@@ -13,6 +13,8 @@ import { mixPose, newPose, POSES, useArm, type ArmAge } from '../gl/parts/arm'
 import { buildFigure, FIG, useFigureSource, walk } from '../gl/parts/figure'
 import { PICTOGRAPHS, pictographTexture } from '../gl/parts/pictographs'
 import { painted, triSet, sharedUniforms } from '../gl/materials/painted'
+import { Animator } from '../gl/motion/animator'
+import { clip, sampleClip, sampleLift, useMotionLibrary } from '../gl/motion/clips'
 
 function Lights() {
   const camera = useThree((s) => s.camera)
@@ -110,6 +112,43 @@ function FigBench() {
   return <>{figs.map((f, i) => <primitive key={i} object={f.root} />)}</>
 }
 
+// Mocap clips on our body (v2 motion pass): one figure per clip in a row, seen from the front
+// (top row) and from the side (bottom row) as flat black shapes.
+//   /?lab=mo&clips=walk,idle,dance_a&t=1.5    t = clip seconds (omit to play live)
+//   &soft=1 runs the animator (springs, breath, drift); without it the raw clip is shown.
+const CLIPS = (Q.get('clips') ?? 'walk,idle,dance_a,box_guard,sit_rise,laugh_b').split(',')
+const T = Q.get('t')
+function MoBench() {
+  useMotionLibrary()
+  const src = useFigureSource()
+  const camera = useThree((s) => s.camera)
+  const rows = useMemo(() => {
+    const material = new MeshBasicMaterial({ color: '#000000' })
+    return [0, 1].map(() => CLIPS.map((_, i) => new Animator(buildFigure(src, { material }), { seed: i, softness: Q.get('soft') ? 1 : 0, breath: Q.get('soft') ? 1 : 0, alive: Q.get('soft') ? 1 : 0 })))
+  }, [src])
+  const tmp = useMemo(() => ({ at: new Vector3(), face: new Vector3() }), [])
+  useFrame((st, dt) => {
+    const cam = camera as PerspectiveCamera
+    cam.fov = 6
+    cam.far = 400
+    cam.updateProjectionMatrix()
+    const w = (CLIPS.length - 1) * 1.6
+    cam.position.set(w / 2, 1.9, 60)
+    cam.lookAt(w / 2, 1.9, 0)
+    const time = T ? Number(T) : st.clock.elapsedTime
+    rows.forEach((row, r) =>
+      row.forEach((a, i) => {
+        const c = clip(CLIPS[i])
+        sampleClip(c, time, a.target, true)
+        a.lift = sampleLift(c, time, true)
+        // top row faces the camera; bottom row is turned to show its right side
+        a.update(T ? 1 / 60 : dt, tmp.at.set(i * 1.6, r === 0 ? 2.1 : 0, 0), r === 0 ? tmp.face.set(0, 0, 1) : tmp.face.set(-1, 0, 0))
+      }),
+    )
+  })
+  return <>{rows.flat().map((a, i) => <primitive key={i} object={a.fig.root} />)}</>
+}
+
 // The five paintings side by side, unlit, on a sandstone colour, to judge what they say.
 function PicBench() {
   const camera = useThree((s) => s.camera)
@@ -132,9 +171,11 @@ function PicBench() {
 export function Lab({ name }: { name: string }) {
   return (
     <Canvas className="stage" camera={{ fov: 55, position: [0, 0, 0], near: 0.01, far: 50 }} onCreated={({ camera }) => camera.lookAt(0, -0.05, -1)} gl={{ antialias: true }} flat>
-      <color attach="background" args={[name === 'fig' ? '#e9dcc4' : name === 'pic' ? '#b49a7a' : '#18181c']} />
+      <color attach="background" args={[name === 'fig' || name === 'mo' ? '#e9dcc4' : name === 'pic' ? '#b49a7a' : '#18181c']} />
       <Lights />
-      <Suspense fallback={null}>{name === 'arm' ? <ArmBench /> : name === 'fig' ? <FigBench /> : name === 'pic' ? <PicBench /> : <TexBench />}</Suspense>
+      <Suspense fallback={null}>
+        {name === 'arm' ? <ArmBench /> : name === 'fig' ? <FigBench /> : name === 'mo' ? <MoBench /> : name === 'pic' ? <PicBench /> : <TexBench />}
+      </Suspense>
     </Canvas>
   )
 }

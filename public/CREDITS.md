@@ -23,3 +23,9 @@
 | images/ref/sigil-b.webp | generated | CreativeML OpenRAIL++-M (SG161222/RealVisXL_V5.0) | sdxl seed 4102: portrait photograph of a proud Indian man aged 29 twirling his upturned handlebar moustache with his right hand, thick full beard, fair skin, black t-shirt, bla… | 2026-10-18 |
 | images/ref/sigil-c.webp | generated | CreativeML OpenRAIL++-M (SG161222/RealVisXL_V5.0) | sdxl seed 4103: editorial portrait, Gujarati man late twenties, rajwadi moustache curled upward at the tips, full beard, fair complexion, wearing black crew neck t-shirt, black… | 2026-10-18 |
 | images/ref/sigil-d.webp | generated | CreativeML OpenRAIL++-M (SG161222/RealVisXL_V5.0) | sdxl seed 4104: photo of a handsome Indian Gujarati man with a big royal handlebar moustache with upturned tips and a well groomed full black beard, twirling the moustache tip … | 2026-10-18 |
+
+## 2026-12-10 — motion capture (v2 motion pass)
+| Asset | Source | Licence |
+|---|---|---|
+| `public/motion/library.json` (43 clips: walks, idles, waits, talking, sitting, laughing, crying, dancing, boxing, getting up, throwing) | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH conversion by Bruce Hahne (cgspeed.com), via github.com/sfd158/cmu-mocap; converted to bone directions by `tools/mocap/bvh_to_clip.py`. The database was created with funding from NSF EIA-0196217. | Free for any use (CMU and B. Hahne place no restrictions; not resold as data) |
+| `.claude/skills/blender-web-pipeline` (agent skill, not shipped in the site) | github.com/freshtechbro/claudedesignskills @1da73fe | MIT |

@@ -1,0 +1,291 @@
+{
+  "about": "Clip manifest for tools/mocap/bvh_to_clip.py build. src = CMU BVH (Hahne conversion, no usage restrictions). start/end in seconds of the source (after its T-pose frame). loop = seamless loop (end fades into the frames before start). speed < 1 slows a clip down. Who uses what is in docs/research/animation-and-motion.md.",
+  "clips": {
+    "walk": {
+      "src": "07_01.bvh",
+      "start": 0.4,
+      "end": 2.5,
+      "loop": true,
+      "note": "plain walk"
+    },
+    "walk_slow": {
+      "src": "08_04.bvh",
+      "start": 0.3,
+      "end": 3.9,
+      "loop": true,
+      "note": "slow walk"
+    },
+    "walk_sad": {
+      "src": "91_14.bvh",
+      "start": 2.0,
+      "end": 9.0,
+      "loop": true,
+      "note": "depressed walk"
+    },
+    "walk_king": {
+      "src": "137_42.bvh",
+      "start": 3.0,
+      "end": 9.0,
+      "loop": true,
+      "note": "strong man walk: the king walking on"
+    },
+    "walk_her": {
+      "src": "137_24.bvh",
+      "start": 1.5,
+      "end": 7.5,
+      "loop": true,
+      "note": "graceful walk: Sukki at the gate, Her"
+    },
+    "walk_stop": {
+      "src": "16_33.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "slow walk, then stop"
+    },
+    "idle": {
+      "src": "77_02.bvh",
+      "start": 0.2,
+      "end": 7.6,
+      "loop": true,
+      "note": "standing idle (calm, upright)"
+    },
+    "idle_weight": {
+      "src": "139_02.bvh",
+      "start": 0.5,
+      "end": 7.0,
+      "loop": true,
+      "note": "standing, shifting weight"
+    },
+    "wait_her": {
+      "src": "137_23.bvh",
+      "start": 4.0,
+      "end": 12.0,
+      "loop": true,
+      "note": "graceful wait"
+    },
+    "wait_man": {
+      "src": "137_41.bvh",
+      "start": 4.0,
+      "end": 12.0,
+      "loop": true,
+      "note": "strong man wait: loafers"
+    },
+    "wait_bus": {
+      "src": "40_10.bvh",
+      "start": 6.0,
+      "end": 16.0,
+      "loop": true,
+      "note": "wait for bus: loafers"
+    },
+    "talk": {
+      "src": "18_08.bvh",
+      "start": 2.0,
+      "end": 11.0,
+      "loop": true,
+      "note": "explaining with hand gestures"
+    },
+    "argue": {
+      "src": "22_21.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "pounds the stool, points"
+    },
+    "sit_chin": {
+      "src": "13_04.bvh",
+      "start": 6.0,
+      "end": 18.0,
+      "loop": true,
+      "note": "sitting, chin in hand"
+    },
+    "sit_hang": {
+      "src": "18_12.bvh",
+      "start": 3.0,
+      "end": 10.0,
+      "loop": true,
+      "note": "sitting, hanging out"
+    },
+    "sit_ground": {
+      "src": "82_05.bvh",
+      "start": 4.0,
+      "end": 16.0,
+      "loop": true,
+      "note": "sitting on the ground relaxing"
+    },
+    "sit_rise": {
+      "src": "111_09.bvh",
+      "start": 0.5,
+      "end": 6.4,
+      "loop": false,
+      "note": "get up from a chair: the king rising"
+    },
+    "sit_rise_b": {
+      "src": "113_15.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "sit in a chair and get up"
+    },
+    "dance_a": {
+      "src": "05_02.bvh",
+      "start": 3.5,
+      "end": 9.3,
+      "loop": true,
+      "note": "modern dance, expressive arms: Dharmesh"
+    },
+    "dance_b": {
+      "src": "05_12.bvh",
+      "start": 1.0,
+      "end": 10.0,
+      "loop": true,
+      "note": "arms high, upper-body rotation: Dharmesh"
+    },
+    "dance_whirl": {
+      "src": "55_01.bvh",
+      "start": 2.0,
+      "end": 12.0,
+      "loop": true,
+      "note": "dance, whirl"
+    },
+    "dance_club": {
+      "src": "111_05.bvh",
+      "start": 0.5,
+      "end": 7.2,
+      "loop": true,
+      "note": "club crowd dance"
+    },
+    "dance_twist": {
+      "src": "141_12.bvh",
+      "start": 0.3,
+      "end": 4.6,
+      "loop": true,
+      "note": "club crowd twist"
+    },
+    "box_guard": {
+      "src": "13_17.bvh",
+      "start": 0.0,
+      "end": 9.0,
+      "loop": true,
+      "note": "boxing: guard, bob, jabs (the opponent)"
+    },
+    "box_b": {
+      "src": "14_01.bvh",
+      "start": 2.0,
+      "end": 10.0,
+      "loop": true,
+      "note": "boxing, second fighter"
+    },
+    "punch": {
+      "src": "143_23.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "punching"
+    },
+    "punch_seq": {
+      "src": "144_20.bvh",
+      "start": 0.0,
+      "end": 12.0,
+      "loop": false,
+      "note": "punch sequence"
+    },
+    "stumble": {
+      "src": "22_12.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "stumbles into someone"
+    },
+    "fall_face": {
+      "src": "90_16.bvh",
+      "start": 2.2,
+      "end": 6.0,
+      "loop": false,
+      "note": "falls on his face: the opponent going down"
+    },
+    "getup": {
+      "src": "140_01.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "get up, face down"
+    },
+    "phone": {
+      "src": "79_36.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "answering the phone"
+    },
+    "cry": {
+      "src": "79_72.bvh",
+      "start": 0.0,
+      "loop": true,
+      "note": "crying"
+    },
+    "sad": {
+      "src": "79_71.bvh",
+      "start": 0.0,
+      "loop": true,
+      "note": "sad"
+    },
+    "throw": {
+      "src": "113_24.bvh",
+      "start": 1.2,
+      "end": 4.6,
+      "loop": false,
+      "note": "throw: Sukki throws the phone"
+    },
+    "turn": {
+      "src": "69_18.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "turn in place"
+    },
+    "push": {
+      "src": "82_06.bvh",
+      "start": 0.0,
+      "loop": false,
+      "note": "pushing on a heavy object"
+    },
+    "laugh_a": {
+      "src": "13_14.bvh",
+      "start": 0.0,
+      "end": 11.0,
+      "loop": true,
+      "note": "laugh (big)"
+    },
+    "laugh_b": {
+      "src": "79_70.bvh",
+      "start": 0.0,
+      "loop": true,
+      "note": "laughing"
+    },
+    "laugh_c": {
+      "src": "80_44.bvh",
+      "start": 0.0,
+      "loop": true,
+      "note": "laughing"
+    },
+    "laugh_d": {
+      "src": "14_17.bvh",
+      "start": 0.0,
+      "end": 10.0,
+      "loop": true,
+      "note": "laugh"
+    },
+    "look_around": {
+      "src": "77_04.bvh",
+      "start": 0.0,
+      "loop": true,
+      "note": "looking around"
+    },
+    "mope": {
+      "src": "141_27.bvh",
+      "start": 0.0,
+      "loop": true,
+      "note": "mope"
+    },
+    "relaxed": {
+      "src": "142_13.bvh",
+      "start": 3.0,
+      "end": 12.0,
+      "loop": true,
+      "note": "relaxed walk/stand"
+    }
+  }
+}
