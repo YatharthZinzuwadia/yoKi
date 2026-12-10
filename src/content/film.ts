@@ -50,7 +50,7 @@ export const SCENES: SceneDef[] = [
   { id: 'p3.street', phase: 3, title: 'The street', length: 6, source: 'COMPOSITE' },
   { id: 'p3.club', phase: 3, title: 'Ballers Club', length: 5, source: 'MEMORY' },
   { id: 'p3.calls', phase: 3, title: 'The one people call', length: 6, source: 'PATTERN' },
-  { id: 'p3.fight', phase: 3, title: 'Force becomes friction', length: 6, source: 'COMPOSITE' },
+  { id: 'p3.fight', phase: 3, title: 'The turf war', length: 16, source: 'COMPOSITE' },
   { id: 'p3.ward', phase: 3, title: 'The ward', length: 7, source: 'RECONSTRUCTION' },
 
   // ── 04 LOVE, LOYALTY & THE COST OF STAYING ───────────────────

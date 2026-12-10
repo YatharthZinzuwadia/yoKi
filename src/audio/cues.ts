@@ -40,7 +40,8 @@ const CURVES: Curve[] = [
   { bed: 'club', scene: 'p3.street', keys: [[0, 0], [4.8, 0], [6, 0.1]] },
   { bed: 'club', scene: 'p3.club', keys: [[0, 0.2], [0.4, 0.55], [4.6, 0.55], [5, 0]] },
   { bed: 'room', scene: 'p3.calls', keys: [[0, 0.05], [0.6, 0.2], [6, 0.18]] },
-  { bed: 'droneDark', scene: 'p3.fight', keys: [[0, 0.1], [1, 0.22], [4.4, 0.25], [6, 0.05]] },
+  { bed: 'crowd', scene: 'p3.fight', keys: [[0, 0.12], [1.3, 0.3], [4.2, 0.35], [5.6, 0.22], [8.4, 0.08], [9, 0.18], [13, 0.18], [14.3, 0.4], [16, 0.05]] },
+  { bed: 'droneDark', scene: 'p3.fight', keys: [[0, 0.06], [9, 0.12], [10, 0.22], [12.4, 0.25], [14, 0.08], [16, 0.05]] },
   { bed: 'fluoro', scene: 'p3.ward', keys: [[0, 0.1], [0.6, 0.3], [6.4, 0.3], [7, 0.1]] },
   { bed: 'droneDark', scene: 'p3.ward', keys: [[0, 0.05], [3.4, 0.3], [5, 0.12], [7, 0.05]] },
   // ── 04: the corridor, the rooms, the road at dawn, the terrace, the neon, the meadow ─────

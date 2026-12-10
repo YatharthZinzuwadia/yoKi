@@ -98,6 +98,11 @@ const ONE_SHOTS = {
   crtOff: () => S.crt(false),
   thali: () => S.thali(),
   slap: () => S.slap(),
+  // Chapter 03 — the turf war
+  siren: () => S.siren(),
+  whistle: () => S.whistle(),
+  splat0: () => S.splat(1),
+  splat1: () => S.splat(2),
 }
 export type Cue = keyof typeof ONE_SHOTS
 

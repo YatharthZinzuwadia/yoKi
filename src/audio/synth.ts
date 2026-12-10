@@ -729,6 +729,36 @@ export function slap() {
   for (let i = 0; i < out.length; i++) out[i] *= Math.exp(-(i / SR) * 55)
   return normalize(out, 0.75)
 }
+/** A police siren winding up and down, heard from a street away (square-ish wail, soft top). */
+export function siren(sec = 5) {
+  const out = buf(sec)
+  let ph = 0
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    // the wail: up and down every 1.7 s, starting low as it winds up
+    const f = 620 + 640 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.7)) * Math.min(1, t / 0.8)
+    ph += (2 * Math.PI * f) / SR
+    out[i] = Math.tanh(2.2 * Math.sin(ph)) * Math.min(1, t * 4) * Math.min(1, (sec - t) * 2)
+  }
+  lowpass(out, 3200)
+  return normalize(out, 0.5)
+}
+/** A constable's whistle: a pea trilling in a steel whistle, two blasts. */
+export function whistle() {
+  const out = buf(1.3)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, on = (t < 0.45 ? 1 : 0) + (t > 0.6 && t < 1.25 ? 1 : 0)
+    out[i] = Math.sin(2 * Math.PI * 2900 * t + 0.6 * Math.sin(2 * Math.PI * 34 * t)) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 34 * t)) * on
+  }
+  return normalize(out, 0.45)
+}
+/** Something soft and wet bursting underfoot (tomatoes). */
+export function splat(seed = 1) {
+  const out = white(0.25, 1900 + seed)
+  lowpass(out, 900)
+  for (let i = 0; i < out.length; i++) out[i] *= Math.exp(-(i / SR) * 30) * (1 + 0.6 * Math.sin(i * 0.02))
+  return normalize(out, 0.6)
+}
 /** A television in the next corner of the room: a thin looping tune and chatter through a 3-inch speaker. */
 export function bedTv() {
   const sec = 9.6, out = buf(sec), r = rng(1900)
