@@ -10,7 +10,7 @@
 > - **The end:** he stands, steps down the far side, and walks on into the dark under the moon. The last shot is the path, not the throne.
 
 **Age:** now  
-**Job:** Madness first: the bottom of the fall is the inside of his head. Then breath. Then the choosing: what to carry, what to cut. Then the climb, over everyone. Then the summit: the camera leaves his eyes, and for the first time we see him, at ease on a mountain of the dead. He cut the bad and gained the want. Loneliness isn't the curse; it's the requirement.  
+**Job:** Madness first: the bottom of the fall is the inside of his head. Then breath. Then the choosing: what to carry, what to cut. Then the climb, over everyone. Then the summit: the camera leaves his eyes, and for the first time we see him, a beaten, battered king on a crude throne atop a mountain of the dead. He won everything and lost everyone. Then he stands and walks on, alone, to forge his own path.  
 **Palette:**
 
 | Section | Colours | Hex |
@@ -144,7 +144,7 @@ The summit also keeps one **far ember** of the clearing's gold (`#FFC86B`) at th
   - the woman from the clearing, face up;
   - **Sukki**, gold hoop still in her ear;
   - **Panditaein**, tiny, curled;
-  - **Shivi**'s fishnets on a pale leg (Shivi is the present, so she is in the pile half-buried: alive? dead? the image doesn't decide);
+  - **Shivi**'s fishnets on a pale leg (the last bond to end, so she lies nearest the top);
   - **Kshitij**'s afro in the dust, his face slack;
   - the man in the white shirt, red;
   - the flash crowd, still holding cameras.
@@ -164,27 +164,24 @@ The summit also keeps one **far ember** of the clearing's gold (`#FFC86B`) at th
 - **Text:**
   > *People I left. People who left me. Every version of me I outgrew.*
 
-## 05.6 — The summit (the reveal)
+## 05.6 — The summit: the throne (the reveal)
+
+> **Rewritten 2026-12-10** to match the creator's 2026-12-09 direction (top of this file) and what the night build made (`p5.summit`, `v2-motion.md`). The old "at ease, laughing, *I'm good here*" staging is retired.
 
 - **The crest:**
-  - The slope flattens. Night has fallen during the climb: indigo sky, a **thin crescent moon**, cold cyan horizon light rimming everything, and far behind, a tiny warm ember on the horizon where the clearing was.
-  - We stand on the highest point. The camera stops. **Five seconds of stillness**, scroll-held.
+  - The slope flattens. Night has fallen during the climb: indigo sky, a **thin crescent moon**, cold cyan horizon light rimming everything, ash still falling, and far behind, a tiny warm ember on the horizon where the clearing was.
+  - At the top stands the **throne**: crude, built from what he won (trophies, the almirah's medals fused together, contracts, a car door, gold bars), sitting on the bodies.
+  - In POV, we turn and **sit**. The camera stops. A held stillness, scroll-held, with heavy breathing.
 - **The out-of-body move (*Enter the Void*):**
-  - The camera **rises out of his head**: a slow float upward and backward, and the POV becomes a third-person view.
-  - It turns 180° in a slow arc, and **we see yoKi for the first time**:
-    - **Standing**, both feet planted on the bodies, weight settled.
-    - Plain **black tee**, dark jeans and boots, all dusted with ash. The jean hems are dark with dried blood that isn't his.
-    - **Rajwadi moustache** with the upturned tips catching the moon, the brightest edges on him. **Full beard**.
-    - The **scar** under his left eye. The **bite** on his left arm. The **black thread and capsule** on his chest. The **kada** on his right wrist, glinting.
-    - The **closed laptop** at his feet, half-dusted with ash. The Gita in his back pocket, the feather sticking out.
-    - Hands loose, one in a pocket. His head is turned to the empty valley, not to the sky. Not a victory pose. He is **comfortable** here.
-- **The laugh:** a **low, private laugh**. It starts as an exhale through the nose, becomes real laughter, and his shoulders move with it. It's unsettling because it's genuine. It echoes once across the valley, Rudra's register, and stops.
-- **The pull-back:**
-  - The camera keeps rising slowly. The mountain is enormous: the only populated point in a vast empty valley, with pyre smoke threads, the crescent moon and ash still falling.
-  - He is small, but **exactly at the top**.
-- **Sound:** wind, the laugh, the echo, then near-silence with a single low sustained tone.
-- **Text:** (late in the hold, small, in the negative space of the sky)
-  > *Not a curse. A requirement. I'm good here.*
+  - The camera **rises out of his head**, floats up and back, and turns 180° in a slow arc. **We see yoKi for the first time**:
+    - **Enthroned, beaten and battered:** bruised, cut, blood on the knuckles and on the jean hems, black tee and boots dusted with ash.
+    - **Rajwadi moustache** with the upturned tips catching the moon (the moustache is the crown), **full beard**, the **scar** under the left eye, the **bite** on the left shoulder, the **black thread and capsule**, the **kada** on the right wrist, scratched and glinting.
+    - The closed laptop at his feet; the Gita with the feather.
+    - Stoic, fit, unbowed. Not a victory pose and not despair.
+- **Text:**
+  > *I won everything I wanted. The price was everyone I had.*
+- **He moves on:** he **rises**, turns, steps down the far side of the mountain and **walks on into the dark under the moon**. The camera pulls back and up: the mountain is the only populated point in a vast empty valley, pyre smoke threads, the throne left empty at the top. The last shot is the path, not the throne.
+- **Sound:** wind, his breath, the steps, then near-silence with a single low sustained tone. (The old private laugh is retired unless the creator wants it back.)
 
 ## 05.7 — Finale · the **full sigil**
 

@@ -5,7 +5,7 @@
 - Sukki cheats, then leaves for Canada, and the road takes a piece of his face.
 - Panditaein is 2.5 years of parallel lines that stop aligning.
 - The group rots from the middle, with Kshitij at its centre.
-- Shivi marks his shoulder with her teeth and calls him misunderstood.
+- Shivi marks his shoulder with her teeth and calls him misunderstood. It was the last bond, and it has ended (creator, 2026-12-09).
 - Then the clearing: the most beautiful light in the film, and the woman whose two hands push him off the edge.
 
 **Palette (one per thread):**
@@ -131,7 +131,9 @@
 - **Text:**
   > *Some of them left me. Some of them, I left. I'd do it again.*
 
-## 04.6 — SHIVI · the bite (now) · **inline bite sigil**
+## 04.6 — SHIVI · the bite (the last bond, ended) · **inline bite sigil**
+
+> **Aligned 2026-12-10 with the creator's 2026-12-09 change:** he is alone now and this relationship has ended. Beats below that called her "the present" are updated. **Open:** how it ended (who left, and the last image of her) is not known yet; the staging below is a placeholder until the creator says.
 
 - **What we see:**
   - Crimson and black. A small room lit by a red neon sign through the window.
@@ -139,8 +141,9 @@
   - Intimate and sensual, shot like a music video at a slow frame rate: her silhouette against neon, hair falling, nails, skin, laughter in our ear.
   - She bites our **left shoulder**, playfully hard. The camera turns to look: the mark. The **mini-sigil** appears in the corner of frame for 2 s with the **bite igniting** crimson.
   - Later, the same bed. She's turned toward the wall, and our hand is on her hip. She says, warm and certain: *"You're not a bad person. You're just misunderstood."*
-  - **The reservations:** her phone face-down; a disappointment in our chest we don't say out loud; we lie awake. A line between us that doesn't break and doesn't pull tight. Unresolved, present tense.
-- **Annotations:** `left shoulder · bite`, `now`.
+  - **The reservations:** her phone face-down; a disappointment in our chest we don't say out loud; we lie awake. A line between us that doesn't pull tight.
+  - **The end (placeholder, `FICTION` until the creator tells it):** the line between us thins and goes out. Her side of the bed is empty; the neon keeps buzzing.
+- **Annotations:** `left shoulder · bite`.
 - **Sound:** her laugh, neon buzz, nails on skin (close-mic'd), traffic far below.
 - **Exit:** under the door, **sunlight**. We walk toward it.
 

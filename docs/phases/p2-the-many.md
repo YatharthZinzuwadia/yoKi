@@ -1,7 +1,7 @@
 # Phase 02 — THE MANY · *every extreme, the same man*
 
 **Ages:** 8 → 22  
-**Job:** Range shown as **one hand, one line**. It moves through paper, wood, string, court, stage and silicon, and every material is joyful. This is the most colourful, tactile and alive phase: daylight after the cave. It is the Monolith-level showpiece.  
+**Job:** Range shown as **one hand, one line**. It moves through paper, wood, string, court, stage and silicon, and every material is joyful. This is the most colourful, tactile and alive phase: daylight after the house. It is the Monolith-level showpiece.  
 **Palette (Moebius brights):**
 
 | Colour | Hex |
