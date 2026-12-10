@@ -45,7 +45,7 @@ The ghodiyu is his **first throne**: a whole household bowing to a child on a sm
 
 ### The room
 
-- A middle-class Ahmedabad home, 1990s–2000s (`RECONSTRUCTION`, the creator can correct the city and era). Stone floor, a tube light, a **zero-watt bulb** for nights, a ceiling fan, a steel almirah, a small home **mandir** with a diya, a **wedding photograph** of the young parents on the wall, a doorway with a cloth curtain into the parents' room and kitchen.
+- A middle-class **Ahmedabad** home (city confirmed by the creator, 2026-12-10), 1990s–2000s (era `RECONSTRUCTION`). Stone floor, a tube light, a **zero-watt bulb** for nights, a ceiling fan, a steel almirah, a small home **mandir** with a diya, a **wedding photograph** of the young parents on the wall, a doorway with a cloth curtain into the parents' room and kitchen.
 - The **ghodiyu**: turned teak, painted lacquer bands, small brass bells (*ghughra*) on the frame that ring with each swing, a sheet tied as a hammock inside.
 - The **TV**: a boxy CRT on a lace-covered stand. It is the **key light** of the scene (blue-white, flickering with whatever is playing), replacing the cave's warm filament as the light the creator liked. Its picture is generic 90s cartoons and serials (original, no copyrighted footage).
 - **Drips (kept from the cave):** the kitchen tap drips into a steel bucket, pitched and echoing. In the quiet after every fight, it is the only sound left.
