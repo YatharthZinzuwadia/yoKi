@@ -3,10 +3,14 @@
 //   /?lab=tex    — triplanar texture sets on spheres and boxes
 //   /?lab=pic    — the five cave paintings as flat textures on sandstone colour
 //   /?lab=fig    — whole-body figures in every named pose, side view, as black shadows
+//   /?lab=sigil  — the sigil fully drawn, idle running (P1-03); freeze it with
+//                  &blink=0..1&twirlL=0..1&twirlR=0..1, light the kada with &sheen=0..1 (P1-15)
 // Used by tools/qa (screenshots) and by you, to see one thing at a time.
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { poseIdle, startIdle } from '../ui/sigil/idle'
+import { Sigil, SIGIL_ORDER, type SigilHandle } from '../ui/sigil/Sigil'
 import { MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three'
 import { sceneLights } from '../engine/fx'
 import { mixPose, newPose, POSES, useArm, type ArmAge } from '../gl/parts/arm'
@@ -168,7 +172,37 @@ function PicBench() {
   )
 }
 
+// ── /?lab=sigil — DOM only (no canvas): the sigil drawn in full, alive or frozen ──────────
+function SigilBench() {
+  const sig = useRef<SigilHandle>(null)
+  useEffect(() => {
+    const s = sig.current
+    if (!s) return
+    for (const p of SIGIL_ORDER) s.set(p, { draw: 1, alpha: 1, glow: p === 'kada' ? 0.6 : 0.15 })
+    const q = new URLSearchParams(location.search)
+    const num = (k: string) => (q.has(k) ? Number(q.get(k)) : null)
+    if (num('sheen') !== null) {
+      s.sheen(num('sheen')!, 1)
+      s.halo(1)
+    }
+    // any freeze parameter → hold that pose; otherwise run the live idle loop
+    if (['blink', 'twirlL', 'twirlR'].some((k) => q.has(k))) {
+      poseIdle(s, { blink: num('blink') ?? 0, twirlL: num('twirlL') ?? 0, twirlR: num('twirlR') ?? 0 })
+      return
+    }
+    return startIdle(s)
+  }, [])
+  return (
+    <div className="loader is-waiting" style={{ background: '#0a0a0c' }}>
+      <div className="loader-figure">
+        <Sigil ref={sig} className="loader-sigil" stroke={2.2} />
+      </div>
+    </div>
+  )
+}
+
 export function Lab({ name }: { name: string }) {
+  if (name === 'sigil') return <SigilBench />
   return (
     <Canvas className="stage" camera={{ fov: 55, position: [0, 0, 0], near: 0.01, far: 50 }} onCreated={({ camera }) => camera.lookAt(0, -0.05, -1)} gl={{ antialias: true }} flat>
       <color attach="background" args={[name === 'fig' || name === 'mo' ? '#e9dcc4' : name === 'pic' ? '#b49a7a' : '#18181c']} />

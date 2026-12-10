@@ -6,6 +6,7 @@ import { audio } from '../audio/engine'
 import { film, useUI } from '../engine/director'
 import { easeInOutCubic, range } from '../engine/math'
 import { startScroll } from '../engine/scroll'
+import { startIdle } from './sigil/idle'
 import { Sigil, Wordmark, type SigilHandle, type WordmarkHandle } from './sigil/Sigil'
 
 const FIGURE = ['contour', 'beard', 'moustache'] as const
@@ -36,6 +37,14 @@ export function Loader() {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [phase])
+
+  // P1-03 idle life (breath, moustache twirl, blink) while the sigil is on screen. It stops when
+  // the click starts the zoom through the eye, so the eye is never mid-blink as we fall into it.
+  const idle = phase === 'loading' || phase === 'signing' || phase === 'waiting'
+  useEffect(() => {
+    if (!idle || !sig.current) return
+    return startIdle(sig.current)
+  }, [idle])
 
   // once everything is compiled: sign the name, then wait for the click
   useEffect(() => {
