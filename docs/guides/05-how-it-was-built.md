@@ -258,3 +258,12 @@ left as in a real mirror. Our camera follows a third of the head's sway.
 
 **Contact shadows** (`src/gl/parts/contact.ts`). The small lamps cast no shadows, so every foot, hand
 and hip gets a soft dark disc that fades with height. One instanced draw for everyone.
+
+**Touching far things** (`touchFar` in `src/scenes/pov.ts`). His pencil seems to draw a line 2.4 m away
+and his finger to pluck a string at his feet. Neither reaches: the fingertip is placed on the line of
+sight from the eye to the far point, about 45 cm out, so on screen they meet. It is the trick of
+"holding" the moon between two fingers.
+
+**The graphite drawings** (`tools/portraits`). The cast are photographed on green in the lab, then a
+script lays tone down as pencil: noise smeared along three directions, each joining in only where the
+tone is dark enough, plus redrawn contours, paper tooth, and a fade to unfinished at the edges.

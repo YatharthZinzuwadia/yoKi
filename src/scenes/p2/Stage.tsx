@@ -41,7 +41,7 @@ import { makeContacts } from '../../gl/parts/contact'
 import { makeDust } from '../../gl/parts/Dust'
 import { FIG, mixFigure, type FigurePose } from '../../gl/parts/figure'
 import { canvasTex, glow, hemi, instanced, light, O2, useBaked, within, type Placement } from '../kit'
-import { P as POSE } from '../poses'
+import { NATARAJA, P as POSE } from '../poses'
 import { povPlace } from '../pov'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { CamKey, SceneSpec, V3 } from '../types'
@@ -68,13 +68,6 @@ const FLOORWORK: Routine = [{ clip: 'b_foot', x: 0, z: 0 }, { clip: 'b_power', x
 const BASICS: Routine = [{ clip: 'b_top', x: 0, z: 0, from: 0, to: 4 }]
 const NOD: MKey[] = [[0, { clip: 'idle_weight', loop: true }]]
 
-/** Nataraja: on the right leg, the left lifted and swung across, right hand raised, left arm sweeping. */
-const NATARAJA: FigurePose = {
-  ...FIG.stand, pelvisFwd: [0, 0, 1], chestFwd: [0, 0, 1], headFwd: [0, 0, 1],
-  thigh_r: [-0.12, -1, 0.28], calf_r: [-0.05, -1, -0.3], foot_r: [-0.2, -0.3, 1], thigh_l: [-0.45, -0.05, 0.9], calf_l: [-0.75, -0.55, 0.2], foot_l: [-0.7, -0.35, 0.6],
-  upperarm_r: [-0.95, -0.15, 0.25], lowerarm_r: [-0.1, 1, 0.25], hand_r: [0, 1, 0.3], upperarm_l: [0.15, 0.1, 1], lowerarm_l: [-0.95, -0.1, 0.35], hand_l: [-0.7, -0.75, 0.1],
-  spine_02: [0.1, 1, 0], spine_03: [0.12, 1, 0], neck_01: [0.08, 1, 0.1],
-}
 /** The audience's three attitudes (baked once). */
 const CROWD = { stand: FIG.stand, cheer: POSE.handsUp, phone: POSE.phoneUp }
 /** The child's arm before and after the correction. */

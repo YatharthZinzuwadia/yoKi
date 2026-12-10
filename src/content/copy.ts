@@ -13,6 +13,8 @@ export interface Statement {
   text: string;
   /** Where on screen: lower third (default), centre, left or right negative space. */
   at?: "low" | "mid" | "left" | "right" | "high";
+  /** Dark lettering, for scenes on bright paper. */
+  ink?: boolean;
   /** A real (or reconstructed) spoken line → shown in quotation style. */
   quote?: boolean;
   /** Script: devanagari / gujarati lines use their own faces. */
@@ -125,6 +127,8 @@ export const STATEMENTS: Statement[] = [
     from: 1.2,
     to: 4.2,
     text: "I wanted to be everything. So I tried.",
+    at: "high",
+    ink: true,
   },
   // the dance: the count in his head is the only text until the end (P2-01)
   {
