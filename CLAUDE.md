@@ -13,7 +13,7 @@
 - Commit finished, working changes in small commits with clear messages; run `yarn typecheck` (and `yarn build` for risky changes) first.
 
 ## Skill routing (use only when the task matches)
-Code edit → `code-comment-discipline`. New feature → `feature-dev`. Risky change before commit → `code-review` + `security-guidance`. Bug → `superpowers`. Library docs → Context7. 3D/shader/perf → `threejs-*` skills. Visual check → `playwright-cli`. Frame/memory/load traces → `chrome-devtools-mcp`. 2D UI/a11y → `web-design-guidelines`. Blender → `blender-agent-skills`. Full table: `tools/setup/global-claude-md.md`. Don't load skills for trivial edits or docs.
+Code edit → `code-comment-discipline`. New feature → `feature-dev`. Risky change before commit → `code-review` + `security-guidance`. Bug → `superpowers`. Library docs → Context7. 3D/shader/perf → `threejs-*` skills. Visual check → `playwright-cli`. Character motion / mocap / camera feel → `yoki-motion`. Blender → glTF export → `blender-web-pipeline`. Frame/memory/load traces → `chrome-devtools-mcp`. 2D UI/a11y → `web-design-guidelines`. Blender → `blender-agent-skills`. Full table: `tools/setup/global-claude-md.md`. Don't load skills for trivial edits or docs.
 
 ## Tooling (machine: Windows, HP Victus, RTX 5050, PowerShell)
 - **Yarn only** for project dependencies and scripts (never npm/pnpm in instructions). Free/open-source only. Global CLIs (e.g. Playwright CLI) are installed with npm.
@@ -32,7 +32,8 @@ No `pow()` of possibly negative bases; clamp `1 - dot()` before `pow`; guard `at
 All on-screen text follows `docs/11-voice.md` (calm, poetic, concrete; no codes or shock lines).
 
 ## Where things are
-- **Resume here:** `docs/phases/night-build.md` (2026-12-09 night: every chapter built, first pass; what's rough and what to check first), then `docs/00-action-plan.md`. Chapter 01's punch list stays in `docs/phases/p1-polish.md`.
+- **Resume here (v2, 2026-12-10):** `docs/phases/v2-motion.md` (the motion pass: what changed, what to check), the pipeline skill `.claude/skills/yoki-motion/SKILL.md`, the research `docs/research/animation-and-motion.md`. Before that: `docs/phases/night-build.md` (2026-12-09 night: every chapter built, first pass; what's rough and what to check first), then `docs/00-action-plan.md`. Chapter 01's punch list stays in `docs/phases/p1-polish.md`.
+- People and camera: `src/gl/motion/` (channels, clips, animator: `drive`, `livePose`, `overlay`), `src/gl/CameraRig.tsx` (springs; per-key `hand`). Mocap: `tools/mocap/` (BVH → `public/motion/library.json`; bench `/?lab=mo`, `node tools/qa/lab-shot.mjs`).
 - Chapters 02–05 code: `src/scenes/p2…p5/` (one file per scene or pair of scenes, each with a header). Shared: `src/scenes/kit.ts` (baked crowds, lights, camera space, `within()` for exit veils), `pov.ts` (POV hands), `poses.ts`, `draw.ts` (canvas drawings). Songs: `src/audio/music.ts` + `public/audio/music/README.md`. Sigil: `tools/sigil/`.
 - Cloud QA (no GPU): `node tools/qa/cloud-check.mjs` (load + errors), `node tools/qa/cloud-shots.mjs p3.fight:1.6,2.25` (frames by scene id).
 - 3D text: drei `<Text>` only with Latin text (troika fetches fallback fonts from the internet for missing glyphs and hangs offline); Devanagari/Gujarati go on canvas textures.

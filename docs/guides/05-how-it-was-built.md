@@ -179,3 +179,30 @@ Blender runs **without its window** (`blender -b -P script.py -- args`). The ful
 - **Gotcha:** drei `<Text>` (troika) fetches fallback fonts from the internet for characters
   the given font lacks; Devanagari-only fonts lack the space character, so the film hung
   offline. Non-Latin words are drawn on canvas textures instead.
+
+## v2 motion pass (2026-12-10): how people and the camera came alive
+
+**Motion capture without retargeting pain.** Our bodies are posed by *directions* ("this bone
+points that way"), not by joint angles. So a motion-capture file (BVH) only has to be turned into
+directions: run its skeleton forward frame by frame, measure where each bone points relative to
+the way the person faces, and keep that. Proportions and bone rolls stop mattering.
+`tools/mocap/bvh_to_clip.py` does it for 43 CMU takes; three extra "facing" vectors (hips, chest,
+face) carry the twist a direction can't (shoulders turning in a punch, a head turning).
+
+**Layers, like a game character.** `src/gl/motion/animator.ts`: a base act (a clip or a hand
+pose, crossfaded), an optional upper-body layer (a laugh over sitting), breathing and a slow
+drift so nobody freezes, look-at (the head turns toward a point within human limits, the chest
+takes a third), and last, a spring on every bone. Springs are what make it fluid: core bones are
+stiff, hands loose, the head steady, so the arms trail the body and settle (follow-through). A
+blow is a *kick*: velocity added to a spring, which snaps and recovers.
+
+**Clocks.** Loops (idles, dances) run on the wall clock, so people stay alive while you rest on
+the scroll. Story beats run on scroll time, so scrolling back plays them backwards. Walks run on
+*distance*: clip time = metres covered ÷ the speed the clip was captured at, so feet don't slide.
+
+**The camera as eyes.** `src/gl/CameraRig.tsx` springs toward the authored path. A spring alone
+would lag behind a moving target (half-life ÷ ln 2 seconds), so it aims ahead by the path's own
+velocity: corners get rounded, nothing drags. On top: the aim leads into the direction of travel,
+the head banks into turns, footsteps when moving at walking speed and eye height, a breath, and
+handheld rotation noise (three sines at odd ratios: smooth, never repeating). Each camera key
+can set `hand` (0 = floating, 1 = his eyes, 2 = rattled).
