@@ -9,7 +9,8 @@
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p .",
-    "shots": "node tools/qa/shots.mjs"
+    "shots": "node tools/qa/shots.mjs",
+    "perf": "node tools/qa/perf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
