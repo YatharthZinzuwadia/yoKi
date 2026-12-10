@@ -194,8 +194,9 @@ function Fight({ range: r }: { range: SceneRange }) {
   const crowd = useMemo(() => {
     const items = ring.map((q) => ({ p: [O.x + q.x, 0, O.z + q.z] as const, r: [0, q.ry, 0] as const, s: q.s }))
     const filming = crowdOf(bakes[0], items), runA = crowdOf(bakes[1], items), runB = crowdOf(bakes[2], items)
-    // their phone screens, glowing in front of each face
-    const screens = instanced(new PlaneGeometry(0.075, 0.14), glow('#eef3ff'), items.map((it) => ({ p: [it.p[0] + Math.sin(it.r[1]) * 0.4, 1.55, it.p[2] + Math.cos(it.r[1]) * 0.4] as const, r: it.r })))
+    // their phone screens, held up in front of each face and turned to the holder (single-sided:
+    // from our side we see only the phone's dark back and the glow on their faces)
+    const screens = instanced(new PlaneGeometry(0.075, 0.14), glow('#eef3ff'), items.map((it) => ({ p: [it.p[0] + Math.sin(it.r[1]) * 0.32, 1.5, it.p[2] + Math.cos(it.r[1]) * 0.32] as const, r: [0, it.r[1] + Math.PI, 0] as const })))
     const g = new Group(); g.add(...filming, ...runA, ...runB, screens)
     return { g, filming, runA, runB, screens }
   }, [bakes, ring])
