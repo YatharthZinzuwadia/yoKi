@@ -190,7 +190,7 @@ function Cave({ range: r }: { range: SceneRange }) {
     return { hang, rise }
   }, [spikeMat])
 
-  // the five paintings, projected onto the rock
+  // the  , projected onto the rock
   const paintings = useMemo(
     () =>
       PAINTINGS.map((p) => {
