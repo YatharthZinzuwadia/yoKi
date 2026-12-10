@@ -141,6 +141,10 @@ const FIGURE: SigilPart[] = ['contour', 'beard', 'moustache']
 export function Threshold() {
   const wrap = useRef<HTMLDivElement>(null)
   const back = useRef<HTMLDivElement>(null)
+  // P1-15 handover: a flat sheet of paper over the backdrop, and the one graphite line left behind
+  const paper = useRef<HTMLDivElement>(null)
+  const lineSvg = useRef<SVGSVGElement>(null)
+  const linePath = useRef<SVGPathElement>(null)
   const sig = useRef<SigilHandle>(null)
   const word = useRef<WordmarkHandle>(null)
   const ranges = useRef(THRESHOLDS.map((th) => ({ th, r: sceneRange(th.scene) })))
@@ -164,12 +168,18 @@ export function Threshold() {
         w.style.visibility = 'visible'
         w.classList.toggle('is-mini', !!th.mini)
         w.classList.toggle('is-shattered', !!th.shattered)
+        const hand = th.handover
 
-        // timeline: 0-.28 trace · .28-.5 ignite · .5-.74 hold · .74-1 dissolve into the scene
-        const appear = smoothstep(0, 0.12, k)
-        const dissolve = th.final ? 0 : smoothstep(0.74, 1, k)
-        const trace = easeInOutCubic(range(k, 0.02, 0.3))
-        const ignite = smoothstep(0.28, 0.42, k) * (1 - smoothstep(0.55, 0.8, k) * 0.5)
+        // timeline (P1-15, tightened): 0–.26 trace · .24–.36 ignite · .34–.56 the kada's steel
+        // sheen · hold · .66–1 dissolve into the scene. With a handover the dissolve is replaced
+        // by: .58–.8 the paper comes up and the lines turn graphite, .7–.95 the figure un-draws
+        // into one line that runs down off the bottom of the screen (the next chapter's line).
+        const appear = smoothstep(0, 0.1, k)
+        const dissolve = th.final || hand ? 0 : smoothstep(0.66, 1, k)
+        const trace = easeInOutCubic(range(k, 0.02, 0.26))
+        const ignite = smoothstep(0.24, 0.36, k) * (1 - smoothstep(0.5, 0.78, k) * 0.5)
+        const toPaper = hand ? smoothstep(0.58, 0.8, k) : 0
+        const undraw = hand ? easeInOutCubic(range(k, 0.7, 0.95)) : 0
         const backAlpha = th.mini ? 0 : appear * (1 - dissolve) * 0.86
         b.style.opacity = backAlpha.toFixed(3)
         b.style.setProperty('--tint', th.backdrop)
@@ -182,15 +192,55 @@ export function Threshold() {
             s.set(p, { alpha: 0, glow: 0, draw: 0 })
             continue
           }
-          const draw = isFigure || kept ? trace : easeInOutCubic(range(k, 0.26, 0.4))
+          const draw = (isFigure || kept ? trace : easeInOutCubic(range(k, 0.22, 0.34))) * (1 - undraw)
           const alpha = (isFigure ? 0.9 : kept ? 0.55 : 1) * appear * (1 - dissolve)
-          const glow = lit ? ignite : kept ? 0.25 * smoothstep(0.3, 0.45, k) * (1 - dissolve) : 0
+          // on paper the glow would read as a smudge: it goes as the paper comes up
+          const glow = (lit ? ignite : kept ? 0.25 * smoothstep(0.3, 0.45, k) * (1 - dissolve) : 0) * (1 - toPaper)
           s.set(p, { draw, alpha, glow })
         }
+
+        // the kada's steel: one bright band sweeps across the bangle as it ignites, and it throws
+        // a soft cool light on the figure (only when the kada is the part being earned)
+        const kadaLit = th.ignite.includes('kada')
+        const sweep = range(k, 0.34, 0.56)
+        s.sheen(easeInOutCubic(sweep), kadaLit ? Math.sin(sweep * Math.PI) * (1 - toPaper) : 0)
+        s.halo(kadaLit ? ignite * 0.9 * (1 - toPaper) * (1 - dissolve) : 0)
+
         const scale = 1 + dissolve * (th.mini ? 0.1 : 0.55)
         const root = s.root
         if (root) root.style.transform = `scale(${scale.toFixed(4)})`
-        if (root) root.style.filter = dissolve > 0.01 ? `blur(${(dissolve * 8).toFixed(2)}px)` : 'none'
+        if (root) {
+          // the handover inks the light lines: grey them and darken them to graphite on the paper
+          root.style.filter =
+            toPaper > 0.01
+              ? `grayscale(${toPaper.toFixed(3)}) brightness(${(1 - 0.82 * toPaper).toFixed(3)})`
+              : dissolve > 0.01
+                ? `blur(${(dissolve * 8).toFixed(2)}px)`
+                : 'none'
+        }
+
+        // the paper sheet and the graphite line (handover thresholds only)
+        const pp = paper.current, svg = lineSvg.current, path = linePath.current
+        if (pp) {
+          pp.style.opacity = toPaper.toFixed(3)
+          if (hand) pp.style.background = hand
+        }
+        if (svg && path && root) {
+          const draw = hand ? easeInOutCubic(range(k, 0.66, 0.9)) : 0
+          svg.style.opacity = draw > 0 ? '1' : '0'
+          if (draw > 0) {
+            // from the base of the bust down off the bottom edge, drawn in pixels. It leaves the
+            // screen at ~67% of the width: where p2.paper's ground line enters the frame (measured
+            // from its first frames), so the two lines read as one when the white veil lifts
+            const W = window.innerWidth, H = window.innerHeight
+            const bx = root.getBoundingClientRect()
+            const x = bx.left + bx.width / 2, y0 = bx.top + bx.height * 0.97
+            const x1 = W * 0.67
+            svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+            path.setAttribute('d', `M ${x.toFixed(1)} ${y0.toFixed(1)} Q ${x.toFixed(1)} ${((y0 + H) / 2).toFixed(1)} ${x1.toFixed(1)} ${(H + 4).toFixed(1)}`)
+            path.style.strokeDashoffset = (1 - draw).toFixed(4)
+          }
+        }
 
         // the madness: segments jitter out of place, marks flicker in the wrong order
         if (th.shattered && root) {
@@ -224,6 +274,10 @@ export function Threshold() {
   return (
     <div ref={wrap} className="threshold" style={{ visibility: 'hidden' }} aria-hidden="true">
       <div ref={back} className="threshold-back" />
+      <div ref={paper} className="threshold-paper" />
+      <svg ref={lineSvg} className="threshold-line" style={{ opacity: 0 }}>
+        <path ref={linePath} pathLength={1} />
+      </svg>
       <div className="threshold-figure">
         <Sigil ref={sig} className="threshold-sigil" />
         <Wordmark ref={word} className="threshold-word" />

@@ -260,6 +260,12 @@ export interface Threshold {
   shattered?: boolean;
   /** Ends on the wordmark. */
   final?: boolean;
+  /**
+   * P1-15: instead of dissolving, hand over to the next chapter on paper of this colour: the
+   * sigil turns graphite and un-draws into one line that runs off the bottom of the screen,
+   * where the next scene's own line picks it up. Match the next scene's opening veil.
+   */
+  handover?: string;
 }
 
 export const THRESHOLDS: Threshold[] = [
@@ -270,6 +276,7 @@ export const THRESHOLDS: Threshold[] = [
     ignite: ["kada"],
     keep: [],
     backdrop: "#efe4cf",
+    handover: "#f6f2ea",
   },
   {
     scene: "p2.converge",
