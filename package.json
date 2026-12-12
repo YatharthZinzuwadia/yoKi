@@ -4,6 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "description": "yoKi — a single-take, first-person cinematic web film.",
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -p . && vite build",

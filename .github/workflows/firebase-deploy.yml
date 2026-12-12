@@ -47,8 +47,9 @@ jobs:
         run: yarn build
 
       # Live deploy: only pushes to main (and manual runs on main).
+      # Deploy steps run only once FIREBASE_PROJECT_ID is set, so until then CI is a build check only.
       - name: Deploy to live
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: vars.FIREBASE_PROJECT_ID != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
@@ -58,7 +59,7 @@ jobs:
 
       # PR preview: skipped for PRs from forks, which don't get the secret.
       - name: Deploy PR preview
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: vars.FIREBASE_PROJECT_ID != '' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
