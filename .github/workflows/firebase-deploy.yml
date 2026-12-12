@@ -1,0 +1,67 @@
+# CI/CD: type-check + build on every push and pull request, then ship to Firebase Hosting.
+# - push to main      -> deploy to the live site
+# - pull request      -> deploy to a 7-day preview channel and comment the URL on the PR
+# Needs (repo Settings -> Secrets and variables -> Actions):
+#   secret   FIREBASE_SERVICE_ACCOUNT  = the service-account JSON (see docs/guides/04-deploy-free.md)
+#   variable FIREBASE_PROJECT_ID       = the Firebase project id (e.g. yoki-12345)
+name: Build and deploy (Firebase Hosting)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Manual "Run workflow" button in the Actions tab, for redeploying without a commit.
+  workflow_dispatch:
+
+# Only one deploy per branch/PR at a time; a newer push cancels the older run.
+concurrency:
+  group: firebase-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      # checks + pull-requests: lets the Firebase action post the preview URL on the PR.
+      checks: write
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node 22 + Yarn cache keyed on yarn.lock (project is Yarn-only).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: yarn
+
+      # Exact versions from yarn.lock; fails if the lockfile is out of date.
+      # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: Playwright is a QA-only devDependency; CI never needs its browsers.
+      - name: Install
+        run: yarn install --frozen-lockfile
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      # `yarn build` runs `tsc -p .` first, so type errors fail the pipeline before anything ships.
+      - name: Type-check and build
+        run: yarn build
+
+      # Live deploy: only pushes to main (and manual runs on main).
+      - name: Deploy to live
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live
+
+      # PR preview: skipped for PRs from forks, which don't get the secret.
+      - name: Deploy PR preview
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          expires: 7d
