@@ -544,26 +544,6 @@ export function bedFluoro() {
 
 // ── Chapter 01 sound pass (P1-16, 2026-12-10) ─────────────────────────────
 
-/** The cave's own tone: rumbling air through three low room modes that breathe slowly (a bed). */
-export function bedCave() {
-  const sec = 10, out = buf(sec)
-  const n = brown(sec, 1601)
-  // the cave's modes: each a narrow band of the rumble, swelling on its own slow cycle (whole
-  // cycles per loop, so the loop stays seamless)
-  const modes: [hz: number, q: number, cycles: number][] = [[68, 6, 1], [113, 7, 2], [187, 8, 3]]
-  for (const [hz, q, cyc] of modes) {
-    const m = bandpass(n.slice(), hz, q)
-    for (let i = 0; i < out.length; i++) {
-      const t = i / SR
-      out[i] += m[i] * (0.55 + 0.45 * Math.sin((2 * Math.PI * cyc * t) / sec + hz))
-    }
-  }
-  // a faint high whistle of air at the mouth, almost subliminal
-  const w = bandpass(pink(sec, 1602), 1400, 9)
-  for (let i = 0; i < out.length; i++) out[i] += w[i] * 0.05 * (0.5 + 0.5 * Math.sin((2 * Math.PI * i) / SR / sec))
-  return normalize(loopify(out, 1), 0.5)
-}
-
 /** Steam: a soft, wide hiss that never quite settles (the bathroom; a bed). */
 export function bedSteam() {
   const sec = 6, n = white(sec, 1701)
@@ -684,6 +664,165 @@ export function chime(sec = 5) {
     out[i] = v * (1 - Math.exp(-t * 900))
   }
   return normalize(out, 0.5)
+}
+
+// ── the ghodiyu (P1-21) ─────────────────────────────────────────────────────────────────
+/** A handful of small brass bells (ghughra) shaken once: many tiny high partials, scattered. */
+export function ghughra(seed = 1) {
+  const r = rng(1500 + seed), out = buf(1.1)
+  for (let n = 0; n < 16; n++) {
+    const t0 = r() * 0.34, f = 3100 + r() * 2600, g = 0.4 + r() * 0.6
+    for (let i = 0; i < 0.5 * SR; i++) {
+      const t = i / SR, k = Math.floor(t0 * SR) + i
+      if (k < out.length) out[k] += (Math.sin(2 * Math.PI * f * t) + 0.5 * Math.sin(2 * Math.PI * f * 1.51 * t)) * Math.exp(-t * 17) * g
+    }
+  }
+  return normalize(out, 0.45)
+}
+/** Wood and rope taking a weight: a slow train of stick-slip ticks through a wooden body. */
+export function creak(seed = 1) {
+  const r = rng(1600 + seed), out = buf(0.9)
+  let t = 0.03
+  while (t < 0.7) {
+    const i0 = Math.floor(t * SR)
+    for (let i = 0; i < 260; i++) if (i0 + i < out.length) out[i0 + i] += (r() * 2 - 1) * Math.exp(-i / 50) * Math.sin(Math.PI * Math.min(1, t / 0.7))
+    t += 0.012 + 0.02 * Math.abs(Math.sin(t * 9 + seed))
+  }
+  const a = bandpass(out.slice(), 420, 6), b = bandpass(out, 980, 7)
+  for (let i = 0; i < a.length; i++) a[i] += b[i] * 0.6
+  return normalize(a, 0.5)
+}
+/** A CRT switching on (degauss thump and the 15.6 kHz whine, folded lower) or off (a falling zip). */
+export function crt(on = true) {
+  const out = buf(1.4), n = white(1.4, 1701)
+  let ph = 0
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    ph += (2 * Math.PI * (on ? 9800 * (1 - Math.exp(-t * 9)) : 5200 * Math.exp(-t * 7))) / SR
+    out[i] = Math.sin(ph) * 0.1 * (on ? Math.exp(-t * 2) : Math.exp(-t * 5)) + Math.sin(2 * Math.PI * 50 * t) * Math.exp(-t * 9) * (on ? 0.9 : 0.3) + n[i] * Math.exp(-t * 40) * 0.5
+  }
+  return normalize(out, 0.5)
+}
+/** A steel plate hits stone, then rolls on its rim faster and faster until it lies still. */
+export function thali() {
+  const sec = 3.4, out = buf(sec), fs = [820, 1310, 2140, 3380, 4720]
+  const ring = (t0: number, g: number, d: number) => {
+    const i0 = Math.floor(t0 * SR)
+    for (let i = 0; i < 0.9 * SR && i0 + i < out.length; i++) {
+      const t = i / SR
+      out[i0 + i] += fs.reduce((s, f, k) => s + Math.sin(2 * Math.PI * f * t + k) * Math.exp(-t * d * (1 + k * 0.4)) / (1 + k * 0.5), 0) * g
+    }
+  }
+  ring(0, 1, 5)
+  let t = 0.3, gap = 0.24
+  while (t < 3.1) {
+    ring(t, 0.34 * (1 - t / 3.6), 14)
+    t += gap
+    gap = Math.max(0.028, gap * 0.9)
+  }
+  return normalize(out, 0.8)
+}
+/** An open hand on a cheek. */
+export function slap() {
+  const out = white(0.35, 1801)
+  highpass(out, 500)
+  for (let i = 0; i < out.length; i++) out[i] *= Math.exp(-(i / SR) * 55)
+  return normalize(out, 0.75)
+}
+/** A police siren winding up and down, heard from a street away (square-ish wail, soft top). */
+export function siren(sec = 5) {
+  const out = buf(sec)
+  let ph = 0
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    // the wail: up and down every 1.7 s, starting low as it winds up
+    const f = 620 + 640 * (0.5 - 0.5 * Math.cos((2 * Math.PI * t) / 1.7)) * Math.min(1, t / 0.8)
+    ph += (2 * Math.PI * f) / SR
+    out[i] = Math.tanh(2.2 * Math.sin(ph)) * Math.min(1, t * 4) * Math.min(1, (sec - t) * 2)
+  }
+  lowpass(out, 3200)
+  return normalize(out, 0.5)
+}
+/** A constable's whistle: a pea trilling in a steel whistle, two blasts. */
+export function whistle() {
+  const out = buf(1.3)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, on = (t < 0.45 ? 1 : 0) + (t > 0.6 && t < 1.25 ? 1 : 0)
+    out[i] = Math.sin(2 * Math.PI * 2900 * t + 0.6 * Math.sin(2 * Math.PI * 34 * t)) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 34 * t)) * on
+  }
+  return normalize(out, 0.45)
+}
+/** Something soft and wet bursting underfoot (tomatoes). */
+export function splat(seed = 1) {
+  const out = white(0.25, 1900 + seed)
+  lowpass(out, 900)
+  for (let i = 0; i < out.length; i++) out[i] *= Math.exp(-(i / SR) * 30) * (1 + 0.6 * Math.sin(i * 0.02))
+  return normalize(out, 0.6)
+}
+/** A tattoo machine: a coil motor buzzing at ~120 Hz, rough and close, with its little rattle. */
+export function tattoo(sec = 1.6) {
+  const out = buf(sec), r = rng(2100)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    // pulse train from the armature (rich harmonics), plus rattle noise riding each stroke
+    const ph = (t * 118) % 1
+    const stroke = ph < 0.18 ? 1 : -0.25
+    out[i] = (stroke * 0.7 + (r() - 0.5) * 0.5 * (ph < 0.3 ? 1 : 0.2)) * Math.min(1, t * 30) * Math.min(1, (sec - t) * 30)
+  }
+  lowpass(out, 4200)
+  return normalize(out, 0.5)
+}
+/** An Indian ringback tone, ringing out: two 400 Hz bursts, then a gap. */
+export function ringout(sec = 3) {
+  const out = buf(sec)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR, c = t % 2
+    const on = c < 0.4 || (c > 0.6 && c < 1.0) ? 1 : 0
+    out[i] = Math.sin(2 * Math.PI * 400 * t) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 25 * t)) * on
+  }
+  return normalize(out, 0.3)
+}
+/** A television in the next corner of the room: a thin looping tune and chatter through a 3-inch speaker. */
+export function bedTv() {
+  const sec = 9.6, out = buf(sec), r = rng(1900)
+  const scale = [392, 440, 493.9, 587.3, 659.3, 784]
+  const step = 0.2
+  let f = 392
+  for (let n = 0; n < sec / step; n++) {
+    if (n % 2 === 0 || r() > 0.5) f = scale[Math.floor(r() * scale.length)]
+    const i0 = Math.floor(n * step * SR)
+    for (let i = 0; i < step * SR && i0 + i < out.length; i++) {
+      const t = i / SR
+      out[i0 + i] += Math.sign(Math.sin(2 * Math.PI * f * t)) * Math.exp(-t * 11) * 0.5
+    }
+  }
+  const talk = bandpass(pink(sec, 1901), 1100, 1.4)
+  for (let i = 0; i < out.length; i++) {
+    const t = i / SR
+    out[i] += talk[i] * 1.6 * Math.max(0, Math.sin(t * 13) * Math.sin(t * 2.1)) * Math.min(1, t * 4, (sec - t) * 4)
+  }
+  return normalize(bandpass(out, 1500, 0.7), 0.5)
+}
+
+
+// ── the dance (P2-01) ───────────────────────────────────────────────────────────────────
+/** A breakbeat at 120 BPM, four bars (8 s exactly, so it loops on the count): kick, snare, hats, a bass line. */
+export function bedBeat() {
+  const beat = 0.5, sec = 8, out = buf(sec)
+  const n = white(sec, 2101), hat = highpass(white(sec, 2102), 7000)
+  const add = (t0: number, len: number, f: (t: number, i: number) => number) => {
+    const i0 = Math.floor(t0 * SR)
+    for (let i = 0; i < len * SR; i++) out[(i0 + i) % out.length] += f(i / SR, (i0 + i) % out.length)
+  }
+  const bass = [55, 55, 65.4, 49]
+  for (let bar = 0; bar < 4; bar++) {
+    const b0 = bar * 4 * beat
+    for (const q of [0, 0.75, 2.5, ...(bar === 3 ? [3.25] : [])]) add(b0 + q * beat, 0.3, (t) => Math.sin(2 * Math.PI * (48 * t + 9 * (1 - Math.exp(-t * 30)))) * Math.exp(-t * 13))
+    for (const q of [1, 3, ...(bar % 2 ? [3.75] : [])]) add(b0 + q * beat, 0.22, (t, i) => (n[i] * 0.55 + Math.sin(2 * Math.PI * 190 * t) * 0.4) * Math.exp(-t * 24))
+    for (let e = 0; e < 8; e++) add(b0 + (e / 2 + (e % 2 ? 0.06 : 0)) * beat, 0.06, (t, i) => hat[i] * 0.3 * (e % 2 ? 1 : 0.6) * Math.exp(-t * 70))
+    for (const q of [0, 1.5, 2.5, 3.5]) add(b0 + q * beat, 0.24, (t) => Math.tanh(Math.sin(2 * Math.PI * bass[bar] * t) * 2) * 0.35 * Math.exp(-t * 5) * Math.min(1, t * 200))
+  }
+  return normalize(out, 0.8)
 }
 
 /** Generated impulse response for the reverb send (stereo). */

@@ -31,7 +31,7 @@ export const PHASES: PhaseDef[] = [
 
 export const SCENES: SceneDef[] = [
   // ── 01 THE NAME ──────────────────────────────────────────────
-  { id: 'p1.cave', phase: 1, title: 'The cave', length: 8, source: 'SYMBOLIC' },
+  { id: 'p1.ghodiyu', phase: 1, title: 'The ghodiyu', length: 12, source: 'RECONSTRUCTION' },
   { id: 'p1.frame', phase: 1, title: 'The first frame', length: 5, source: 'RECONSTRUCTION' },
   { id: 'p1.gallery', phase: 1, title: 'The gallery of the gaze', length: 9, source: 'COMPOSITE' },
   { id: 'p1.house', phase: 1, title: 'The house of frosted glass', length: 6, source: 'COMPOSITE' },
@@ -42,7 +42,7 @@ export const SCENES: SceneDef[] = [
   { id: 'p2.drawings', phase: 2, title: 'The drawings', length: 6, source: 'MEMORY' },
   { id: 'p2.strings', phase: 2, title: 'Strings, keys and bellows', length: 5, source: 'MEMORY' },
   { id: 'p2.court', phase: 2, title: 'The court', length: 6, source: 'MEMORY' },
-  { id: 'p2.stage', phase: 2, title: 'The stage', length: 5, source: 'MEMORY' },
+  { id: 'p2.stage', phase: 2, title: 'The dance', length: 14, source: 'MEMORY' },
   { id: 'p2.machine', phase: 2, title: 'The first machine', length: 6, source: 'MEMORY' },
   { id: 'p2.converge', phase: 2, title: 'One man, every material', length: 6, source: 'SYMBOLIC' },
 
@@ -50,7 +50,7 @@ export const SCENES: SceneDef[] = [
   { id: 'p3.street', phase: 3, title: 'The street', length: 6, source: 'COMPOSITE' },
   { id: 'p3.club', phase: 3, title: 'Ballers Club', length: 5, source: 'MEMORY' },
   { id: 'p3.calls', phase: 3, title: 'The one people call', length: 6, source: 'PATTERN' },
-  { id: 'p3.fight', phase: 3, title: 'Force becomes friction', length: 6, source: 'COMPOSITE' },
+  { id: 'p3.fight', phase: 3, title: 'The turf war', length: 16, source: 'COMPOSITE' },
   { id: 'p3.ward', phase: 3, title: 'The ward', length: 7, source: 'RECONSTRUCTION' },
 
   // ── 04 LOVE, LOYALTY & THE COST OF STAYING ───────────────────
@@ -60,7 +60,7 @@ export const SCENES: SceneDef[] = [
   { id: 'p4.crash', phase: 4, title: 'The crash', length: 6, source: 'MEMORY' },
   { id: 'p4.panditaein', phase: 4, title: 'Panditaein · the long parallel', length: 8, source: 'RECONSTRUCTION' },
   { id: 'p4.group', phase: 4, title: 'The group · Kshitij', length: 7, source: 'COMPOSITE' },
-  { id: 'p4.shivi', phase: 4, title: 'Shivi · the bite', length: 6, source: 'RECONSTRUCTION' },
+  { id: 'p4.shivi', phase: 4, title: 'Shivi · the bite, and the leaving', length: 18, source: 'RECONSTRUCTION' },
   { id: 'p4.clearing', phase: 4, title: 'The clearing', length: 5, source: 'SYMBOLIC' },
   { id: 'p4.push', phase: 4, title: 'The push', length: 5, source: 'SYMBOLIC' },
 

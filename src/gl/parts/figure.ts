@@ -183,8 +183,8 @@ export interface FigureOpts {
   top?: Material
   /** Trousers in this material: a shell over both legs to the ankle. */
   bottom?: Material
-  /** Material for the body and its garments (shadow/silhouette material). */
-  material: Material
+  /** Material for the body and its garments (shadow/silhouette). Omit to keep the GLB's own (cast.ts). */
+  material?: Material
 }
 
 export interface Figure {
@@ -196,18 +196,22 @@ export interface Figure {
    * `ground` false skips grounding (`at` is then the pelvis root position as authored).
    */
   poseM(m: MPose, at: Vector3, facing: Vector3, lift?: number, ground?: boolean): void
+  /** Let hands, knees, elbows, shoulders and the head carry the body too (floor work, handstands, the fallen). */
+  allFours: boolean
   /** World position of a bone (after `pose`). */
   bonePos(name: string, out: Vector3): Vector3
 }
 
 // scratch objects (posing is synchronous, so sharing is safe)
 const _a = new Vector3(), _b = new Vector3(), _d = new Vector3(), _q = new Quaternion(), _qw = new Quaternion(), _qp = new Quaternion()
-const _f = new Vector3(), _w = new Vector3(), _ax = new Vector3(), _c = new Vector3(), _qt = new Quaternion()
+const _f = new Vector3(), _w = new Vector3(), _ax = new Vector3(), _c = new Vector3(), _qt = new Quaternion(), _qc = new Quaternion()
 // one scratch flat pose for the FigurePose → MPose path of `pose()`
 const _m = mpose()
 
 /** Chain index → facing channel that twists that bone after it is aimed (pelvis, chest). */
 const TWIST_AFTER: Record<number, number> = { 0: CH.pelvisFwd, 3: CH.chestFwd }
+/** Chain index of an upper arm → its collarbone. */
+const CLAVICLE: Record<number, string> = { 5: 'clavicle_r', 8: 'clavicle_l' }
 /** The head is turned outright to its facing right after the neck is aimed (chain index 4). */
 const HEAD_AFTER = 4
 
@@ -225,7 +229,7 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
   scene.traverse((ob) => {
     if ((ob as SkinnedMesh).isSkinnedMesh) {
       const m = ob as SkinnedMesh
-      m.material = o.material
+      if (o.material) m.material = o.material
       // skinned bounds don't follow the pose; never cull (figures are few)
       m.frustumCulled = false
     }
@@ -247,7 +251,7 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
   const wp = (b: Object3D, out: Vector3) => b.getWorldPosition(out)
 
   // garments: a bone-aligned tapered tube (in the bone's local space, from joint to next joint)
-  const tube = (bone: Bone, next: Bone, r0: number, r1: number, extra = 1, mat: Material = o.material) => {
+  const tube = (bone: Bone, next: Bone, r0: number, r1: number, extra = 1, mat: Material = o.material!) => {
     const len = next.position.length() * extra
     const g = new CylinderGeometry(r1, r0, len, 14, 1, true)
     // cylinder axis is +Y; move it so it starts at the joint, then turn it onto the bone
@@ -355,8 +359,13 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
     [bones.foot_l, 0.075 * k], [bones.foot_r, 0.075 * k], [bones.ball_l, 0.025 * k], [bones.ball_r, 0.025 * k], [bones.pelvis, 0.09 * k],
   ]
 
+  // everything else that can carry weight, used while `allFours` is on (mirrors BODY_CONTACTS in bvh_to_clip.py)
+  const limbs: [Bone, number][] = (['l', 'r'] as const).flatMap((s) => ([[`calf_${s}`, 0.055], [`hand_${s}`, 0.03], [`middle_01_${s}`, 0.015], [`lowerarm_${s}`, 0.04], [`upperarm_${s}`, 0.07]] as const).map(([n, r]) => [bones[n], r * k] as [Bone, number])).filter(([b]) => b)
+  limbs.push([bones.head, 0.1 * k])
+
   const fig: Figure = {
     root,
+    allFours: false,
     bonePos: (name, out) => wp(bones[name], out),
     pose(p, at, facing) {
       fig.poseM(toMPose(p, _m), at, facing)
@@ -378,6 +387,15 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
           // a zero-length bone (or a zero direction) would give NaN rotations: skip it
           if (cur.lengthSq() > 1e-10) {
             cur.normalize()
+            // the collarbone takes part of every arm movement (shoulders drop with hanging arms
+            // and rise with raised ones); the arm then covers the rest
+            const clav = CLAVICLE[i] ? bones[CLAVICLE[i]] : undefined
+            if (clav) {
+              _q.setFromUnitVectors(cur, _d)
+              turnWorld(clav, _qc.identity().slerp(_q, 0.2))
+              wp(bone, _a)
+              cur.copy(wp(next, _b)).sub(_a).normalize()
+            }
             // shortest rotation from the current to the wanted direction, in world space
             turnWorld(bone, _q.setFromUnitVectors(cur, _d))
           }
@@ -410,6 +428,11 @@ export function buildFigure(src: Object3D, o: FigureOpts): Figure {
           wp(c, _a)
           low = Math.min(low, _a.y - off)
         }
+        if (fig.allFours)
+          for (const [c, off] of limbs) {
+            wp(c, _a)
+            low = Math.min(low, _a.y - off)
+          }
         root.position.y += at.y + lift - low
       } else root.position.y += lift
       root.updateMatrixWorld(true)

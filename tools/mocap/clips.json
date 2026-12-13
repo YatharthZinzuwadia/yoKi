@@ -286,6 +286,190 @@
       "end": 12.0,
       "loop": true,
       "note": "relaxed walk/stand"
+    },
+    "b_top": {
+      "src": "85_11.bvh",
+      "start": 1.6,
+      "end": 15,
+      "loop": false,
+      "full": true,
+      "bpm": 122,
+      "note": "b-boy toprock"
+    },
+    "b_top2": {
+      "src": "85_14.bvh",
+      "start": 1.0,
+      "end": 10.2,
+      "loop": false,
+      "full": true,
+      "bpm": 120,
+      "note": "b-boy toprock, kicks, drop"
+    },
+    "b_groove": {
+      "src": "85_03.bvh",
+      "start": 5.0,
+      "end": 25.0,
+      "loop": false,
+      "full": true,
+      "bpm": 133,
+      "note": "hip-hop grooves and drops"
+    },
+    "b_foot": {
+      "src": "85_04.bvh",
+      "start": 5.0,
+      "end": 18.0,
+      "loop": false,
+      "full": true,
+      "bpm": 133,
+      "note": "footwork on the floor"
+    },
+    "b_freeze": {
+      "src": "85_04.bvh",
+      "start": 15.2,
+      "end": 20.3,
+      "loop": false,
+      "full": true,
+      "note": "footwork into a one-hand freeze on the LEFT hand (18.5 s)"
+    },
+    "b_power": {
+      "src": "85_14.bvh",
+      "start": 15.6,
+      "end": 23.0,
+      "loop": false,
+      "full": true,
+      "note": "floor power, inverted kick, up"
+    },
+    "c_turn": {
+      "src": "05_06.bvh",
+      "start": 0.0,
+      "end": 5.6,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: tilt, turns, leap"
+    },
+    "c_leap": {
+      "src": "05_20.bvh",
+      "start": 4.5,
+      "end": 8.8,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: long line, leap, back bend"
+    },
+    "c_fold": {
+      "src": "05_04.bvh",
+      "start": 4.3,
+      "end": 9.6,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: arabesque, fold, reach"
+    },
+    "c_high": {
+      "src": "05_08.bvh",
+      "start": 0.0,
+      "end": 4.2,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: high leg, leap"
+    },
+    "c_phrase": {
+      "src": "05_18.bvh",
+      "start": 9.9,
+      "end": 15.4,
+      "loop": false,
+      "full": true,
+      "speed": 0.85,
+      "note": "contemporary: kick, spiral, jump, reach"
+    },
+    "strike": {
+      "src": "02_05.bvh",
+      "start": 1.5,
+      "end": 14.0,
+      "loop": true,
+      "note": "overhand punches and strikes: stick, stump, belt"
+    },
+    "sword": {
+      "src": "02_07.bvh",
+      "start": 1.0,
+      "end": 17.5,
+      "loop": true,
+      "note": "swordplay: swinging a stump or a stick, two ways"
+    },
+    "bat_swing": {
+      "src": "124_07.bvh",
+      "start": 2.2,
+      "end": 5.0,
+      "loop": false,
+      "note": "baseball swing: the cricket bat"
+    },
+    "hooks": {
+      "src": "113_13.bvh",
+      "start": 0.6,
+      "end": 8.4,
+      "loop": true,
+      "note": "wide street punches"
+    },
+    "kick": {
+      "src": "111_19.bvh",
+      "start": 5.0,
+      "end": 8.0,
+      "loop": false,
+      "note": "front kick"
+    },
+    "duck": {
+      "src": "77_09.bvh",
+      "start": 0.8,
+      "end": 4.4,
+      "loop": false,
+      "note": "ducks with the arms over the head"
+    },
+    "fall_back": {
+      "src": "90_17.bvh",
+      "start": 2.2,
+      "end": 5.4,
+      "loop": false,
+      "full": true,
+      "note": "feet go, lands on his back"
+    },
+    "fall_flat": {
+      "src": "90_18.bvh",
+      "start": 0.0,
+      "end": 3.0,
+      "loop": false,
+      "full": true,
+      "note": "legs taken, falls flat"
+    },
+    "getup_b": {
+      "src": "139_17.bvh",
+      "start": 0.6,
+      "end": 5.9,
+      "loop": false,
+      "full": true,
+      "note": "pushes himself up off the ground"
+    },
+    "kneel": {
+      "src": "23_03.bvh",
+      "start": 0.3,
+      "end": 5.0,
+      "loop": false,
+      "note": "kneels to comfort someone"
+    },
+    "run": {
+      "src": "16_35.bvh",
+      "start": 0.37,
+      "end": 1.17,
+      "loop": true,
+      "note": "run: the chase"
+    },
+    "run_fast": {
+      "src": "16_45.bvh",
+      "start": 0.36,
+      "end": 1.06,
+      "loop": true,
+      "note": "fast run: scattering from the police"
     }
   }
 }

@@ -23,6 +23,7 @@ uniform vec4 uYLPos[MAX_YL];
 uniform vec4 uYLCol[MAX_YL];
 uniform float uBands;
 uniform vec4 uRim;
+uniform vec3 uSpec; // highlight colour and strength (metals tint it, cloth barely has one)
 uniform vec4 uDetail; // bump amount, scale, crevice darkening, colour variation
 uniform sampler2D uTriMap;
 uniform sampler2D uTriNor;
@@ -119,7 +120,7 @@ const CHUNK = /* glsl */ `
     vec3 H = normalize(L + yView);
     float shin = 2.0 / max(roughnessFactor * roughnessFactor * roughnessFactor, 0.004);
     float spec = pow(clamp(dot(normal, H), 0.0, 1.0), shin) * (1.0 - roughnessFactor * 0.85);
-    reflectedLight.directSpecular += radiance * spec * 0.35 * step(0.0, ndl);
+    reflectedLight.directSpecular += radiance * uSpec * spec * 0.35 * step(0.0, ndl);
   }
   if (uRim.w > 0.0) {
     float rim = pow(1.0 - clamp(dot(normal, yView), 0.0, 1.0), 3.0);
@@ -133,6 +134,8 @@ export interface PaintedParams extends MeshStandardMaterialParameters {
   bands?: number
   /** Rim light colour + strength. */
   rim?: [number, number, number, number]
+  /** Highlight from the scene lights: a strength, or a colour (metals). Default 1. */
+  spec?: number | [number, number, number]
   /** Procedural surface detail: [bump, scale, crevice, colour variation] (stone, plaster, skin). */
   detail?: [number, number, number, number]
   /** Triplanar photo-texture (see header). `scale` = repeats per metre. */
@@ -168,15 +171,17 @@ export function triSet(name: string): TriSet {
 export class PaintedMaterial extends MeshStandardMaterial {
   readonly uBands: { value: number }
   readonly uRim: { value: Vector4 }
+  readonly uSpec: { value: Vector3 }
   readonly uDetail: { value: Vector4 }
   readonly uTri: { value: Vector4 }
   readonly uTriTint: { value: Vector3 }
   readonly tri: TriSet | null
 
-  constructor({ bands = 0, rim = [0, 0, 0, 0], detail = [0, 1, 0, 0], tri, ...params }: PaintedParams = {}) {
+  constructor({ bands = 0, rim = [0, 0, 0, 0], detail = [0, 1, 0, 0], spec = 1, tri, ...params }: PaintedParams = {}) {
     super(params)
     this.uBands = { value: bands }
     this.uRim = { value: new Vector4(...rim) }
+    this.uSpec = { value: typeof spec === 'number' ? new Vector3().setScalar(spec) : new Vector3(...spec) }
     this.uDetail = { value: new Vector4(...detail) }
     this.tri = tri?.set ?? null
     this.uTri = { value: new Vector4(tri?.scale ?? 1, tri?.normal ?? 1, tri?.rough ?? 0.8, tri ? 1 : 0) }
@@ -186,6 +191,7 @@ export class PaintedMaterial extends MeshStandardMaterial {
       s.uniforms.uYLCol = sharedUniforms.uYLCol
       s.uniforms.uBands = this.uBands
       s.uniforms.uRim = this.uRim
+      s.uniforms.uSpec = this.uSpec
       s.uniforms.uDetail = this.uDetail
       s.uniforms.uTri = this.uTri
       s.uniforms.uTriTint = this.uTriTint

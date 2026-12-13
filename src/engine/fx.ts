@@ -14,6 +14,8 @@ export const fx = {
   ca: 0,
   /** Camera shake amplitude (metres / radians, small). */
   shake: 0,
+  /** Last frame's shake. Scenes run after the camera, so the camera reads what they asked for a frame ago. */
+  shaken: 0,
   /** Extra blood veil on the left of frame. */
   blood: 0,
 
@@ -22,6 +24,7 @@ export const fx = {
     this.black = 0
     this.exposure = 0
     this.ca = 0
+    this.shaken = this.shake
     this.shake = 0
     this.blood = 0
   },

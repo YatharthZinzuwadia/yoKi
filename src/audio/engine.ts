@@ -23,9 +23,12 @@ const BED_SOURCES = {
   fluoro: () => S.bedFluoro(),
   flies: () => S.bedFlies(),
   droneWarm: () => S.bedDrone([73.42, 110, 138.59, 220], 8, 23), // D2 A2 C#3 A3
-  // P1-16: the cave's breathing room modes; steam in the bathroom
-  cave: () => S.bedCave(),
+  // P1-16: steam in the bathroom
   steam: () => S.bedSteam(),
+  // P1-21: the family television
+  tv: () => S.bedTv(),
+  // P2-01: the dance beat, 120 BPM (the tempo every dance clip is conformed to)
+  beat: () => S.bedBeat(),
 }
 
 const ONE_SHOTS = {
@@ -86,6 +89,23 @@ const ONE_SHOTS = {
   plead1: () => S.plead(2),
   plead2: () => S.plead(3),
   chime: () => S.chime(),
+  // P1-21 — the ghodiyu
+  ghughra0: () => S.ghughra(1),
+  ghughra1: () => S.ghughra(2),
+  creak0: () => S.creak(1),
+  creak1: () => S.creak(2),
+  crtOn: () => S.crt(true),
+  crtOff: () => S.crt(false),
+  thali: () => S.thali(),
+  slap: () => S.slap(),
+  // Chapter 03 — the turf war
+  siren: () => S.siren(),
+  whistle: () => S.whistle(),
+  splat0: () => S.splat(1),
+  splat1: () => S.splat(2),
+  // Chapter 04 — Shivi
+  tattoo: () => S.tattoo(),
+  ringout: () => S.ringout(),
 }
 export type Cue = keyof typeof ONE_SHOTS
 
@@ -172,8 +192,21 @@ class AudioEngine {
     const send = ctx.createGain()
     send.gain.value = 0.5
     gain.connect(send).connect(this.wet)
-    src.start(ctx.currentTime + Math.random() * 0.05)
+    const at = ctx.currentTime + Math.random() * 0.05
+    if (name === 'beat') this.beatStart = at
+    src.start(at)
     this.beds.set(name, { gain, level: 0 })
+  }
+
+  /** True while one of the creator's songs is sounding (the procedural beat then stays out of its way). */
+  private songOn() {
+    return this.songs.some((s) => s.playing && s.ok)
+  }
+  private beatStart = -1
+  /** Seconds into the dance beat as heard now; the film's own clock before sound is unlocked. */
+  beatClock() {
+    const c = this.ctx
+    return c && this.beatStart >= 0 && c.state === 'running' ? Math.max(0, c.currentTime - this.beatStart - (c.outputLatency || 0)) : film.clock
   }
 
   setMuted(m: boolean) {
@@ -261,7 +294,8 @@ class AudioEngine {
     if (!ctx) return
     const now = ctx.currentTime
     for (const [name, bed] of this.beds) {
-      const target = BEDS.level(name, film.t)
+      // the procedural beat gives way to a real song
+      const target = name === 'beat' && this.songOn() ? 0 : BEDS.level(name, film.t)
       if (Math.abs(target - bed.level) > 0.002) {
         bed.level = target
         bed.gain.gain.setTargetAtTime(target, now, 0.25)

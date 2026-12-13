@@ -19,3 +19,6 @@ v2 come from these CMU takes (free for any use; CMU and B. Hahne place no restri
 07_01 08_04 91_14 137_42 137_24 16_33 77_02 139_02 137_23 137_41 40_10 18_08 22_21 13_04 18_12
 82_05 111_09 113_15 05_02 05_12 55_01 111_05 141_12 13_17 14_01 143_23 144_20 22_12 90_16
 140_01 79_36 79_72 79_71 113_24 69_18 82_06 13_14 79_70 80_44 14_17 77_04 141_27 142_13.
+
+Dance (2026-12-11): `full: true` keeps the whole body's turning (floor work, handstands); `bpm` is the
+take's own tempo, conformed to 120. Clips: b_top (85_11.bvh), b_top2 (85_14.bvh), b_groove (85_03.bvh), b_foot (85_04.bvh), b_freeze (85_04.bvh), b_power (85_14.bvh), c_turn (05_06.bvh), c_leap (05_20.bvh), c_fold (05_04.bvh), c_high (05_08.bvh), c_phrase (05_18.bvh).

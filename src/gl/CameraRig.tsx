@@ -188,7 +188,7 @@ export function CameraRig() {
 
     // handheld rotation noise + the step nod + shake. Shake keeps the scenes' authored
     // amplitudes (fx.shake ≈ metres; ~0.6 of it in radians) but is band-limited noise now
-    const a = fx.shake
+    const a = reduced ? 0 : fx.shaken
     const hy = noise(k * 0.55, 1.3) * 0.0032 * hand + noise(k * 7.0, 4.1) * 0.5 * a
     const hp = noise(k * 0.47, 7.7) * 0.0026 * hand + noise(k * 7.7, 9.2) * 0.5 * a - Math.abs(Math.cos(st.step)) * BOB_PITCH * w * 0.5
     const hr = noise(k * 0.39, 2.2) * 0.0018 * hand + noise(k * 6.1, 5.5) * 0.6 * a

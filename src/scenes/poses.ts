@@ -52,3 +52,11 @@ export const P: Record<string, FigurePose> = {
   /** Rising from the seat: weight forward over the feet. */
   rising: { ...FIG.stand, ...legs([[-0.2, -0.6, 0.8], [-0.1, -1, -0.1], [0, -0.3, 1]], [[0.2, -0.6, 0.8], [0.1, -1, -0.1], [0, -0.3, 1]]), ...arms([[-0.3, -0.9, 0.4], [-0.1, -0.9, 0.4], [0, -1, 0.2]], [[0.3, -0.9, 0.4], [0.1, -0.9, 0.4], [0, -1, 0.2]]), ...spine([0, 1, 0.35], [0, 1, 0.4], [0, 1, 0.3], [0, 1, 0.2]) },
 }
+
+/** Nataraja: on the right leg, the left lifted and swung across, right hand raised, left arm sweeping. */
+export const NATARAJA: FigurePose = {
+  ...FIG.stand, pelvisFwd: [0, 0, 1], chestFwd: [0, 0, 1], headFwd: [0, 0, 1],
+  thigh_r: [-0.12, -1, 0.28], calf_r: [-0.05, -1, -0.3], foot_r: [-0.2, -0.3, 1], thigh_l: [-0.45, -0.05, 0.9], calf_l: [-0.75, -0.55, 0.2], foot_l: [-0.7, -0.35, 0.6],
+  upperarm_r: [-0.95, -0.15, 0.25], lowerarm_r: [-0.1, 1, 0.25], hand_r: [0, 1, 0.3], upperarm_l: [0.15, 0.1, 1], lowerarm_l: [-0.95, -0.1, 0.35], hand_l: [-0.7, -0.75, 0.1],
+  spine_02: [0.1, 1, 0], spine_03: [0.12, 1, 0], neck_01: [0.08, 1, 0.1],
+}

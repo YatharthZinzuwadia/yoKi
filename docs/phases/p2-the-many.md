@@ -142,7 +142,9 @@
 
 > **Creator:** nothing to cut. Give this chapter the same depth of polish Chapter 01 got, and **make dance a real part of it**: he danced professionally, and the current dance animation is stiff. This section wins over the beats above where they differ.
 
-### P2-01 · Dance becomes a showpiece (A)
+### P2-01 · Dance becomes a showpiece (A) — built 2026-12-11, waiting for the creator's eye
+
+> **As built** (`src/scenes/p2/Stage.tsx`, 14 units): studio mirror (0–3), stage with Dharmesh and the Nataraja hold (3–7.2), the class and the child's arm (7.2–9.2), the cypher and the freeze that breaks (9.2–11.2), the ward (11.25–14). Motion is CMU b-boy, hip-hop and contemporary capture on a 120 BPM clock. Guesses: the clothes, the car-park cypher, the number of children, no dialogue. **His own capture can still replace any clip** (`tools/mocap/README.md`).
 
 02.4 grows from one stage beat into a **four-part dance sequence**, the emotional peak of the chapter:
 
@@ -161,7 +163,9 @@
 - **New closing beat, 4. The freeze that broke.** In the cypher, the camera goes upside down into a one-hand freeze on the planted hand, the kada flashing on the right wrist. The arm buckles: a crack, the frame drops, the music cuts to a ringing silence. Then, in one continuous move, a hospital-white room: a cast and surgical pins in X-ray light, a wall calendar turning four months, the dance shoes in a corner gathering dust (rhymes with the gym bag in 04.3). The music never comes back to the stage. **Exit:** the IV line taped to the hand becomes the **cable** that leads into 02.5, the first machine. (The **left** hand broke, creator 2026-12-10.)
 - **Text:** statement: *I danced until my hand gave out. I never got the floor back.* (authored)
 
-### P2-02 · Every scene gets the Chapter 01 treatment (B)
+### P2-02 · Every scene gets the Chapter 01 treatment (B) — built 2026-12-11, waiting for the creator's eye
+
+> **As built:** paper world of layered card with white cut edges, sprung hinges and his hand drawing the line; the three drawings are graphite made from the film's own cast (`tools/portraits`); guitar with a plucking hand and a carved harmonium; a real sports hall with a dribbling hand and a net that reacts; the bedroom with the opened PC, his hand and his father's on one screwdriver; the closing vista with detailed models and the real him. Wall labels (stacks, nexushub) removed per the voice doc. The spelling bee, debate and report cards are not shown yet.
 
 - **Real spaces, not flat sets:** the paper world gets layered paper with thickness, fibre and soft contact shadows; the guitar landscape gets real wood grain and lacquer; the court gets a real hall (bleachers, banners, hoop with a moving net); the machine room gets a lived-in child's bedroom.
 - **Continuous transitions with no pops** (the Chapter 01 rule: nothing changes at a visibility margin; everything fades on `u`).

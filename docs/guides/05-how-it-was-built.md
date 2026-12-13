@@ -56,12 +56,11 @@ Our painted shader loops over a **fixed 12 lights** (a changing count would reco
 |---|---|---|
 | Cave tunnel | A tube swept along a Catmull-Rom curve, each ring's vertices pushed by 3D Perlin noise (fbm). **Strata:** a sharpened sine of the height (`|sin|^6`) carves thin horizontal ledges into the walls only, like sandstone beds. **Floor:** the bottom third of each ring is blended flat, so the filament and the puddle lie *on* it. | `src/gl/parts/caveGeometry.ts` |
 | Real stone on procedural rock | A CC0 photo-texture (ambientCG Rock061) **triplanar**-mapped: projected along X, Y and Z and blended by the surface normal, so a mesh with no UVs gets seamless texture. Light vertex colours only modulate it. Roughness comes from the texture, which is why it's matte, not shiny. | `src/gl/materials/painted.ts` |
-| The cave paintings | Drawn at load time in a 2D canvas with "pigment" helpers (strokes drawn 5× with jitter and low alpha; erosion by erasing specks and flakes). Five Bhimbetka-style pictographs: born, the gaze, the pose, home, the hand stencil with the kada ring. Placed by **raycasting** sideways from the cave's centre line to find the wall, then projected onto the rock with three's `DecalGeometry` so the paint follows every bump. The camera keys are derived from the same wall points. | `src/gl/parts/pictographs.ts`, `src/scenes/p1/caveLayout.ts` |
-| Stalactites dripping | One lumpy lathe shape, instanced. Each one's root is found by raycasting up to the ceiling. The water drips fall from real stalactite tips. | `src/scenes/p1/Cave.tsx` |
-| The puddle | three's `Reflector`, with two tricks: (1) its mirror camera sees only **layer 1** (the filament and drips), so it's cheap and never needs to re-light the rock; (2) **premultiplied blending**: the reflection is *added* while alpha darkens the stone under it, so it reads as shallow water, not a black hole. A drip falling into it drives an expanding ripple ring in the shader. | `Cave.tsx` |
-| Light that walks with you | The filament's lights run ahead of the camera, which left the walls beside you black. A soft warm light now rides 1.4 m in front of and below the camera, plus a gentle hemisphere fill, so the stone is always readable. | `Cave.tsx` |
-| The filament | A tube along a curve, with a shader that reveals it up to `uReveal` and puts a hot "head" at the tip. Scene lights follow the head, which is why the cave is lit by the line. | `src/gl/parts/Filament.tsx`, `src/scenes/p1/Cave.tsx` |
-| Drips | Instanced spheres falling on a wall-clock loop, with ring ripples on landing and a spatialised drip sound when you're near. | `Cave.tsx` |
+| The cradle's swing | The camera keys alternate forward and back along an arc. Each frame the scene reads the camera's place on the arc, turns it into an angle (`asin`), and hangs the cloth, ropes and bells at that angle, so the eye and the cradle always agree. The bells ring when the angle passes zero. | `src/scenes/p1/Ghodiyu.tsx` |
+| Cuts by blinking | Two black curves drawn straight on the screen close for an instant (`buildEyelids`). People change rooms while they are shut. The same lids hang half-closed in the night beat. | `src/gl/parts/homeProps.ts` |
+| The old TV | One shader: the picture is squeezed to a line and opened again by dividing the picture's y by the opening; scanlines, a bulging tube, and a dot that stays when it is switched off. A scene light in front flickers with it, so it lights the room. | `homeProps.ts` `crtMaterial` |
+| Hands that reach | Two-bone IK on top of any pose or mocap: `fig.reach('r', point)`. `fig.grip` closes the fingers, `fig.hold(object, 'r')` puts a thing in the fist. | `src/gl/parts/cast.ts` |
+| The filament | A tube along a curve, with a shader that reveals it up to `uReveal` and puts a hot "head" at the tip. Scene lights follow the head, which is why the cave is lit by the line. | `src/gl/parts/Filament.tsx`, `src/scenes/p1/Ghodiyu.tsx` |
 | Dust | Points that are only visible near scene lights (computed in the vertex shader), so dust exists only in beams. | `src/gl/parts/Dust.tsx` |
 | Light-scan reveal of the portrait | A fragment shader shows the photo only left of `uScan`, with a bright bar at the scan line. | `src/scenes/p1/Frame.tsx` |
 | Walking through the photograph (no cut) | The gallery was moved to sit *physically behind* the giant frame (every z in Gallery/House/Name shifted +129.6 m; the layout lives in `world.ts`). The chamber's dome is cut behind a quarried rock wall (`domeGeometry({ backCut })`), and that wall is four boxes around the frame's opening, so the opening is a real doorway. The print is a **scrim** shader: a flash behind it raises `uBack` (transmitted light: warm, see-through darks), then `uRoll` discards the fabric from the bottom up while a growing cylinder climbs to the top bar. The camera never cuts; it keeps walking. | `src/scenes/p1/Frame.tsx` |
@@ -240,3 +239,50 @@ per wave. Behind the glass his lines are shouts and hers are pleas (higher, soft
 bathroom hisses with steam. The kada's ignition rings a struck steel chime: partials at 1, 2.76,
 5.40 and 8.93 times the fundamental (the modes of a free metal ring), each doubled and detuned a
 hair so it shimmers as it fades.
+
+## Chapter 02: the dance (2026-12-11)
+
+**Whole-body takes.** Ordinary clips keep the pelvis upright and only plant the feet. Dance takes are
+marked `full`: the body may turn upside down, and hands, knees, elbows, shoulders or the head can
+carry it. `figure.ts` drops the lowest of those points onto the floor, so a freeze really stands on
+its hand.
+
+**On the beat.** The converter estimates each take's tempo from its foot plants, stretches it to
+120 BPM, and starts it on a plant. `audio.beatClock()` says how far into the loop the speakers are;
+the dancers read that clock, not the scroll, so steps land on the music even while you stop. Only the
+freeze that breaks is tied to the scroll.
+
+**The mirror is not a reflection.** The dancer is solved on our side of the glass, then one matrix
+flips the whole group through the mirror plane (z becomes -z). No second render, and left stays
+left as in a real mirror. Our camera follows a third of the head's sway.
+
+**Contact shadows** (`src/gl/parts/contact.ts`). The small lamps cast no shadows, so every foot, hand
+and hip gets a soft dark disc that fades with height. One instanced draw for everyone.
+
+**Touching far things** (`touchFar` in `src/scenes/pov.ts`). His pencil seems to draw a line 2.4 m away
+and his finger to pluck a string at his feet. Neither reaches: the fingertip is placed on the line of
+sight from the eye to the far point, about 45 cm out, so on screen they meet. It is the trick of
+"holding" the moon between two fingers.
+
+**The graphite drawings** (`tools/portraits`). The cast are photographed on green in the lab, then a
+script lays tone down as pencil: noise smeared along three directions, each joining in only where the
+tone is dark enough, plus redrawn contours, paper tooth, and a fade to unfinished at the edges.
+
+## Chapter 03: the street, the turf war, the ward (2026-12-11)
+
+**A set from parts** (`src/gl/parts/setkit.ts`). Builders put boxes, cylinders and bars into a set by
+material; `build()` merges each material's pieces into one mesh. A whole street is a few dozen draw calls.
+
+**Crowds of real people** (`src/scenes/crowd.ts`). A cast figure is posed once and baked into one plain
+mesh with its clothes as vertex colours (`bakeCast`). Hundreds of copies are then one instanced draw.
+The club's strobe shows a different baked pose on each flash, which reads as dancing.
+
+**One take, scripted by lists** (`src/scenes/p3/Fight.tsx`). Every person has waypoints (where they are
+at each u) and acts (which capture or pose). Running feet are locked to the distance covered, and blows
+are a list of [u, who] that kick a spring in the victim's neck and chest. All of it is a function of the
+scroll, so the fight plays backwards when you scroll up.
+
+**Faces through latex** (`src/gl/parts/membrane.ts`). Each face is a real cast head: its skin is posed on
+the CPU and drawn into a small grid of heights, like a tiny depth camera made in code. A fine patch of the
+wall is pushed out by that grid, with a soft stretched margin, and its UVs are cut from the wall's so the
+writing runs over the face without a seam.

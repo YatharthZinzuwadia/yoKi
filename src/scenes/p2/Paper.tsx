@@ -18,8 +18,12 @@ import { Text } from '@react-three/drei'
 import { useMemo } from 'react'
 import {
   CatmullRomCurve3,
+  Color,
+  ConeGeometry,
   CylinderGeometry,
-  DoubleSide,
+  ExtrudeGeometry,
+  SRGBColorSpace,
+  TextureLoader,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -27,20 +31,25 @@ import {
   ShapeGeometry,
   TubeGeometry,
   Vector3,
+  type BufferGeometry,
 } from 'three'
 import { audio } from '../../audio/engine'
 import type { SceneRange } from '../../content/film'
 import { fx } from '../../engine/fx'
 import { range, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
-import { painted } from '../../gl/materials/painted'
+import { painted, triSet } from '../../gl/materials/painted'
+import { POSES, preloadArms, useArm } from '../../gl/parts/arm'
+import { touchFar } from '../pov'
 import { SceneRoot, useSceneFrame } from '../SceneRoot'
 import type { SceneSpec } from '../types'
-import { banknote, graphiteBust, graphiteSigil, paper } from '../draw'
-import { canvasTex, FONT, hemi, light, O2, skyMaterial, sun, within } from '../kit'
+import { banknote } from '../draw'
+import { camDir, canvasTex, FONT, hemi, light, O2, skyMaterial, sun, within } from '../kit'
+
+preloadArms(['teen'])
 
 const O = O2
-const EYE = 1.62
+const EYE = 1.5
 
 /** Easels: where each drawing stands (x, z relative to O) and which way it faces. */
 const EASELS = [
@@ -62,7 +71,7 @@ function hillShape(w: number, h: number, seed: number) {
   }
   s.lineTo(w / 2, 0)
   s.closePath()
-  return new ShapeGeometry(s)
+  return s
 }
 function treeShape(h: number) {
   const s = new Shape()
@@ -82,7 +91,7 @@ function treeShape(h: number) {
   s.lineTo(0.15, h * 0.35)
   s.lineTo(0.15, 0)
   s.closePath()
-  return new ShapeGeometry(s)
+  return s
 }
 function houseShape(w: number, h: number) {
   const s = new Shape()
@@ -104,7 +113,7 @@ function houseShape(w: number, h: number) {
   win.lineTo(w * 0.34, h * 0.48)
   win.lineTo(w * 0.34, h * 0.35)
   s.holes.push(win)
-  return new ShapeGeometry(s)
+  return s
 }
 function mesaShape(w: number, h: number) {
   const s = new Shape()
@@ -115,18 +124,40 @@ function mesaShape(w: number, h: number) {
   s.lineTo(w * 0.36, h * 0.8)
   s.lineTo(w / 2, 0)
   s.closePath()
-  return new ShapeGeometry(s)
+  return s
+}
+
+/** How far ahead of our feet the pencil meets the paper (m). */
+const AHEAD = 2.4
+const UP = new Vector3(0, 1, 0)
+/** A yellow hex pencil, its graphite point at the origin, body along +y. */
+function buildPencil() {
+  const g = new Group()
+  const part = (geo: BufferGeometry, color: string, y: number, rough = 0.5) => {
+    const m = new Mesh(geo, painted({ color, roughness: rough }))
+    m.position.y = y
+    m.castShadow = true
+    g.add(m)
+  }
+  part(new ConeGeometry(0.0011, 0.005, 8).rotateX(Math.PI), '#26262a', 0.0025)
+  part(new CylinderGeometry(0.0037, 0.0011, 0.013, 6), '#dcb988', 0.0115, 0.9)
+  part(new CylinderGeometry(0.0037, 0.0037, 0.125, 6), '#d9a21e', 0.0805, 0.3)
+  part(new CylinderGeometry(0.0039, 0.0039, 0.01, 14), '#b8b4aa', 0.148, 0.2)
+  part(new CylinderGeometry(0.0036, 0.0036, 0.011, 14), '#c8706a', 0.158, 0.9)
+  return g
 }
 
 interface PopUp {
   mesh: Mesh
   hinge: Group
   z: number
+  /** Metres of walking by which this layer lags the one behind it. */
+  late: number
 }
 
 function PaperWorld({ range: r, drawings }: { range: SceneRange; drawings: SceneRange }) {
   const ground = useMemo(() => painted({ color: '#efe4cc', roughness: 0.96, detail: [0.08, 22, 0.04, 0.06] }), [])
-  const sky = useMemo(() => skyMaterial([0.09, 0.27, 0.33], [0.16, 0.6, 0.56], [0.95, 0.9, 0.78]), [])
+  const sky = useMemo(() => skyMaterial([0.05, 0.2, 0.27], [0.12, 0.45, 0.45], [0.78, 0.72, 0.55]), [])
   const graphite = useMemo(() => painted({ color: '#2f2f35', roughness: 0.35, metalness: 0.4, rim: [0.8, 0.8, 0.85, 0.3] }), [])
   const trig = useMemo(() => makeTriggers(), [])
 
@@ -135,28 +166,44 @@ function PaperWorld({ range: r, drawings }: { range: SceneRange; drawings: Scene
     const r = rng(23)
     const cols = ['#f2e8cf', '#e9c46a', '#2a9d8f', '#e76f51', '#f4dfb4', '#264653']
     const out: PopUp[] = []
-    const add = (geo: ShapeGeometry, x: number, z: number, ry: number, colour: string) => {
-      const hinge = new Group()
-      hinge.position.set(O.x + x, 0, O.z + z)
-      hinge.rotation.y = ry
-      const mesh = new Mesh(geo, painted({ color: colour, roughness: 0.9, side: DoubleSide, bands: 0.08 }))
-      mesh.castShadow = true
-      hinge.add(mesh)
-      out.push({ mesh, hinge, z })
+    // one white for every cut edge: what makes it card and not a flat colour
+    const edge = painted({ color: '#fffaf0', roughness: 1, spec: 0.1 })
+    const face = (c: string) => painted({ color: c, roughness: 0.96, spec: 0.12, detail: [0.1, 34, 0.1, 0.07] })
+    /** A piece of card: `layers` sheets stacked in front of each other, each a little lower and paler. */
+    const add = (shape: Shape, x: number, z: number, ry: number, colour: string, layers = 1) => {
+      const size = new Vector3()
+      for (let l = 0; l < layers; l++) {
+        const hinge = new Group()
+        hinge.position.set(O.x + x + Math.sin(ry) * l * 0.5 + (l % 2 ? 0.5 : -0.2) * l, 0, O.z + z + Math.cos(ry) * l * 0.5)
+        // YXZ: turn the piece first, then fold it about its own base
+        hinge.rotation.order = 'YXZ'
+        hinge.rotation.y = ry
+        const probe = new ShapeGeometry(shape)
+        probe.computeBoundingBox()
+        probe.boundingBox!.getSize(size)
+        const thick = Math.min(0.5, 0.012 * size.x + 0.02)
+        const geo = new ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false, curveSegments: 10 })
+        const c = new Color(colour).lerp(new Color('#fff3d8'), l * 0.22)
+        const mesh = new Mesh(geo, [face(`#${c.getHexString()}`), edge])
+        mesh.scale.set(1 - l * 0.12, 1 - l * 0.27, 1)
+        mesh.castShadow = mesh.receiveShadow = true
+        hinge.add(mesh)
+        out.push({ mesh, hinge, z, late: l * 1.6 })
+      }
     }
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 30; i++) {
       const side = i % 2 ? 1 : -1
-      const z = 6 - i * 2.7 - r() * 1.5
-      const x = side * (4 + r() * 14)
+      const z = 2 - i * 2.4 - r() * 1.5
+      const x = side * (5.5 + r() * 13)
       const k = r()
-      if (k < 0.5) add(hillShape(6 + r() * 10, 2 + r() * 4, i), x, z, (r() - 0.5) * 0.6, cols[Math.floor(r() * cols.length)])
-      else if (k < 0.8) add(treeShape(2.4 + r() * 2.5), x * 0.7, z, 0, r() > 0.5 ? '#2a9d8f' : '#264653')
+      if (k < 0.5) add(hillShape(6 + r() * 10, 2 + r() * 4, i), x, z, (r() - 0.5) * 0.6, cols[Math.floor(r() * cols.length)], 3)
+      else if (k < 0.8) add(treeShape(2.4 + r() * 2.5), x * 0.7, z, 0, r() > 0.5 ? '#2a9d8f' : '#264653', 2)
       else add(houseShape(2.6, 2.6 + r()), x, z, (r() - 0.5) * 0.8, '#f4dfb4')
     }
     // the far mesa and two big hills on the horizon (rise first, they are far)
-    add(mesaShape(60, 22), -30, -130, 0.2, '#e76f51')
-    add(hillShape(70, 14, 99), 40, -110, -0.3, '#e9c46a')
-    add(hillShape(90, 18, 98), -10, -160, 0, '#2a9d8f')
+    add(mesaShape(60, 22), -30, -130, 0.2, '#e76f51', 3)
+    add(hillShape(70, 14, 99), 40, -110, -0.3, '#e9c46a', 2)
+    add(hillShape(90, 18, 98), -10, -160, 0, '#2a9d8f', 2)
     return out
   }, [])
 
@@ -184,10 +231,13 @@ function PaperWorld({ range: r, drawings }: { range: SceneRange; drawings: Scene
       const z = 3 - i * 1.05
       pts.push(new Vector3(O.x + 0.45 + Math.sin(i * 0.37) * 0.18 + (i > 44 ? (i - 44) * 0.02 : 0), 0.012, O.z + z))
     }
-    const geo = new TubeGeometry(new CatmullRomCurve3(pts), 600, 0.022, 5, false)
-    return new Mesh(geo, graphite)
+    const curve = new CatmullRomCurve3(pts)
+    const geo = new TubeGeometry(curve, 600, 0.022, 5, false)
+    return { mesh: new Mesh(geo, graphite), curve }
   }, [graphite])
-  const lineCount = line.geometry.index!.count
+  const lineCount = line.mesh.geometry.index!.count
+  const arm = useArm('teen', { sleeve: '#3a86c8' })
+  const pencil = useMemo(buildPencil, [])
 
   const tmp = useMemo(() => ({ v: new Vector3(), w: new Vector3() }), [])
 
@@ -204,15 +254,32 @@ function PaperWorld({ range: r, drawings }: { range: SceneRange; drawings: Scene
       // pop-ups rise as we come within ~18 m (with a paper bounce)
       for (const pp of pops) {
         const dist = cz - (O.z + pp.z)
-        const k = smoothstep(26, 8, dist + (pp.z < -100 ? 120 : 0))
-        const bounce = Math.sin(k * Math.PI) * 0.12 * (1 - k)
-        pp.hinge.rotation.x = -Math.PI / 2 * (1 - k) - bounce
+        // far pieces are already up when the veil lifts; near ones spring up as we walk
+        const s = range(dist + pp.late + (pp.z < -100 ? -60 : 0), 24, 9)
+        // an underdamped spring: past upright, back, still
+        const k = pp.z < -100 ? 1 : s <= 0 ? 0 : 1 - Math.exp(-5.5 * s) * Math.cos(s * 9) * (1 - s)
+        pp.hinge.rotation.x = (-Math.PI / 2) * (1 - k) * 0.995
+        if (!pp.hinge.userData.up && s > 0.25 && pp.z > -100 && u > (p || 0)) audio.cue(pp.late ? 'rustle0' : 'rustle1', { gain: 0.16, pan: Math.sign(pp.hinge.position.x - O.x) * 0.5, rate: 0.7 + pp.late * 0.2 })
+        pp.hinge.userData.up = s > 0.25
       }
 
       // the line is drawn ~2.5 m ahead of the camera (and finished by the drawings)
-      const reach = Math.min(1, (3 - (cz - O.z - 2.5)) / 66)
-      const dp = u > r.length ? 1 : Math.max(0, reach)
-      line.geometry.setDrawRange(0, Math.floor((lineCount * dp) / 3) * 3)
+      const reach = Math.min(1, (3 - (cz - O.z - AHEAD)) / 63)
+      const hand = u < r.length - 0.1 && u > -0.2
+      const dp = u > r.length ? 1 : Math.max(0.002, reach)
+      line.mesh.geometry.setDrawRange(0, Math.floor((lineCount * dp) / 30) * 30)
+      // our hand holds the pencil whose point, in perspective, is exactly where the line ends
+      arm.root.visible = pencil.visible = hand
+      if (hand) {
+        line.curve.getPointAt(dp, tmp.w)
+        const lower = smoothstep(r.length - 0.6, r.length - 0.15, u) + 1 - smoothstep(0.15, 0.7, u)
+        const tip = touchFar(arm, tmp.w, 0.44, { shoulder: [0.24, -0.34, -0.02], pole: [0.8, -0.6, 0.2], fingers: [-0.5, -0.15, -0.8], palm: [-0.55, -0.75, 0.3] }, POSES.write, 'index', [0.012, 0.03 - lower * 0.35, 0.022])
+        pencil.position.copy(tip)
+        camDir(0, -1, 0, tmp.v)
+        pencil.position.addScaledVector(tmp.v, lower * 0.35)
+        pencil.quaternion.setFromUnitVectors(UP, camDir(0.42, 0.72, 0.5, tmp.v))
+        if (Math.abs(u - (p || u)) > 0.002 && Math.floor(u * 9) !== Math.floor((p || u) * 9)) audio.cue('rustle0', { gain: 0.07, rate: 2.4 })
+      }
 
       if (trig.crossed(p, u, 0.4)) audio.cue('breath', { gain: 0.25 })
     },
@@ -233,36 +300,35 @@ function PaperWorld({ range: r, drawings }: { range: SceneRange; drawings: Scene
       {clouds.map((c, i) => (
         <primitive key={`c${i}`} object={c} />
       ))}
-      <primitive object={line} />
+      <primitive object={line.mesh} />
+      <primitive object={arm.root} />
+      <primitive object={pencil} />
     </SceneRoot>
   )
 }
 
+/** One graphite drawing from /textures/p2. */
+const drawing = (name: string) => {
+  const t = new TextureLoader().load(`${import.meta.env.BASE_URL}textures/p2/draw_${name}.webp`)
+  t.colorSpace = SRGBColorSpace
+  t.anisotropy = 8
+  return t
+}
+
 // ── the three drawings ──────────────────────────────────────────────────────────────────
 function Drawings({ range: r }: { range: SceneRange }) {
-  const wood = useMemo(() => painted({ color: '#7a4a24', roughness: 0.7, bands: 0.1 }), [])
+  const wood = useMemo(() => painted({ color: '#b98a5c', roughness: 0.7, tri: { set: triSet('wood049'), scale: 1.5, normal: 0.6, rough: 0.4 } }), [])
   // the drawings themselves (canvas: paper + graphite)
   const tex = useMemo(
     () => ({
-      family: canvasTex(1024, 768, (c, w, h) => {
-        paper(c, w, h, 3)
-        // father, mother, the eldest (him) and the small brother, shoulder to shoulder
-        graphiteBust(c, w * 0.2, h * 0.16, 1.12, 11, { hair: 'short', light: 1 })
-        graphiteBust(c, w * 0.42, h * 0.22, 1.0, 12, { hair: 'bun', light: 1 })
-        graphiteBust(c, w * 0.64, h * 0.26, 0.92, 13, { hair: 'short', light: -1 })
-        graphiteBust(c, w * 0.83, h * 0.42, 0.62, 14, { hair: 'short', light: -1 })
-      }),
-      ganev: canvasTex(800, 1000, (c, w, h) => {
-        paper(c, w, h, 4, '#f3ecdc')
-        graphiteSigil(c, w, h)
-      }),
-      commission: canvasTex(800, 1000, (c, w, h) => {
-        paper(c, w, h, 5)
-        graphiteBust(c, w * 0.5, h * 0.2, 1.9, 21, { hair: 'long', light: 1 })
-      }),
+      // made from the film's own cast (tools/portraits): the family on paper is the family in the house
+      family: drawing('family'),
+      ganev: drawing('portrait'),
+      commission: drawing('commission'),
     }),
     [],
   )
+  const sheets = useMemo(() => EASELS.map((e) => painted({ map: tex[e.kind], roughness: 0.95, spec: 0.15 })), [tex])
   const notes = useMemo(
     () => [
       canvasTex(256, 120, (c, w, h) => banknote(c, w, h, '#d9824a', '200')),
@@ -300,7 +366,6 @@ function Drawings({ range: r }: { range: SceneRange }) {
   return (
     <SceneRoot range={r}>
       {EASELS.map((e, i) => {
-        const t = tex[e.kind]
         const landscape = e.kind === 'family'
         const W = landscape ? 1.9 : 1.25, H = landscape ? 1.42 : 1.56
         return (
@@ -321,7 +386,10 @@ function Drawings({ range: r }: { range: SceneRange }) {
             {/* the drawing on its board */}
             <mesh position={[0, 0.8 + H / 2 + 0.02, 0.1]} rotation-x={-0.06} castShadow>
               <planeGeometry args={[W, H]} />
-              <meshStandardMaterial map={t} roughness={0.9} />
+              <primitive object={sheets[i]} attach="material" />
+            </mesh>
+            <mesh position={[0, 0.8 + H / 2 + 0.02, 0.083]} rotation-x={-0.06} material={wood} castShadow>
+              <boxGeometry args={[W + 0.07, H + 0.07, 0.025]} />
             </mesh>
             {e.kind === 'commission' && (
               <>
@@ -381,8 +449,8 @@ export function paperSpecs(drawRange: SceneRange): SceneSpec[] {
       Component: Drawings,
       camera: [
         { u: 0, pos: v(0, EYE, -22), at: v(-1.5, 1.4, -32), fov: 56 },
-        { u: 1.2, pos: v(-0.6, EYE, -29.5), at: v(-2.5, 1.55, -33), fov: 50, tension: 0.6 },
-        { u: 2.7, pos: v(0.7, EYE, -38.5), at: v(2.6, 1.6, -42), fov: 48, tension: 0.6 },
+        { u: 1.2, pos: v(-1.45, EYE, -30.9), at: v(-2.6, 1.5, -33), fov: 50, tension: 0.7 },
+        { u: 2.7, pos: v(1.5, EYE, -39.9), at: v(2.7, 1.58, -42), fov: 48, tension: 0.7 },
         { u: 4.3, pos: v(0.2, 1.7, -49.2), at: v(0.2, 1.62, -51.5), fov: 44, tension: 0.7 },
         { u: 6, pos: v(0.2, 1.5, -49.6), at: v(0.2, 6, -51.4), fov: 52 },
       ],
