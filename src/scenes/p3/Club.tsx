@@ -13,6 +13,7 @@ import { audio } from '../../audio/engine'
 import type { SceneRange } from '../../content/film'
 import { film } from '../../engine/director'
 import { fx } from '../../engine/fx'
+import { prefs } from '../../engine/settings'
 import { range, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { painted } from '../../gl/materials/painted'
@@ -38,6 +39,10 @@ const C = new Vector3(O3.x, 0, O3.z - 200)
 const SH = 1.2
 /** One strobe frame lasts this many units. */
 const STEP = 0.28
+/** Photosensitivity cap: never more than this many flashes per second, however fast the scroll. */
+const MAX_FLASH_HZ = 2.8
+/** The last flash: which step fired it, when (film.clock seconds) and how many have fired. */
+const strobeState = { step: -1, at: -10, shown: 0 }
 const EXTRAS: Extra[] = [['lad'], ['brute'], ['man_jacket'], ['man_shirt', { top: '#e8e0d0' }], ['lad', { top: '#2a6a8a', bottom: '#1c1c20' }], ['kshitij'], ['dharmesh', { top: '#a8243c' }], ['brute', { top: '#d8c8a0' }]]
 const FRONT: [CastName, number, number, MKey[]][] = [
   ['lad', -1.6, -1.4, [[0, { clip: 'dance_club', loop: true, t0: 1 }]]],
@@ -111,10 +116,21 @@ function Club({ range: r }: { range: SceneRange }) {
   useSceneFrame(r, (u) => {
     const p = trig.step(u)
     hemi([0.03, 0.02, 0.05], [0.02, 0.01, 0.03])
-    // the strobe: a flash at each step's start, near-black between
-    const uu = Math.max(0, u), step = Math.floor(uu / STEP), ph = (uu / STEP) % 1
-    const strobe = Math.exp(-ph * 7)
-    crowds.forEach((g, i) => (g.visible = step % crowds.length === i))
+    // the strobe: a flash when the scroll reaches a new step, near-black between. SAFETY (WCAG
+    // 2.3.1, docs/06 §7): flashes are capped in REAL time, not per scroll unit, so a fast scroll
+    // can never fire more than MAX_FLASH_HZ flashes a second; steps passed in between are skipped
+    // (the crowd simply holds its pose). Each flash decays on the wall clock (~0.14 s to 1/e).
+    const uu = Math.max(0, u), step = Math.floor(uu / STEP)
+    const sb = strobeState
+    if (step !== sb.step && film.clock - sb.at >= 1 / MAX_FLASH_HZ) {
+      sb.step = step
+      sb.at = film.clock
+      sb.shown++
+    }
+    // calm flashes (Settings) halves the flash and leaves a dim floor, so the room never blinks to black
+    const calmF = prefs.calmFlashes
+    const strobe = Math.exp(-(film.clock - sb.at) * 7) * (calmF ? 0.45 : 1) + (calmF ? 0.2 : 0)
+    crowds.forEach((g, i) => (g.visible = sb.shown % crowds.length === i))
     light(C.x, 6, C.z - 5, 24, '#f4f0ff', 14 * strobe)
     light(C.x - 6, 4, C.z - 8, 12, '#c2187a', 4)
     light(C.x + 6, 4, C.z - 10, 12, '#3a5aff', 3.5)
@@ -129,7 +145,7 @@ function Club({ range: r }: { range: SceneRange }) {
     for (let i = 0; i < 50; i++) haze.puff(C.x + ((i * 3.7) % 16) - 8 + Math.sin(film.clock * 0.1 + i) * 1.5, 2.2 + (i % 5) * 0.8, C.z - 2 - ((i * 2.3) % 15), 1.6 + (i % 3), 0.07 + 0.08 * strobe, i)
     haze.end()
     // the front row: alive, but held at the moment of the last flash
-    const held = step * STEP * 2.4 - film.clock
+    const held = sb.shown * STEP * 2.4 - film.clock
     front.forEach((a, i) => drive(a, FRONT[i][3], u, T.at.set(C.x + FRONT[i][1], 0, C.z + FRONT[i][2]), T.face.set(-FRONT[i][1] * 0.1, 0, 1), held + i * 0.7))
     // our shadow on the back wall, a quarter beat ahead of us
     drive(meAnim, [[0, { clip: 'dance_club', loop: true }]], u, T.at.set(C.x + 1, SH, C.z - 21.7), T.face.set(0, 0, 1), held + 0.6)
