@@ -1,12 +1,18 @@
 // The audio engine. Sound is ON by default; the entry click unlocks it.
 // Beds crossfade along film time (scrubbing back reverses them); one-shots are
 // pre-rendered buffers fired by scenes. Mute fades the master.
+// 2026-12-14: chapter score stems (stems.ts) run on one transport and crossfade by chapter over
+// ~3 s; a UI palette (hover, click, open/close, arrive, seam); the Settings page's music /
+// ambience / effects levels scale stems + songs, beds, and one-shots + UI respectively.
 
 import { film, useUI } from '../engine/director'
 import { BEDS } from './cues'
 import { MUSIC } from './music'
 import { RANGES } from '../content/film'
 import * as S from './synth'
+import { flow } from '../engine/flow'
+import { useSettings } from '../engine/settings'
+import { renderStem, renderUi, STEMS, type UiSound } from './stems'
 
 type BedName = keyof typeof BED_SOURCES
 
@@ -169,7 +175,13 @@ class AudioEngine {
     setTimeout(step, 30)
 
     this.startMusic()
+    this.startScore()
     this.unsub = film.onAfterFrame(() => this.update())
+    // ritual beats: a low breath as a chapter closes, a struck bowl as the next one arrives
+    flow.on((b) => {
+      if (b === 'seam-close') this.ui('seam', 0.8)
+      else if (b === 'arrive') this.ui('arrive', 0.7, 0.4)
+    })
     useUI.subscribe((s) => {
       if (s.muted !== this.muted) this.setMuted(s.muted)
     })
@@ -226,7 +238,7 @@ class AudioEngine {
     src.buffer = b
     src.playbackRate.value = rate
     const g = ctx.createGain()
-    g.gain.value = gain
+    g.gain.value = gain * useSettings.getState().effects
     const p = ctx.createStereoPanner()
     p.pan.value = pan
     src.connect(g).connect(p)
@@ -269,12 +281,17 @@ class AudioEngine {
     for (const s of this.songs) {
       if (!s.ok) continue
       const inside = t >= s.t0 && t <= s.t1
+      // a playing song follows the Settings page's score level live
+      if (inside && s.playing) {
+        const want = s.level * useSettings.getState().music
+        if (Math.abs(want - s.gain.gain.value) > 0.01) s.gain.gain.setTargetAtTime(want, ctx.currentTime, 0.2)
+      }
       if (inside && !s.playing) {
         s.playing = true
         if (s.el.currentTime < s.offset || s.el.ended) s.el.currentTime = s.offset
         s.el.play().catch(() => (s.playing = false))
         s.gain.gain.cancelScheduledValues(ctx.currentTime)
-        s.gain.gain.setTargetAtTime(s.level, ctx.currentTime, s.fade / 3)
+        s.gain.gain.setTargetAtTime(s.level * useSettings.getState().music, ctx.currentTime, s.fade / 3)
       } else if (!inside && s.playing) {
         s.playing = false
         s.gain.gain.cancelScheduledValues(ctx.currentTime)
@@ -293,14 +310,93 @@ class AudioEngine {
     const ctx = this.ctx
     if (!ctx) return
     const now = ctx.currentTime
+    const amb = useSettings.getState().ambience
+    this.updateScore(now)
     for (const [name, bed] of this.beds) {
       // the procedural beat gives way to a real song
-      const target = name === 'beat' && this.songOn() ? 0 : BEDS.level(name, film.t)
+      const target = name === 'beat' && this.songOn() ? 0 : BEDS.level(name, film.t) * amb
       if (Math.abs(target - bed.level) > 0.002) {
         bed.level = target
         bed.gain.gain.setTargetAtTime(target, now, 0.25)
       }
     }
+  }
+
+  // ── the score: one stem per chapter on one transport (stems.ts) ───────────────────────────
+  private stems: { phase: number; gain: GainNode; level: number; target: number }[] = []
+  private uiBuffers = new Map<UiSound, AudioBuffer>()
+
+  /** Render the UI palette and the five stems (audio thread), then start them all at once, silent. */
+  private async startScore() {
+    const ctx = this.ctx!
+    try {
+      this.uiBuffers = await renderUi(ctx)
+    } catch {
+      /* no OfflineAudioContext: the UI stays silent */
+    }
+    const buffers: AudioBuffer[] = []
+    for (const def of STEMS) {
+      let b: AudioBuffer | null = null
+      // a real track, when the creator supplies one, replaces the procedural stem
+      if (def.file) {
+        try {
+          const res = await fetch(`${import.meta.env.BASE_URL}audio/music/${def.file}`)
+          if (res.ok) b = await ctx.decodeAudioData(await res.arrayBuffer())
+        } catch {
+          b = null
+        }
+      }
+      buffers.push(b ?? (await renderStem(def.phase, ctx)))
+    }
+    // one shared start time: every loop runs in phase for the rest of the visit
+    const at = ctx.currentTime + 0.1
+    STEMS.forEach((def, i) => {
+      const src = ctx.createBufferSource()
+      src.buffer = buffers[i]
+      src.loop = true
+      const gain = ctx.createGain()
+      gain.gain.value = 0
+      src.connect(gain).connect(this.dry)
+      src.start(at)
+      this.stems.push({ phase: def.phase, gain, level: def.level, target: -1 })
+    })
+  }
+
+  /**
+   * Stem gains follow the chapter. 3 s crossfade (time constant 1 s ≈ 95 % in 3 s). The score
+   * ducks to 30 % under the creator's songs, and dips while a seam's matte is closed.
+   */
+  private updateScore(now: number) {
+    if (!this.stems.length) return
+    const music = useSettings.getState().music
+    const duck = this.songOn() ? 0.3 : 1
+    const seam = 1 - flow.matte * 0.5
+    for (const s of this.stems) {
+      const want = (s.phase === film.phase ? s.level : 0) * music * duck * seam
+      if (Math.abs(want - s.target) > 0.003) {
+        s.target = want
+        s.gain.gain.setTargetAtTime(want, now, 1.0)
+      }
+    }
+  }
+
+  /** Play a UI sound (Settings → UI sounds; scaled by the effects level). Random hover variant for 'hover0'. */
+  ui(name: UiSound, gain = 1, delay = 0) {
+    const ctx = this.ctx
+    if (!ctx || this.muted || !useSettings.getState().uiSounds) return
+    const key = name === 'hover0' ? (`hover${Math.floor(Math.random() * 3)}` as UiSound) : name
+    const b = this.uiBuffers.get(key)
+    if (!b) return
+    const src = ctx.createBufferSource()
+    src.buffer = b
+    const g = ctx.createGain()
+    g.gain.value = gain * useSettings.getState().effects
+    src.connect(g).connect(this.dry)
+    // a little of every UI sound goes to the room, so it sits in the film's space
+    const w = ctx.createGain()
+    w.gain.value = 0.25
+    g.connect(w).connect(this.wet)
+    src.start(ctx.currentTime + delay)
   }
 
   dispose() {
