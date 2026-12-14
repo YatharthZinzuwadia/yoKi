@@ -50,3 +50,25 @@ fits the 2–5 fps. Fixes:
 If any lag remains on the real GPU, next suspects: the statements' per-frame `filter: blur()`
 while fading, and `drop-shadow` filters on large plate text. Profile with `tools/qa/perf.mjs`
 (deferred to the end, as agreed).
+
+## Revision (same evening): calmer, and it moves
+
+The creator tried it on the PC: "feels worse… the sidebar is not animated, cluttered, AI slop,
+not smooth, doesn't phase in/out, distortion effects nonexistent, overstimulating; before was a
+bit better". What changed in response (restraint first, then motion):
+- **Drawer stripped** to the five chapter names and one quiet mono row of links. Gone: the
+  "the film / % lived" line, numbered subtitles under every name (now they slide in on hover
+  only), lived hairlines, arrows, the sound pill, key hints, and the orange under-sheet strip.
+- **Real choreography** (`ui/Menu.tsx` header, `pages.css` "the menu drawer"): the film recedes
+  into a rounded card (compositor transform on the canvas) while the sheet slides in on the
+  drawer curve with a **curved leading edge that flattens** as it lands (the page sheets' own
+  language), then the names **phase in** 55 ms apart: each rises out of a mask while a 6 px blur
+  and a 4° skew settle (the soft distortion). Exit is faster and all at once. Hovering one name
+  dims the others. Every piece is a CSS transition, so it can be reversed mid-way.
+- **Quieter chrome**: menu control is just the word + two short hairlines (no outlined circle);
+  the nav pill is translucent again and fades/rises instead of the hard clip-path morph; both
+  wait 2.4 s of rest (was 1.4–1.5 s) before returning, so less blinks on and off while watching;
+  everything the film draws (statements, plates, ruler, nav) fades out while the menu is open.
+- **Focus rings** no longer paint on mouse users after a page or the menu closes (programmatic
+  focus uses `focusVisible: false`); the ring itself is thinner and softer.
+- Reduced motion: the drawer cross-fades instead of snapping.

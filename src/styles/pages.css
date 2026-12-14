@@ -135,86 +135,95 @@
 .chrome-mark { height: 44px; font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; filter: drop-shadow(0 1px 8px rgba(var(--shade), 0.6)); }
 .chrome-mark em { font-style: italic; color: var(--ember); }
 
-/* the menu control: a word that rolls to "close" and two hairlines that fold into an × */
+/* the menu control: just a word that rolls to "close" and two short hairlines that fold into an
+   × — no outlined circle, nothing that competes with the film */
 .menu-btn {
-  display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 4px 0 14px;
+  display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 2px 0 12px;
   font-size: 11px; letter-spacing: 0.16em; text-transform: lowercase;
   filter: drop-shadow(0 1px 8px rgba(var(--shade), 0.6));
 }
 .menu-btn-word { position: relative; display: inline-grid; height: 1.5em; line-height: 1.5; overflow: hidden; }
-.menu-btn-word > span { grid-area: 1 / 1; transition: transform 500ms var(--ease-drawer); }
-.menu-btn-word > span + span { transform: translateY(100%); color: var(--ember); }
-.menu-btn.is-open .menu-btn-word > span:first-child { transform: translateY(-100%); }
-.menu-btn.is-open .menu-btn-word > span + span { transform: none; }
-.menu-btn-icon { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); transition: border-color var(--t-1) ease, background-color var(--t-1) ease; }
-.menu-btn-icon i { position: absolute; left: 10px; right: 10px; height: 1.5px; border-radius: 1px; background: var(--bone); transition: transform 500ms var(--ease-drawer), top 500ms var(--ease-drawer); }
-.menu-btn-icon i:first-child { top: 14px; }
-.menu-btn-icon i:last-child { top: 20px; right: 14px; }
-.menu-btn:hover .menu-btn-icon, .menu-btn:focus-visible .menu-btn-icon { border-color: var(--ember); }
-.menu-btn:hover .menu-btn-icon i:last-child { right: 10px; }
-.menu-btn.is-open .menu-btn-icon { background: rgba(255, 207, 138, 0.08); border-color: var(--ember); }
-.menu-btn.is-open .menu-btn-icon i:first-child { top: 17px; transform: rotate(45deg); }
-.menu-btn.is-open .menu-btn-icon i:last-child { top: 17px; right: 10px; transform: rotate(-45deg); }
+.menu-btn-word > span { grid-area: 1 / 1; transition: transform 600ms var(--ease-drawer), opacity 400ms var(--ease-out); }
+.menu-btn-word > span + span { transform: translateY(100%); opacity: 0; }
+.menu-btn.is-open .menu-btn-word > span:first-child { transform: translateY(-100%); opacity: 0; }
+.menu-btn.is-open .menu-btn-word > span + span { transform: none; opacity: 1; }
+.menu-btn-icon { position: relative; width: 22px; height: 22px; }
+.menu-btn-icon i { position: absolute; left: 2px; right: 2px; height: 1.25px; border-radius: 1px; background: var(--bone); transition: transform 600ms var(--ease-drawer), top 600ms var(--ease-drawer), right 400ms var(--ease-out); }
+.menu-btn-icon i:first-child { top: 8px; }
+.menu-btn-icon i:last-child { top: 13px; right: 8px; }
+.menu-btn:hover .menu-btn-icon i:last-child { right: 2px; }
+.menu-btn.is-open .menu-btn-icon i:first-child { top: 10.5px; transform: rotate(45deg); }
+.menu-btn.is-open .menu-btn-icon i:last-child { top: 10.5px; right: 2px; transform: rotate(-45deg); }
 
-/* the focus ring: one look for every control (2 px ember, offset off the shape), never removed */
-:focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
-button:focus-visible, a:focus-visible, [role='radio']:focus-visible { border-radius: 8px; }
-/* round controls get a round ring */
-.sheet-close:focus-visible, .memory-ring:focus-visible, .memory-divider:focus-visible { border-radius: 50%; outline-offset: 3px; }
-.menu-btn:focus-visible { border-radius: 999px; outline-offset: 2px; }
-.field input:focus-visible, .field textarea:focus-visible { outline: none; } /* the drawn underline is the focus state there */
-.switch input:focus-visible { outline: none; }
-
-/* ── the layered serif drawer ──────────────────────────────────────────────
-   Three layers: a plum scrim over the film, an ember under-sheet that leads, the ink panel that
-   follows 70 ms behind and covers it (12 px of ember stays visible as the panel's lip). Enter on
-   the drawer curve (~600 ms), exit faster (~380 ms) with no stagger: leaving should feel instant. */
-.drawer { position: fixed; inset: 0; z-index: var(--z-drawer); pointer-events: none; visibility: hidden; transition: visibility 0s linear 600ms; }
+/* ── the menu drawer ────────────────────────────────────────────────────────
+   Choreography (enter ≈ 1 s, exit ≈ 0.45 s, interruptible: every piece is a transition):
+   0 ms     the film recedes (html.menu-open .stage), the scrim fades up
+   0 ms     the sheet slides in on the drawer curve; its curved edge flattens as it lands
+   260 ms+  the five names phase in, 55 ms apart (rise out of a mask, blur + skew settle)
+   560 ms   the quiet row of doors fades in
+   Exit: names and doors drop together (no stagger), the sheet slides out, the film returns. */
+.drawer { position: fixed; inset: 0; z-index: var(--z-drawer); pointer-events: none; visibility: hidden; transition: visibility 0s linear 700ms; }
 .drawer.is-open { pointer-events: auto; visibility: visible; transition: none; }
-.drawer-scrim { position: absolute; inset: 0; background: rgba(var(--plum), 0.5); opacity: 0; transition: opacity 380ms var(--ease-out); }
-.drawer.is-open .drawer-scrim { opacity: 1; transition-duration: 600ms; }
-.drawer-under, .drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(600px, 100%); transform: translate3d(105%, 0, 0); will-change: transform; }
-.drawer-under { width: calc(min(600px, 100%) + 12px); background: linear-gradient(160deg, #e9b979, #b9743b); transition: transform 380ms var(--ease-drawer) 40ms; }
+.drawer-scrim { position: absolute; inset: 0; background: rgba(var(--plum), 0.3); opacity: 0; transition: opacity 500ms var(--ease-out); }
+.drawer.is-open .drawer-scrim { opacity: 1; transition-duration: 900ms; }
 .drawer-panel {
-  color: var(--bone); background: radial-gradient(70% 50% at 100% 0%, rgba(255, 207, 138, 0.07), transparent 70%), var(--sheet);
-  box-shadow: -30px 0 60px -30px rgba(var(--shade), 0.9);
-  transition: transform 380ms var(--ease-drawer);
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%);
+  color: var(--bone); background: var(--sheet);
+  transform: translate3d(calc(100% + 18vw), 0, 0); will-change: transform;
+  transition: transform 480ms var(--ease-io);
 }
 .drawer-panel::after { content: ''; position: absolute; inset: 0; background-image: var(--grain); opacity: 0.06; pointer-events: none; mix-blend-mode: overlay; }
-.drawer.is-open .drawer-under { transform: none; transition: transform 600ms var(--ease-drawer); }
-.drawer.is-open .drawer-panel { transform: none; transition: transform 640ms var(--ease-drawer) 70ms; }
-.drawer-scroll { position: relative; z-index: 1; height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: calc(var(--edge-y) + 84px) clamp(24px, 4vw, 56px) var(--edge-y); }
-.drawer-meta { display: flex; justify-content: space-between; margin: 0 0 var(--s4); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); font-size: 10.5px; letter-spacing: 0.16em; text-transform: lowercase; color: var(--ash); }
-.drawer-chapters, .drawer-doors { list-style: none; margin: 0; padding: 0; }
-/* the drawer's one authored moment: rows rise in, 40 ms apart, only on open */
-.drawer-chapters li, .drawer-doors li { opacity: 0; transform: translate3d(24px, 0, 0); transition: opacity 200ms var(--ease-out), transform 300ms var(--ease-out); }
-.drawer.is-open .drawer-chapters li, .drawer.is-open .drawer-doors li { opacity: 1; transform: none; transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-drawer); transition-delay: calc(180ms + var(--i) * 40ms); }
-.drawer-chapters button {
-  position: relative; width: 100%; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 22px; grid-template-rows: auto auto; align-items: baseline; column-gap: var(--s4);
-  padding: var(--s4) 0 calc(var(--s4) + 2px); text-align: left; border-bottom: 1px solid var(--line);
+.drawer.is-open .drawer-panel { transform: none; transition: transform 1000ms var(--ease-drawer); }
+/* the curved leading edge (a half-ellipse riding on the sheet's left side) */
+.drawer-curve {
+  position: absolute; top: -10%; bottom: -10%; right: calc(100% - 1px); width: 18vw;
+  background: var(--sheet); border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  transform-origin: 100% 50%; transform: scaleX(1); transition: transform 480ms var(--ease-io);
 }
-.drawer-num { grid-row: 1 / 3; align-self: start; padding-top: 0.7em; font-family: var(--serif); font-size: 14px; color: var(--ash); transition: color var(--t-1) ease; }
-.drawer-name { font-family: var(--serif); font-weight: 300; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; font-size: clamp(30px, 4.4svh, 46px); line-height: 1.02; letter-spacing: -0.03em; transition: transform 500ms var(--ease-out), color var(--t-1) ease; }
-.drawer-line { grid-column: 2; margin-top: 6px; font-family: var(--serif); font-style: italic; font-size: 14.5px; color: rgba(237, 230, 214, 0.6); }
-/* how much of the chapter you have lived: a hairline along the row's bottom edge */
-.drawer-lived { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--bone); transform-origin: 0 50%; transform: scaleX(var(--lived, 0)); opacity: 0.55; }
-.drawer-arrow { grid-column: 3; grid-row: 1; align-self: center; width: 20px; height: 20px; opacity: 0; transform: translateX(-8px); transition: opacity var(--t-1) ease, transform 500ms var(--ease-out); }
-.drawer-chapters button:hover .drawer-name, .drawer-chapters button:focus-visible .drawer-name { transform: translateX(8px); }
-.drawer-chapters button:hover .drawer-arrow, .drawer-chapters button:focus-visible .drawer-arrow { opacity: 1; transform: none; color: var(--ember); }
-.drawer-chapters button:hover .drawer-num { color: var(--ember); }
-/* you are here: the one highlight in the list */
-.drawer-chapters li.is-current .drawer-name { color: var(--ember); }
-.drawer-chapters li.is-current .drawer-num::after { content: ''; display: block; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--ember); }
-.drawer-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s6); margin-top: var(--s6); }
-.drawer-doors button { width: 100%; height: 44px; text-align: left; font-family: var(--serif); font-size: 19px; letter-spacing: -0.01em; color: rgba(237, 230, 214, 0.86); }
-.drawer-doors button span { position: relative; display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.4; }
-.drawer-doors button span::after { content: attr(data-text); position: absolute; left: 0; top: 100%; color: var(--ember); }
-.drawer-doors button span, .drawer-doors button span::after { transition: transform 500ms var(--ease-drawer); }
-.drawer-doors button:hover span, .drawer-doors button:focus-visible span { transform: translateY(-100%); }
-.drawer-foot { margin-top: auto; padding-top: var(--s6); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4); font-size: 10.5px; letter-spacing: 0.1em; color: var(--ash); }
-.drawer-sound { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--bone); text-transform: lowercase; letter-spacing: 0.12em; transition: border-color var(--t-1) ease; }
-.drawer-sound:hover { border-color: var(--ember); }
-.drawer-keys kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--bone); }
+.drawer.is-open .drawer-curve { transform: scaleX(0); transition: transform 1100ms var(--ease-drawer); }
+.drawer-body { position: relative; z-index: 1; height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; justify-content: center; padding: calc(var(--edge-y) + 64px) clamp(28px, 4.4vw, 64px) var(--edge-y); }
+.drawer-chapters, .drawer-doors { list-style: none; margin: 0; padding: 0; }
+.drawer-chapters button { position: relative; width: 100%; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: baseline; padding: 10px 0; text-align: left; }
+.drawer-num { font-family: var(--serif); font-size: 13px; color: var(--ash); opacity: 0; transition: opacity 250ms var(--ease-out), color 300ms ease; }
+.drawer-mask { display: block; overflow: hidden; padding: 0.06em 0 0.14em; margin: -0.06em 0 -0.14em; }
+.drawer-name {
+  display: inline-block; font-family: var(--serif); font-weight: 300; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
+  font-size: clamp(30px, 5svh, 50px); line-height: 1.04; letter-spacing: -0.03em; color: rgba(237, 230, 214, 0.9);
+  /* resting (closed) pose: below the mask, a little skewed and soft */
+  transform: translate3d(0, 105%, 0) skewY(4deg); filter: blur(6px); opacity: 0.4; transform-origin: 0 100%;
+  transition: transform 300ms var(--ease-io), filter 300ms ease, opacity 250ms ease, color 400ms ease;
+}
+/* the phase-in: rise, unskew and come into focus, one after another */
+.drawer.is-open .drawer-name {
+  transform: none; filter: blur(0); opacity: 1;
+  transition: transform 1000ms var(--ease-drawer), filter 700ms var(--ease-out), opacity 600ms var(--ease-out), color 400ms ease;
+  transition-delay: calc(260ms + var(--i) * 55ms), calc(260ms + var(--i) * 55ms), calc(260ms + var(--i) * 55ms), 0ms;
+}
+.drawer.is-open .drawer-num { opacity: 1; transition: opacity 600ms var(--ease-out) calc(420ms + var(--i) * 55ms), color 300ms ease; }
+/* the one-line summary slides out from under the name on hover / focus only */
+.drawer-line {
+  grid-column: 2; display: block; max-height: 0; overflow: hidden; opacity: 0; transform: translate3d(0, -6px, 0);
+  font-family: var(--serif); font-style: italic; font-size: 15px; color: rgba(237, 230, 214, 0.62);
+  transition: max-height 400ms var(--ease-out), opacity 300ms ease, transform 400ms var(--ease-out);
+}
+.drawer-chapters button:hover .drawer-line, .drawer-chapters button:focus-visible .drawer-line { max-height: 2.4em; opacity: 1; transform: none; transition-delay: 80ms; }
+/* the rest of the list steps back while one name is being read */
+.drawer-chapters:hover .drawer-name { color: rgba(237, 230, 214, 0.42); }
+.drawer-chapters button:hover .drawer-name, .drawer-chapters button:focus-visible .drawer-name { color: var(--bone); }
+/* you are here: a small ember dot beside the numeral (the only accent on the sheet) */
+.drawer-chapters li.is-current .drawer-num { color: var(--ember); }
+.drawer-chapters li.is-current .drawer-num::before { content: ''; position: absolute; left: -14px; top: 50%; width: 5px; height: 5px; margin-top: -2px; border-radius: 50%; background: var(--ember); }
+.drawer-doors { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: clamp(28px, 6svh, 64px); padding-top: 18px; border-top: 1px solid var(--line); opacity: 0; transition: opacity 200ms ease; }
+.drawer.is-open .drawer-doors { opacity: 1; transition: opacity 700ms var(--ease-out) 560ms; }
+.drawer-doors button { height: 40px; font-size: 11px; letter-spacing: 0.14em; color: var(--ash); transition: color 300ms ease; }
+.drawer-doors button:hover, .drawer-doors button:focus-visible { color: var(--bone); }
+
+/* the film recedes behind the open menu: compositor-only (transform on the canvas element) */
+/* it shrinks toward the left edge and keeps a margin, so it reads as a paused frame (a card with
+   rounded corners) beside the sheet, not a picture cut off by it */
+.stage { overflow: hidden; transform-origin: 0% 50%; transition: transform 480ms var(--ease-io), border-radius 480ms var(--ease-io); }
+html.menu-open .stage { transform: translate3d(2.6vw, 0, 0) scale(0.9); border-radius: 14px; transition: transform 1100ms var(--ease-drawer), border-radius 1100ms var(--ease-drawer); }
+html.menu-open .statements, html.menu-open .annotations, html.menu-open .marginalia, html.menu-open .charts, html.menu-open .plate, html.menu-open .teaser, html.menu-open .age-ruler, html.menu-open .navpill { opacity: 0 !important; transition: opacity 300ms ease; }
 
 /* ── start screen doors ────────────────────────────────────────────────────── */
 .loader-doors { position: absolute; top: var(--gutter); right: var(--gutter); display: flex; gap: 22px; font-size: 11px; letter-spacing: 0.14em; text-transform: lowercase; transition: opacity 0.8s var(--ease-io); }
@@ -561,8 +570,7 @@ kbd { font: 11px var(--mono); }
   .map-num { font-size: 18px; }
   .map-name { font-size: 12px; }
   .keys { grid-template-columns: 1fr; }
-  .drawer-doors { grid-template-columns: 1fr; }
-  .drawer-keys { display: none; }
+  html.menu-open .stage { transform: scale(0.96); }
   .navpill-name { width: 17ch; }
   .set-row { grid-template-columns: 1fr; gap: 12px; }
   .loader-chips { display: none; }
@@ -573,7 +581,12 @@ kbd { font: 11px var(--mono); }
 /* ── reduced motion: fades instead of travel, no idle loops ────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .split-char, .split-w, [data-reveal='moment'], .page-lead { transform: none !important; }
-  .drawer-under, .drawer-panel, .drawer-chapters li, .drawer-doors li { transition-duration: 0s !important; transition-delay: 0s !important; }
+  /* reduced motion: the menu cross-fades instead of travelling (it still phases, never snaps) */
+  .drawer-panel, .drawer.is-open .drawer-panel { transform: none !important; opacity: 0; transition: opacity 400ms ease !important; }
+  .drawer.is-open .drawer-panel { opacity: 1; }
+  .drawer-curve { display: none; }
+  .drawer-name, .drawer.is-open .drawer-name { transform: none !important; filter: none !important; }
+  html.menu-open .stage { transform: none; }
   .kring-dots, .memory-thumb, .memory-pulse, .plate-hint i::after, .finish-scroll i::after, .map-node.is-current .kring::after { animation: none !important; }
   .sheet-panel { transform: none !important; opacity: 0; transition: opacity 0.6s var(--ease-io) !important; }
   .sheet.is-open .sheet-panel { opacity: 1; }

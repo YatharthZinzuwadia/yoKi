@@ -1,5 +1,5 @@
-// The bottom MORPHING NAV: a hairline progress bar while you scroll that morphs (a clip-path
-// grows from the line itself) into a pill when you rest, hover, or reach the very start/end.
+// The bottom nav: a hairline progress bar while you scroll that fades into a pill when you rest
+// (2.4 s), hover, or reach the very start/end.
 // Hovering or focusing a chapter dot previews that chapter's name in the pill's label, so the
 // dots are never mystery meat. No backdrop blur: a blur over the live WebGL canvas made the
 // compositor re-blur the film every frame (the 2–5 fps lag on hover, 2026-12-14).
@@ -27,7 +27,8 @@ export function NavPill() {
   useEffect(
     () =>
       film.onAfterFrame((f) => {
-        const idle = performance.now() - f.lastInput > 1500
+        // a longer rest before it returns: less chrome blinking on and off while you watch
+        const idle = performance.now() - f.lastInput > 2400
         const edge = f.t < 0.4 || f.t > TOTAL - 1.5
         const want = hover.current || idle || edge
         setOpen((o) => (o === want ? o : want))
@@ -89,8 +90,8 @@ export function NavPill() {
             </li>
           ))}
         </ol>
-        {/* keyed by chapter, so each change replays the label's short blur-in (CSS) */}
-        <span className={`navpill-name ${preview && preview !== phase ? 'is-preview' : ''}`} key={preview ?? phase} aria-live="off">
+        {/* the label swaps text in place and only its colour eases (no remount flicker) */}
+        <span className={`navpill-name ${preview && preview !== phase ? 'is-preview' : ''}`} aria-live="off">
           <span className="num">{String(preview ?? phase).padStart(2, '0')}</span> · {PHASES[(preview ?? phase) - 1].name.toLowerCase()}
         </span>
         <button

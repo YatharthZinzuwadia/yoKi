@@ -1,22 +1,23 @@
-// The menu: one quiet "menu" control top-right that morphs into a close mark, and a LAYERED SERIF
-// DRAWER from the right (2026-12-14 UX pass). Two sheets slide in one after the other (a thin
-// ember under-layer leads, the ink panel follows 70 ms later and covers it), so the drawer reads
-// as paper being laid down, not a box appearing. Inside: the five chapters set large in the serif
-// (each with how much of it you have lived), then the side doors (memory map, about, contact,
-// settings, credits) and the sound switch.
-//
-// Why a drawer instead of the four loose top-right doors: one place for everything, reachable on
-// phones (the old text links were hidden under 820 px), and the film stays visible on the left so
-// opening it never feels like leaving the take. Behaviour: holds the film's scroll while open,
-// traps Tab inside, Esc / the scrim / the button close it, focus returns to the button.
+// The menu (rev. 2026-12-14 evening, after the creator found the first drawer cluttered and
+// static): one quiet word top-right ("menu", rolls to "close"). Opening it is a scene change, not
+// a box appearing:
+//  1. the film RECEDES: the canvas eases back (scale + slide left, rounded corners), so the take
+//     stays visible but clearly paused behind the menu (compositor-only transform on the canvas);
+//  2. a dark sheet SLIDES in from the right with a curved leading edge that flattens as it lands
+//     (the same language as the page sheets' rising curve);
+//  3. the five chapter names PHASE IN one after another: each rises out of a mask while a short
+//     blur + skew settles (a soft distortion), 55 ms apart. Hovering a name lets its one-line
+//     summary slide in under it. Exit is quicker and all at once.
+// Only the five names and one quiet row of doors are on the sheet; nothing else competes.
+// Behaviour: holds the film's scroll, traps Tab, Esc / scrim / button close, focus returns.
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { create } from 'zustand'
-import { PHASES, PHASE_STARTS, RANGES, TOTAL } from '../content/film'
+import { PHASES, PHASE_STARTS } from '../content/film'
 import { MAP_LINES } from '../content/pages'
-import { film, useUI } from '../engine/director'
+import { useUI } from '../engine/director'
 import { holdScroll, jumpTo } from '../engine/scroll'
-import { Arrow, roman, sound } from './kit'
+import { roman, sound } from './kit'
 import { usePage, type PageId } from './pages/router'
 
 /** Open/closed state, shared by the trigger (in Chrome) and the drawer. */
@@ -25,19 +26,16 @@ export const useMenu = create<{ open: boolean; set: (o: boolean) => void }>((set
   set: (open) => set({ open }),
 }))
 
-/** The film-time end of each chapter (for the "lived" hairline under each name). */
-const PHASE_ENDS = PHASES.map((p) => RANGES.filter((r) => r.phase === p.index).at(-1)!.end)
-
 /** The side doors, in reading order. */
-const DOORS: { id: PageId; label: string; hint: string }[] = [
-  { id: 'map', label: 'Memory map', hint: 'every scene, one click away' },
-  { id: 'about', label: 'About', hint: 'what this is' },
-  { id: 'contact', label: 'Contact', hint: 'write to me' },
-  { id: 'settings', label: 'Settings', hint: 'sound, comfort, picture' },
-  { id: 'finish', label: 'Credits', hint: 'the end titles' },
+const DOORS: { id: PageId; label: string }[] = [
+  { id: 'map', label: 'map' },
+  { id: 'about', label: 'about' },
+  { id: 'contact', label: 'contact' },
+  { id: 'settings', label: 'settings' },
+  { id: 'finish', label: 'credits' },
 ]
 
-/** The morphing trigger: two hairlines that fold into an ×, and a word that rolls to "close". */
+/** The trigger: a word that rolls to "close" beside two short hairlines that fold into an ×. */
 export function MenuButton() {
   const open = useMenu((s) => s.open)
   const set = useMenu((s) => s.set)
@@ -69,36 +67,24 @@ export function MenuDrawer() {
   const open = useMenu((s) => s.open)
   const set = useMenu((s) => s.set)
   const phase = useUI((s) => s.phase)
-  const muted = useUI((s) => s.muted)
-  const setMuted = useUI((s) => s.setMuted)
   const openPage = usePage((s) => s.open)
   const panel = useRef<HTMLDivElement>(null)
-  const lived = useRef<(HTMLSpanElement | null)[]>([])
-  const pct = useRef<HTMLSpanElement>(null)
 
-  // while open: hold the film, play the UI sound, move focus in; on close, give focus back
+  // while open: hold the film, let the canvas recede (html.menu-open, CSS), move focus in;
+  // on close, give focus back without painting a focus ring on a mouse user's button
   useEffect(() => {
     if (!open) return
     holdScroll('menu', true)
+    document.documentElement.classList.add('menu-open')
     const prev = document.activeElement as HTMLElement | null
-    // focus after the panel has started moving (focusing a transformed element can jump it)
-    const t = window.setTimeout(() => panel.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }), 120)
+    // focus once the sheet has mostly landed (focusing a moving element can make it jump)
+    const t = window.setTimeout(() => panel.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true, focusVisible: false } as FocusOptions), 380)
     return () => {
       window.clearTimeout(t)
       holdScroll('menu', false)
-      prev?.focus?.({ preventScroll: true })
+      document.documentElement.classList.remove('menu-open')
+      prev?.focus?.({ preventScroll: true, focusVisible: false } as FocusOptions)
     }
-  }, [open])
-
-  // the "lived" hairlines and the percentage: written once per open (film time doesn't move
-  // while the scroll is held, so there is nothing to update per frame)
-  useEffect(() => {
-    if (!open) return
-    PHASES.forEach((_, i) => {
-      const k = Math.min(1, Math.max(0, (film.t - PHASE_STARTS[i]) / (PHASE_ENDS[i] - PHASE_STARTS[i])))
-      lived.current[i]?.style.setProperty('--lived', k.toFixed(3))
-    })
-    if (pct.current) pct.current.textContent = `${String(Math.round((film.t / TOTAL) * 100)).padStart(2, '0')}%`
   }, [open])
 
   // Esc closes; Tab stays inside the drawer (focus trap) while it is open
@@ -111,7 +97,7 @@ export function MenuDrawer() {
       }
       if (e.key !== 'Tab' || !panel.current) return
       // the trigger stays reachable too (it is the close control)
-      const items = [document.getElementById('menu-button'), ...panel.current.querySelectorAll<HTMLElement>('button, a[href]')].filter(Boolean) as HTMLElement[]
+      const items = [document.getElementById('menu-button'), ...panel.current.querySelectorAll<HTMLElement>('button')].filter(Boolean) as HTMLElement[]
       const first = items[0], last = items[items.length - 1]
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault()
@@ -125,10 +111,10 @@ export function MenuDrawer() {
     return () => window.removeEventListener('keydown', onKey, true)
   }, [open, set])
 
-  // close first, then cut: the drawer's exit and the black cut overlap instead of queueing
+  // close, then cut once the film has come forward again (the black cut reads as one move)
   const go = (i: number) => {
     set(false)
-    window.setTimeout(() => jumpTo(PHASE_STARTS[i]), 180)
+    window.setTimeout(() => jumpTo(PHASE_STARTS[i]), 420)
   }
   const door = (id: PageId) => {
     set(false)
@@ -138,58 +124,34 @@ export function MenuDrawer() {
   return (
     <div id="menu-drawer" className={`drawer ${open ? 'is-open' : ''}`} aria-hidden={!open} inert={!open}>
       <div className="drawer-scrim" onClick={() => set(false)} />
-      <span className="drawer-under" aria-hidden="true" />
       <div ref={panel} className="drawer-panel" role="dialog" aria-modal="true" aria-label="Menu">
-        <div className="drawer-scroll" data-lenis-prevent>
-          <p className="drawer-meta">
-            <span>the film</span>
-            <span>
-              <span ref={pct} className="num">00%</span> lived
-            </span>
-          </p>
+        {/* the curved leading edge: a half-ellipse on the sheet's left that flattens as it lands */}
+        <span className="drawer-curve" aria-hidden="true" />
+        <nav className="drawer-body" aria-label="Chapters and pages" data-lenis-prevent>
           <ol className="drawer-chapters">
             {PHASES.map((p, i) => (
               <li key={p.id} style={{ '--i': i } as CSSProperties} className={p.index === phase ? 'is-current' : ''}>
                 <button onClick={() => go(i)} data-cursor="go there" aria-current={p.index === phase ? 'step' : undefined} {...sound}>
                   <span className="drawer-num">{roman(p.index)}</span>
-                  <span className="drawer-name">{p.name}</span>
+                  {/* the mask the name rises out of */}
+                  <span className="drawer-mask">
+                    <span className="drawer-name">{p.name}</span>
+                  </span>
                   <span className="drawer-line">{MAP_LINES[p.index] ?? p.subtitle}</span>
-                  <span
-                    className="drawer-lived"
-                    aria-hidden="true"
-                    ref={(el) => {
-                      lived.current[i] = el
-                    }}
-                  />
-                  <Arrow className="drawer-arrow" />
                 </button>
               </li>
             ))}
           </ol>
-          <ul className="drawer-doors">
-            {DOORS.map((d, j) => (
-              <li key={d.id} style={{ '--i': PHASES.length + j } as CSSProperties}>
-                <button onClick={() => door(d.id)} data-cursor={d.hint} {...sound}>
-                  <span data-text={d.label}>{d.label}</span>
+          <ul className="drawer-doors" style={{ '--i': PHASES.length } as CSSProperties}>
+            {DOORS.map((d) => (
+              <li key={d.id}>
+                <button onClick={() => door(d.id)} data-cursor={d.label} {...sound}>
+                  {d.label}
                 </button>
               </li>
             ))}
           </ul>
-          <div className="drawer-foot">
-            <button className={`drawer-sound ${muted ? 'is-muted' : ''}`} onClick={() => setMuted(!muted)} aria-pressed={!muted} {...sound}>
-              <span className="navpill-sound" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              sound {muted ? 'off' : 'on'}
-            </button>
-            <span className="drawer-keys">
-              <kbd>1</kbd>–<kbd>5</kbd> chapters · <kbd>m</kbd> sound · <kbd>esc</kbd> close
-            </span>
-          </div>
-        </div>
+        </nav>
       </div>
     </div>
   )

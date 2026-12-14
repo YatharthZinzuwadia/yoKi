@@ -27,11 +27,13 @@ export function Sheet({ id, variant = '', children, label }: { id: string; varia
     audio.ui('open', 0.8)
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => setState('open')))
     const cover = window.setTimeout(() => setCovered(true), COVER_MS)
-    closeBtn.current?.focus({ preventScroll: true })
+    // focus moves into the page for keyboard and screen-reader users, without painting a ring
+    // on the close control for everyone who opened the page with a mouse
+    closeBtn.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
     return () => {
       cancelAnimationFrame(raf)
       window.clearTimeout(cover)
-      prevFocus?.focus?.({ preventScroll: true })
+      prevFocus?.focus?.({ preventScroll: true, focusVisible: false } as FocusOptions)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

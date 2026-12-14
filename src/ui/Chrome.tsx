@@ -22,7 +22,7 @@ export function Chrome() {
   useEffect(
     () =>
       film.onAfterFrame((f) => {
-        const idle = performance.now() - f.lastInput > 1400
+        const idle = performance.now() - f.lastInput > 2400
         const edge = f.t < 0.4 || f.t > TOTAL - 1.5
         const want = hover.current || idle || edge
         // a state change only when the answer flips: no React work on ordinary frames
