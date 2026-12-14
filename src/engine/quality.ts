@@ -5,6 +5,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { useUI, type Quality } from './director'
+import { useSettings, type QualityChoice } from './settings'
 
 /** Pixel budget at full quality (~2560x1440). Large/HiDPI screens start below native. */
 const PIXEL_BUDGET = 3.7e6
@@ -83,6 +84,28 @@ export function useAdaptiveQuality() {
     useUI.getState().setQuality(s.tier)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setDpr, gl])
+
+  // the Settings page can pin a tier (locks the ladder) or hand it back to 'auto'; ?q still wins
+  useEffect(() => {
+    const apply = (choice: QualityChoice) => {
+      const s = st.current
+      if (forcedTier() !== null) return
+      if (choice === 'auto') {
+        s.locked = false
+        return
+      }
+      s.locked = true
+      s.tier = choice
+      s.dpr = capFor(choice)
+      setDpr(s.dpr)
+      useUI.getState().setQuality(choice)
+    }
+    apply(useSettings.getState().quality)
+    return useSettings.subscribe((n, p) => {
+      if (n.quality !== p.quality) apply(n.quality)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setDpr])
 
   useFrame((_, delta) => {
     const s = st.current

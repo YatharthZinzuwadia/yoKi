@@ -228,3 +228,8 @@ The summit also keeps one **far ember** of the clearing's gold (`#FFC86B`) at th
 - **FX:** face-membrane walls, wall-text, missing frames, shadow-crawl, threads with tension physics and cut, blood beads, fly and crow particle systems, ash snow, pyre smoke, out-of-body camera.
 - **Images (generated):** Gita pages (real 2.47 text set in Devanagari), torn family portrait.
 - **Sound:** madness whispers, reversed chord, breath, crow, wind, thread cuts and thuds, flies, crows, the laugh (procedural placeholder until the creator records his own), final tone.
+
+## Resume note (2026-12-11)
+
+- `src/scenes/p5/war.ts` is written and typechecks but is not wired in yet: `deaden` (baked cast → corpse colours and wounds), `lying` + `instancedM` (bodies lying on a slope), `limbsTexture` (ground of limbs), `furOn`/`furMaterial` (instanced strand cards), `banner` (waving torn banners), `skull`/`femur`, `buildThrone` (+ `throneFurBase`), `mantle`, `moustacheAndBeard`.
+- Next: rewrite `Mountain.tsx` to use them: near/mid/far body LODs from `useCastBakes` (cell 0.035 / 0.07 / 0.12, all lying, tilted to the slope), hero bodies by the path (sukki, panditaein, shivi, kshitij, man_shirt, kid_boy, yoki), spears/shields/helmets, 16 banners, siege fires with `makePuffs`, embers, a crow flock, red haze; the king as the `yoki` cast with the mantle, moustache, bracers and kada, seated 0.25 higher on the new throne. Then the end page.

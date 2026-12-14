@@ -13,6 +13,8 @@ export interface Statement {
   text: string;
   /** Where on screen: lower third (default), centre, left or right negative space. */
   at?: "low" | "mid" | "left" | "right" | "high";
+  /** Dark lettering, for scenes on bright paper. */
+  ink?: boolean;
   /** A real (or reconstructed) spoken line → shown in quotation style. */
   quote?: boolean;
   /** Script: devanagari / gujarati lines use their own faces. */
@@ -24,22 +26,47 @@ export interface Statement {
 export const STATEMENTS: Statement[] = [
   // 01 THE NAME
   {
-    scene: "p1.cave",
-    from: 2.15,
-    to: 3.55,
+    scene: "p1.ghodiyu",
+    from: 0.45,
+    to: 1.4,
     text: "Before I had a name, the light already knew my face.",
   },
+  // the family's Gujarati, confirmed by the creator (2026-12-10)
   {
-    scene: "p1.cave",
-    from: 3.95,
-    to: 5.05,
+    scene: "p1.ghodiyu",
+    from: 1.6,
+    to: 2.3,
+    text: "કેવો રૂપાળો છે!",
+    tr: "how handsome he is!",
+    script: "gujarati",
+  },
+  {
+    scene: "p1.ghodiyu",
+    from: 3.7,
+    to: 4.25,
+    text: "આપણો રાજા",
+    tr: "our little king",
+    script: "gujarati",
+  },
+  {
+    scene: "p1.ghodiyu",
+    from: 6.35,
+    to: 7.3,
     text: "The first weight I learned to carry was the silence between two people.",
   },
   {
-    scene: "p1.cave",
-    from: 6.65,
-    to: 7.85,
-    text: "Others painted me first. The last painting on the wall is mine.",
+    scene: "p1.ghodiyu",
+    from: 7.75,
+    to: 8.45,
+    text: "ધીમે બોલ, છોકરો જાગી જશે.",
+    tr: "[whispered] quiet, the boy will wake up.",
+    script: "gujarati",
+  },
+  {
+    scene: "p1.ghodiyu",
+    from: 10.0,
+    to: 11.15,
+    text: "My first throne was a cradle. The whole house knelt to it, and fought behind it.",
   },
   {
     scene: "p1.gallery",
@@ -100,6 +127,21 @@ export const STATEMENTS: Statement[] = [
     from: 1.2,
     to: 4.2,
     text: "I wanted to be everything. So I tried.",
+    at: "high",
+    ink: true,
+  },
+  // the dance: the count in his head is the only text until the end (P2-01)
+  {
+    scene: "p2.stage",
+    from: 0.45,
+    to: 1.5,
+    text: "5, 6, 7, 8",
+  },
+  {
+    scene: "p2.stage",
+    from: 12.5,
+    to: 13.6,
+    text: "I danced until my hand gave out. I never got the floor back.",
   },
   {
     scene: "p2.converge",
@@ -121,11 +163,52 @@ export const STATEMENTS: Statement[] = [
     to: 5.6,
     text: "Whenever something broke, they called me. I always came.",
   },
+  // the turf war's words: authored (FICTION), subtitled
   {
     scene: "p3.fight",
-    from: 4.3,
-    to: 5.8,
+    from: 0.25,
+    to: 0.75,
+    text: "એ! આ મેદાન અમારું છે.",
+    tr: "hey! this ground is ours.",
+    script: "gujarati",
+  },
+  {
+    scene: "p3.fight",
+    from: 0.8,
+    to: 1.2,
+    text: "તારા બાપનું છે?",
+    tr: "your father’s, is it?",
+    script: "gujarati",
+  },
+  {
+    scene: "p3.fight",
+    from: 1.22,
+    to: 1.6,
+    text: "हाथ लगा के दिखा।",
+    tr: "touch me and see.",
+    script: "devanagari",
+  },
+  {
+    scene: "p3.fight",
+    from: 8.9,
+    to: 9.3,
+    text: "फिर से तू?",
+    tr: "you, again?",
+    script: "devanagari",
+  },
+  {
+    scene: "p3.fight",
+    from: 13.0,
+    to: 13.95,
     text: "The same hands that held people together.",
+  },
+  {
+    scene: "p3.fight",
+    from: 14.35,
+    to: 14.8,
+    text: "પોલીસ! ભાગો!",
+    tr: "police! run!",
+    script: "gujarati",
   },
   {
     scene: "p3.ward",
@@ -160,12 +243,40 @@ export const STATEMENTS: Statement[] = [
     to: 6.9,
     text: "Some of them left me. Some of them, I left. I’d do it again.",
   },
+  // Shivi: her words that never reach us (empty subtitles), the statement, the reassurance, the note
   {
     scene: "p4.shivi",
-    from: 3.6,
-    to: 5.4,
+    from: 3.7,
+    to: 4.3,
+    text: "…",
+    quote: true,
+  },
+  {
+    scene: "p4.shivi",
+    from: 4.5,
+    to: 5.2,
+    text: "…",
+    quote: true,
+  },
+  {
+    scene: "p4.shivi",
+    from: 6.0,
+    to: 7.2,
+    text: "She stayed through everything. She could never reach where I was.",
+  },
+  {
+    scene: "p4.shivi",
+    from: 14.6,
+    to: 15.8,
     text: "You’re not a bad person. You’re just misunderstood.",
     quote: true,
+  },
+  {
+    scene: "p4.shivi",
+    from: 16.5,
+    to: 17.5,
+    text: "I loved her. My pride loved me more.",
+    at: "right",
   },
   // 05 THE THRONE
   {
@@ -227,12 +338,12 @@ export const ANNOTATIONS: Annotation[] = [
   // Chapter 01 keeps only two quiet context cards (creator, 2026-12-09: no callouts, labels,
   // counters or graphs — the images and the few statements carry the meaning)
   {
-    scene: "p1.cave",
+    scene: "p1.ghodiyu",
     from: 0.25,
-    to: 2.2,
+    to: 1.5,
     anchor: "screen.context",
-    text: "I · the first wall",
-    sub: "older than memory",
+    text: "I · the first throne",
+    sub: "a house of five",
   },
   {
     scene: "p1.house",

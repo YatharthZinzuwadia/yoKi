@@ -14,12 +14,18 @@
 //     after Eiserloh, "Juicing Your Cameras With Math", GDC 2016).
 //  5. GLANCE — the cursor turns the head (damped), as before.
 // Every layer is scaled by the key's `hand` (0 = locked off) and off for reduced motion.
+//  6. MEMORY GLIDE (2026-12-14, after Persepolis) — flow.calm (engine/flow.ts) fades the body
+//     layers, the lead and the bank out and halves the glance, so chapter arrivals, reflective
+//     passages and the ending glide and stand perfectly still at rest. The Settings page's
+//     "steady camera" pins calm to 1 everywhere.
 
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { MathUtils, Quaternion, Vector3, type PerspectiveCamera } from 'three'
 import { view } from '../engine/anchors'
 import { film } from '../engine/director'
+import { flow } from '../engine/flow'
+import { prefs } from '../engine/settings'
 import { fx } from '../engine/fx'
 import { clamp, damp, easeInOutCubic, smoothstep } from '../engine/math'
 import { cameraTrack } from '../scenes'
@@ -97,7 +103,9 @@ export function CameraRig() {
     const dt = film.dt
     const k = film.clock
     const S = sp.current
-    const hand = reduced ? 0 : clamp(s[8], 0, 4)
+    // calm 0..1: the memory glide takes the person out of the camera (see 6. above)
+    const calm = reduced ? 1 : flow.calm
+    const hand = clamp(s[8], 0, 4) * (1 - calm)
 
     // ── 1. FOLLOW (snap on a hidden cut, a nav jump, or the first frame) ─────────────────
     const jump = Number.isNaN(st.lastT) || Math.abs(film.t - st.lastT) > 0.5 || cameraTrack.crossesCut(st.lastT, film.t)
@@ -138,7 +146,7 @@ export function CameraRig() {
     lead.current.x = damp(lead.current.x, vel.x, 3, dt)
     lead.current.y = damp(lead.current.y, vel.y * 0.4, 3, dt)
     lead.current.z = damp(lead.current.z, vel.z, 3, dt)
-    if (!reduced) at.current.add(lead.current)
+    if (calm < 1) at.current.addScaledVector(lead.current, 1 - calm * 0.7)
 
     // ── 3. BODY: footsteps at walking speed and eye height, breath, handheld noise ────────
     const speed = Math.hypot(S[1], S[5]) // horizontal speed of the eyes (m/s)
@@ -178,17 +186,20 @@ export function CameraRig() {
       yawRate = d / Math.max(dt, 1e-3)
     }
     st.yawPrev = yaw
-    st.bank = damp(st.bank, clamp(-yawRate * 0.035, -0.045, 0.045) * (reduced ? 0 : 1), 3, dt)
+    st.bank = damp(st.bank, clamp(-yawRate * 0.035, -0.045, 0.045) * (1 - calm), 3, dt)
 
     // ── 5. GLANCE toward the cursor (ease curve: small moves subtle, edges turn fully) ────
     const lx = Math.sign(pointer.x) * Math.pow(Math.abs(pointer.x), 1.4)
     const ly = Math.sign(pointer.y) * Math.pow(Math.abs(pointer.y), 1.4)
-    st.yaw = damp(st.yaw, -lx * MAX_YAW, 2.6, dt)
-    st.pitch = damp(st.pitch, -ly * MAX_PITCH, 2.6, dt)
+    // in a glide the glance is half as wide and slower: you look around a memory, not a room
+    const reach = 1 - calm * 0.5
+    st.yaw = damp(st.yaw, -lx * MAX_YAW * reach, 2.6 - calm, dt)
+    st.pitch = damp(st.pitch, -ly * MAX_PITCH * reach, 2.6 - calm, dt)
 
     // handheld rotation noise + the step nod + shake. Shake keeps the scenes' authored
     // amplitudes (fx.shake ≈ metres; ~0.6 of it in radians) but is band-limited noise now
-    const a = fx.shake
+    // the steady-camera setting keeps a trace of each blow (so impacts still land) but no more
+    const a = reduced ? 0 : fx.shaken * (prefs.steady ? 0.3 : 1)
     const hy = noise(k * 0.55, 1.3) * 0.0032 * hand + noise(k * 7.0, 4.1) * 0.5 * a
     const hp = noise(k * 0.47, 7.7) * 0.0026 * hand + noise(k * 7.7, 9.2) * 0.5 * a - Math.abs(Math.cos(st.step)) * BOB_PITCH * w * 0.5
     const hr = noise(k * 0.39, 2.2) * 0.0018 * hand + noise(k * 6.1, 5.5) * 0.6 * a

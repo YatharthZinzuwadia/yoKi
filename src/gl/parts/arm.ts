@@ -234,7 +234,8 @@ function buildArm(src: Object3D, age: ArmAge, skin: string, withKada: boolean, s
   // A real kada is a thick steel ring (~6 mm bar) that hangs loose just above the wrist
   // bone, so it sits at ~96% of the forearm with a little slack, not mid-forearm.
   const kadaR = foreLen * 0.1
-  const kadaMat = painted({ color: '#c8ccd0', roughness: 0.2, metalness: 1, rim: [0.85, 0.9, 1.0, 0.8] })
+  // mostly dielectric on purpose: full metal has no environment to reflect here and goes black
+  const kadaMat = painted({ color: '#b4b9bf', roughness: 0.22, metalness: 0.25, spec: 2.2, rim: [0.85, 0.9, 1.0, 0.8] })
   const kadaMesh = new Mesh(new TorusGeometry(kadaR, kadaR * 0.17, 16, 64), kadaMat)
   kadaMesh.frustumCulled = false
   kadaMesh.visible = withKada

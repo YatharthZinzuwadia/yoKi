@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- PLACEHOLDER for the present-day photograph that ends the film (replace with a real photo, same name or change content/pages.ts) -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3550"/>
+      <stop offset="0.45" stop-color="#b86e4f"/>
+      <stop offset="0.7" stop-color="#f1b47a"/>
+      <stop offset="1" stop-color="#f7d9a8"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.62" cy="0.62" r="0.35">
+      <stop offset="0" stop-color="#fff4d6" stop-opacity="1"/>
+      <stop offset="0.12" stop-color="#ffe0a3" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffb070" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.16 0"/></filter>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d3a4" stop-opacity="0"/><stop offset="1" stop-color="#f6d3a4" stop-opacity="0.55"/></linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <path d="M0 640 L180 560 L330 610 L520 520 L700 590 L880 540 L1060 600 L1250 520 L1420 580 L1600 540 L1600 1000 L0 1000Z" fill="#9a6a62" opacity="0.55"/>
+  <rect y="520" width="1600" height="200" fill="url(#haze)"/>
+  <path d="M0 720 L220 650 L420 700 L610 630 L800 690 L990 640 L1180 700 L1380 650 L1600 690 L1600 1000 L0 1000Z" fill="#5d3f45" opacity="0.8"/>
+  <path d="M0 820 L260 760 L520 800 L760 742 L940 700 L1000 694 L1060 702 L1240 770 L1460 800 L1600 780 L1600 1000 L0 1000Z" fill="#2a1d24"/>
+  <!-- a lone figure on the ridge -->
+  <g fill="#1d1419" transform="translate(992 618)">
+    <ellipse cx="8" cy="10" rx="7" ry="8"/>
+    <path d="M-4 20 Q8 14 20 20 L22 60 L16 78 L12 78 L9 56 L6 78 L1 78 L-4 60Z"/>
+  </g>
+  <rect width="1600" height="1000" filter="url(#grain)"/>
+  <text x="1560" y="960" text-anchor="end" font-family="monospace" font-size="18" letter-spacing="3" fill="#fff" fill-opacity="0.55">PLACEHOLDER · PRESENT-DAY PHOTO</text>
+</svg>
