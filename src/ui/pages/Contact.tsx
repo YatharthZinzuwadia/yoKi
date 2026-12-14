@@ -3,7 +3,7 @@
 
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { CONTACT } from '../../content/pages'
-import { SplitChars, sound, useMagnetic } from '../kit'
+import { Arrow, SplitChars, sound, useMagnetic } from '../kit'
 import { PageHead, Sheet } from './Sheet'
 
 export function Contact() {
@@ -51,9 +51,7 @@ export function Contact() {
                 <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" data-cursor="open" {...sound}>
                   <span className="contact-link-label">{l.label}</span>
                   <span className="contact-link-handle">{l.handle}</span>
-                  <span className="contact-link-arrow" aria-hidden="true">
-                    ↗
-                  </span>
+                  <Arrow dir="ne" className="contact-link-arrow" />
                 </a>
               </li>
             ))}

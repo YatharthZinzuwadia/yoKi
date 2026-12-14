@@ -89,6 +89,22 @@ if (want('08')) {
   await page.mouse.move(W / 2, 30)
   await shot('08-chrome', 1200)
 }
+// the layered serif drawer (2026-12-14) and the bottom morphing nav's chapter preview
+if (want('15')) {
+  await page.mouse.move(W / 2, 30)
+  await page.waitForTimeout(900)
+  await page.click('#menu-button')
+  await shot('15-menu-drawer', 1600)
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(900)
+}
+if (want('16')) {
+  await page.waitForTimeout(2200)
+  const dot = page.locator('.navpill-phases li:nth-child(4) button')
+  await dot.hover({ force: true })
+  await shot('16-nav-preview', 900)
+  await page.mouse.move(W / 2, H / 2)
+}
 const openPage = async (id, name, scrolls = []) => {
   await page.evaluate((id) => {
     location.hash = id

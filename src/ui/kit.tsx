@@ -80,21 +80,56 @@ export function useMagnetic<T extends HTMLElement>(strength = 10) {
   useEffect(() => {
     const el = ref.current
     if (!el || matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
-    const move = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      const x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
-      const y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
-      el.style.transform = `translate3d(${(x * strength).toFixed(2)}px, ${(y * strength).toFixed(2)}px, 0)`
+    // the rect is read ONCE on enter, not on every move: reading layout inside pointermove while
+    // the film writes overlay styles every frame forces a synchronous layout per event (jank)
+    let r: DOMRect | null = null
+    let raf = 0
+    let x = 0
+    let y = 0
+    const enter = () => {
+      el.style.transform = ''
+      r = el.getBoundingClientRect()
     }
-    const leave = () => (el.style.transform = '')
+    // pointer events can fire several times a frame: keep the latest and write once per frame
+    const move = (e: PointerEvent) => {
+      if (!r) r = el.getBoundingClientRect()
+      x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
+      y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0
+          el.style.transform = `translate3d(${(x * strength).toFixed(2)}px, ${(y * strength).toFixed(2)}px, 0)`
+        })
+    }
+    const leave = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      r = null
+      el.style.transform = ''
+    }
+    el.addEventListener('pointerenter', enter)
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerleave', leave)
     return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('pointerenter', enter)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerleave', leave)
     }
   }, [strength])
   return ref
+}
+
+/**
+ * The one arrow (an authored stroke icon instead of a unicode glyph, so it matches the rings'
+ * 1.4 px line and can draw itself). `dir` turns it: east for "go there", north-east for "leaves the site".
+ */
+export function Arrow({ dir = 'e', className = '' }: { dir?: 'e' | 'ne'; className?: string }) {
+  return (
+    <svg className={`arrow arrow-${dir} ${className}`} viewBox="0 0 24 24" aria-hidden="true">
+      {dir === 'e' ? <path d="M4 12h15M13 6l6 6-6 6" /> : <path d="M7 17L17 7M9 7h8v8" />}
+    </svg>
+  )
 }
 
 /**

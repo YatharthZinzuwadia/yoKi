@@ -1,23 +1,47 @@
-/* ── tokens ─────────────────────────────────────────────────────────────── */
+/* ── design system: tokens ────────────────────────────────────────────────
+   One source for colour, type, space, motion and depth (2026-12-14 UX pass).
+   pages.css adds the page-only tokens; everything else reads these. */
 :root {
+  /* colour: one warm family (ink, bone, ash are the same hue family; ember is the one highlight,
+     blood is reserved for the film itself). Shadows are tinted plum, never pure black. */
   --ink: #0a0a0c;
   --bone: #ede6d6;
   --ash: #8e8b85;
   --ember: #ffcf8a;
   --blood: #b3001b;
+  --shade: 18, 9, 16; /* rgb of the tinted shadow (a plum-black that sits in the palette) */
+  /* type */
   --serif: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --deva: 'Tiro Devanagari Sanskrit', 'Noto Serif Devanagari', serif;
+  /* space: one gutter every fixed layer aligns to (top bar, plates, teaser, ruler, nav), and a
+     4-based scale for everything inside components */
+  --gutter: max(18px, calc(4px + 2.2vw));
+  --edge-y: clamp(18px, 3.2svh, 34px); /* the shared top / bottom line of the fixed chrome */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  /* motion: strong ease-out for entrances and feedback, a drawer curve for sheets, a gentle
+     in-out for things that travel on screen; durations on a 150 / 300 / 600 / 900 ms rhythm */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --t-fast: 150ms; --t-1: 300ms; --t-2: 600ms; --t-3: 900ms;
+  /* depth: eased scrims (many stops along an ease curve, so they never show the hard band a
+     two-stop linear gradient leaves) */
+  --scrim-bottom: linear-gradient(to bottom, rgba(var(--shade), 0) 0%, rgba(var(--shade), 0.013) 8.1%, rgba(var(--shade), 0.049) 15.5%, rgba(var(--shade), 0.104) 22.5%, rgba(var(--shade), 0.175) 29%, rgba(var(--shade), 0.259) 35.3%, rgba(var(--shade), 0.352) 41.2%, rgba(var(--shade), 0.45) 47.1%, rgba(var(--shade), 0.55) 52.9%, rgba(var(--shade), 0.648) 58.8%, rgba(var(--shade), 0.741) 64.7%, rgba(var(--shade), 0.825) 71%, rgba(var(--shade), 0.896) 77.5%, rgba(var(--shade), 0.951) 84.5%, rgba(var(--shade), 0.987) 91.9%, rgb(var(--shade)) 100%);
+  --scrim-left: linear-gradient(to left, rgba(var(--shade), 0) 0%, rgba(var(--shade), 0.013) 8.1%, rgba(var(--shade), 0.049) 15.5%, rgba(var(--shade), 0.104) 22.5%, rgba(var(--shade), 0.175) 29%, rgba(var(--shade), 0.259) 35.3%, rgba(var(--shade), 0.352) 41.2%, rgba(var(--shade), 0.45) 47.1%, rgba(var(--shade), 0.55) 52.9%, rgba(var(--shade), 0.648) 58.8%, rgba(var(--shade), 0.741) 64.7%, rgba(var(--shade), 0.825) 71%, rgba(var(--shade), 0.896) 77.5%, rgba(var(--shade), 0.951) 84.5%, rgba(var(--shade), 0.987) 91.9%, rgb(var(--shade)) 100%);
+  /* layers, low to high */
+  --z-text: 10; --z-plate: 14; --z-chrome: 32; --z-drawer: 46; --z-chrome-top: 47; --z-loader: 50; --z-page: 55; --z-cursor: 60;
   color-scheme: dark;
 }
-
 /* ── base ───────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--ink); color: var(--bone); }
 html { -webkit-text-size-adjust: 100%; }
 body {
   font-family: var(--mono);
+  /* slashed zeros everywhere the mono face shows numbers (0 never reads as O) */
+  font-variant-numeric: slashed-zero;
+  font-feature-settings: 'zero' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
@@ -25,7 +49,23 @@ body {
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: hidden; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* every pressable thing answers the press (a small, fast scale; never on text links that roll) */
+/* (the `scale` property, so it composes with any transform a button already uses; the memory
+   rings are positioned by transform and would be pulled toward the corner, so they are left out) */
+button:not(:disabled):not(.memory-ring):active { scale: 0.97; transition: scale var(--t-fast) var(--ease-out); }
+/* numbers that count or line up: same width per digit, slashed zero */
+.num { font-variant-numeric: tabular-nums slashed-zero; font-feature-settings: 'tnum' 1, 'zero' 1; }
+::selection { background: rgba(255, 207, 138, 0.32); color: var(--bone); }
+input, textarea { caret-color: var(--ember); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* the skip link: invisible until Tab reaches it, then it drops in above everything */
+.skip-link {
+  position: fixed; z-index: 90; left: var(--gutter); top: var(--edge-y); padding: 10px 16px; border-radius: 999px;
+  background: var(--bone); color: var(--ink); font-size: 11px; letter-spacing: 0.12em; text-decoration: none;
+  transform: translateY(calc(-100% - 40px)); transition: transform var(--t-1) var(--ease-out);
+}
+.skip-link:focus-visible { transform: none; outline: 2px solid var(--ember); outline-offset: 3px; }
 html.has-kada, html.has-kada * { cursor: none !important; }
 
 #scroll-track { position: relative; width: 1px; pointer-events: none; }
@@ -41,21 +81,21 @@ html.has-kada, html.has-kada * { cursor: none !important; }
   outline: none;
 }
 .loader-figure {
-  display: grid; justify-items: center; gap: clamp(8px, 1.6vh, 20px);
+  display: grid; justify-items: center; gap: clamp(8px, 1.6svh, 20px);
   transform-origin: 50% 42%;
   transition: transform 1.6s cubic-bezier(0.7, 0, 0.2, 1), opacity 1.2s var(--ease), filter 1.4s var(--ease);
 }
-.loader-sigil { width: min(36vh, 48vw); height: auto; overflow: visible; }
-.loader-word { width: min(14vh, 26vw); height: auto; overflow: visible; }
+.loader-sigil { width: min(36svh, 48vw); height: auto; overflow: visible; }
+.loader-word { width: min(14svh, 26vw); height: auto; overflow: visible; }
 .loader-prompt {
-  position: absolute; left: 0; right: 0; bottom: clamp(28px, 7vh, 72px);
+  position: absolute; left: 0; right: 0; bottom: clamp(28px, 7svh, 72px);
   display: grid; justify-items: center; gap: 10px;
   font-size: 12px; letter-spacing: 0.12em; text-transform: lowercase; color: var(--bone);
   opacity: 0; transform: translateY(6px); transition: opacity 1s var(--ease), transform 1s var(--ease);
 }
 .loader-prompt small { font-size: 10px; letter-spacing: 0.14em; color: var(--ash); }
 .loader-progress {
-  position: absolute; right: clamp(16px, 3vw, 36px); bottom: clamp(16px, 3vh, 32px);
+  position: absolute; right: clamp(16px, 3vw, 36px); bottom: clamp(16px, 3svh, 32px);
   font-size: 10px; letter-spacing: 0.2em; color: var(--ash); transition: opacity 0.8s var(--ease);
 }
 .loader.is-waiting { cursor: pointer; }
@@ -82,17 +122,21 @@ html.has-kada, html.has-kada * { cursor: none !important; }
   font-variation-settings: 'opsz' 96, 'SOFT' 60, 'WONK' 1;
   font-size: clamp(20px, 2.15vw, 38px); line-height: 1.22; letter-spacing: -0.005em;
   text-align: center; color: var(--bone);
-  text-shadow: 0 0 24px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 24px rgba(var(--shade), 0.7), 0 0 2px rgba(var(--shade), 0.85);
   opacity: 0; visibility: hidden; will-change: opacity, transform, filter;
 }
-.statement.at-low { bottom: 15vh; }
+.statement.at-low { bottom: 15svh; }
 .statement.at-mid { top: 50%; translate: -50% -50%; font-size: clamp(26px, 3.2vw, 56px); }
-.statement.at-high { top: 13vh; }
+.statement.at-high { top: 13svh; }
 .statement.at-left { left: 8vw; translate: 0 0; top: 40%; text-align: left; max-width: 30ch; }
 .statement.at-right { left: auto; right: 8vw; translate: 0 0; top: 40%; text-align: right; max-width: 30ch; }
 /* graphite on paper: dark letters with a faint pale halo */
 .statement.is-ink { color: #2a2a30; text-shadow: 0 0 18px rgba(255, 250, 235, 0.55); }
 .statement.is-quote { font-style: normal; font-weight: 400; }
+/* hung quotation marks: pulled outside the text block so the words carry the alignment */
+.statement .q-open { margin-left: -0.42em; }
+.statement .q-close { margin-right: -0.42em; }
+.statement.at-right .q-close { margin-right: -0.42em; }
 .statement.is-guj { font-family: 'Noto Serif Gujarati', serif; font-style: normal; font-weight: 500; font-size: clamp(22px, 2vw, 34px); letter-spacing: 0.01em; }
 .statement .tr { display: block; margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-style: normal; font-size: 12px; letter-spacing: 0.12em; text-transform: lowercase; opacity: 0.72; }
 .statement.is-deva { font-family: var(--deva); font-style: normal; font-size: clamp(20px, 1.9vw, 32px); letter-spacing: 0.02em; }
@@ -111,13 +155,14 @@ html.has-kada, html.has-kada * { cursor: none !important; }
 .annotation .leader path { fill: none; stroke: var(--bone); stroke-width: 1; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw, 0)); opacity: 0.8; }
 .annotation .label {
   position: absolute; top: -44px; white-space: nowrap; padding: 0 6px;
-  translate: 0 -50%; text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+  translate: 0 -50%; text-shadow: 0 0 10px rgba(var(--shade), 0.9);
 }
 .annotation .label .sub { display: block; margin-top: 4px; font-size: 10.5px; letter-spacing: 0.1em; opacity: 0.62; }
 .annotation.side-right .label { left: 72px; }
 .annotation.side-left .label { right: 72px; }
-.annotation.screen-counter { left: auto; right: clamp(20px, 3vw, 40px); top: clamp(20px, 4vh, 40px); width: auto; height: auto; }
-.annotation.screen-context { left: clamp(20px, 3vw, 40px); top: clamp(56px, 9vh, 90px); width: auto; height: auto; }
+/* screen-pinned annotations sit on the shared gutter, one line below the top bar */
+.annotation.screen-counter { left: auto; right: var(--gutter); top: calc(var(--edge-y) + 56px); width: auto; height: auto; }
+.annotation.screen-context { left: var(--gutter); top: calc(var(--edge-y) + 56px); width: auto; height: auto; }
 .annotation.screen-context .label { position: static; translate: none; font-size: 12px; letter-spacing: 0.14em; }
 .annotation.screen-counter .label { position: static; translate: none; font-variant-numeric: tabular-nums; color: var(--ash); }
 
@@ -131,59 +176,74 @@ html.has-kada, html.has-kada * { cursor: none !important; }
 /* P1-15: the graphite line the Chapter 01 sigil leaves behind (drawn in screen pixels) */
 .threshold-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .threshold-line path { fill: none; stroke: #2b2a2c; stroke-width: 2.2px; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.threshold-figure { position: relative; display: grid; justify-items: center; gap: 2vh; }
-.threshold-sigil { width: min(44vh, 52vw); height: auto; overflow: visible; transform-origin: 50% 45%; will-change: transform, filter; }
+.threshold-figure { position: relative; display: grid; justify-items: center; gap: 2svh; }
+.threshold-sigil { width: min(44svh, 52vw); height: auto; overflow: visible; transform-origin: 50% 45%; will-change: transform, filter; }
 .threshold-sigil g[data-part] { transform-box: fill-box; transform-origin: center; }
-.threshold-word { width: min(13vh, 22vw); height: auto; overflow: visible; }
-.threshold.is-mini { place-items: end start; padding: 0 0 12vh 5vw; }
-.threshold.is-mini .threshold-sigil { width: min(16vh, 18vw); }
+.threshold-word { width: min(13svh, 22vw); height: auto; overflow: visible; }
+.threshold.is-mini { place-items: end start; padding: 0 0 12svh 5vw; }
+.threshold.is-mini .threshold-sigil { width: min(16svh, 18vw); }
 .threshold.is-mini .threshold-word { display: none; }
 .threshold.is-shattered .threshold-sigil { filter: drop-shadow(3px 0 0 rgba(255, 0, 60, 0.7)) drop-shadow(-3px 0 0 rgba(0, 220, 255, 0.6)); }
 
-/* ── nav pill ───────────────────────────────────────────────────────────── */
+/* ── nav pill (bottom morphing nav) ──────────────────────────────────────
+   Closed it is a 140 px hairline (the film's progress). Open, the pill grows OUT of that line:
+   a clip-path inset shrinks from a 2 px slit to the full pill, so it reads as one object
+   morphing, not two swapping. No backdrop-filter: blurring the live canvas every frame was the
+   hover lag; a dense tinted fill reads the same over a moving film. */
 .navpill {
-  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 30;
+  position: fixed; left: 50%; bottom: max(var(--edge-y), env(safe-area-inset-bottom)); z-index: 30;
   translate: -50% 0; display: grid; place-items: center;
-  transition: opacity 0.6s var(--ease);
+  transition: opacity var(--t-2) var(--ease);
 }
 .navpill-bar {
   position: absolute; left: 50%; bottom: 0; width: 140px; height: 2px; translate: -50% 0;
   background: rgba(237, 230, 214, 0.18); border-radius: 2px; overflow: hidden;
-  transition: opacity 0.4s var(--ease), width 0.6s var(--ease);
+  transition: opacity var(--t-1) var(--ease-out) 80ms;
 }
 .navpill-bar > span { position: absolute; inset: 0; background: var(--bone); transform-origin: 0 50%; transform: scaleX(0); }
 .navpill-bar > i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(10, 10, 12, 0.9); }
 .navpill-body {
   display: flex; align-items: center; gap: 14px;
-  padding: 9px 14px 9px 10px; border-radius: 999px;
-  background: rgba(12, 12, 14, 0.42); border: 1px solid rgba(237, 230, 214, 0.14);
-  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  padding: 9px 16px 9px 10px; border-radius: 999px;
+  background: rgba(14, 12, 15, 0.82); border: 1px solid rgba(237, 230, 214, 0.14);
+  box-shadow: 0 10px 30px -12px rgba(var(--shade), 0.9);
   font-size: 10.5px; letter-spacing: 0.1em; text-transform: lowercase; white-space: nowrap;
-  transition: opacity 0.5s var(--ease), transform 0.6s var(--ease), filter 0.5s var(--ease);
+  clip-path: inset(0 round 999px); opacity: 1;
+  transition: clip-path 520ms var(--ease-drawer), opacity 260ms var(--ease-out);
 }
-.navpill.is-closed .navpill-body { opacity: 0; transform: translateY(10px) scale(0.92); filter: blur(4px); pointer-events: none; }
-.navpill.is-open .navpill-bar { opacity: 0; }
+/* closed: clipped down to a slit on the hairline's line (bottom edge), the content faded */
+.navpill.is-closed .navpill-body { clip-path: inset(calc(100% - 2px) calc(50% - 70px) 0 calc(50% - 70px) round 2px); opacity: 0; pointer-events: none; transition: clip-path 420ms var(--ease-drawer), opacity 200ms var(--ease-out) 120ms; }
+.navpill.is-open .navpill-bar { opacity: 0; transition-delay: 0s; }
 .navpill-sigil { width: 22px; height: 26px; display: grid; place-items: center; }
 .navpill-sigil svg { width: 100%; height: 100%; overflow: visible; }
 .navpill-sigil path { fill: none; stroke: var(--bone); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .navpill-phases { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.navpill-phases button { display: grid; place-items: center; width: 18px; height: 18px; }
-.navpill-phases .dot { position: relative; width: 14px; height: 3px; border-radius: 2px; background: rgba(237, 230, 214, 0.22); overflow: hidden; transition: width 0.4s var(--ease); }
+/* the visible dot stays small; the button's hit area is 44 px tall (touch target) */
+.navpill-phases button { position: relative; display: grid; place-items: center; width: 18px; height: 18px; }
+.navpill-phases button::after { content: ''; position: absolute; inset: -13px -3px; }
+.navpill-phases .dot { position: relative; width: 14px; height: 3px; border-radius: 2px; background: rgba(237, 230, 214, 0.22); overflow: hidden; transition: width var(--t-1) var(--ease-out), background-color var(--t-fast) ease; }
 .navpill-phases .dot > span { position: absolute; inset: 0; background: var(--bone); transform-origin: 0 50%; transform: scaleX(0); }
 .navpill-phases li.is-current .dot { width: 22px; }
-.navpill-phases button:hover .dot { background: rgba(237, 230, 214, 0.5); }
-.navpill-name { min-width: 14ch; color: var(--bone); opacity: 0.85; }
+.navpill-phases button:hover .dot, .navpill-phases button:focus-visible .dot { background: rgba(255, 207, 138, 0.6); width: 22px; }
+/* a FIXED width: if the label resized the centred pill, the dots would slide out from under the
+   pointer, end the preview, shrink back and re-enter (a hover feedback loop). Long names clip. */
+.navpill-name { width: 24ch; overflow: hidden; text-overflow: ellipsis; color: var(--bone); opacity: 0.85; animation: label-in 220ms var(--ease-out); }
+/* previewing another chapter: the highlight colour says "not where you are" */
+.navpill-name.is-preview { color: var(--ember); opacity: 1; }
+@keyframes label-in { from { opacity: 0; filter: blur(3px); transform: translateY(3px); } }
 .navpill-sound { display: flex; align-items: center; gap: 2px; height: 18px; padding: 0 2px; }
 .navpill-sound i { display: block; width: 2px; height: 12px; background: var(--bone); border-radius: 1px; transform-origin: 50% 50%; animation: wave 1.1s ease-in-out infinite; }
 .navpill-sound i:nth-child(2) { animation-delay: -0.3s; }
 .navpill-sound i:nth-child(3) { animation-delay: -0.6s; }
 .navpill-sound i:nth-child(4) { animation-delay: -0.9s; }
-.navpill-sound.is-muted i { animation: none; transform: scaleY(0.12); opacity: 0.6; }
+.navpill-sound.is-muted i, .is-muted > .navpill-sound i { animation: none; transform: scaleY(0.12); opacity: 0.6; }
 @keyframes wave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
 
 /* ── kada cursor ────────────────────────────────────────────────────────── */
+/* its own compositor layer: moving it never repaints what is under it */
 .kada {
-  position: fixed; left: 0; top: 0; z-index: 60; width: 0; height: 0; pointer-events: none;
+  position: fixed; left: 0; top: 0; z-index: var(--z-cursor); width: 0; height: 0; pointer-events: none;
+  will-change: transform; contain: layout style;
 }
 .kada::before {
   content: ''; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
@@ -196,7 +256,7 @@ html.has-kada, html.has-kada * { cursor: none !important; }
 .kada-label {
   position: absolute; left: 16px; top: 10px; white-space: nowrap;
   font-size: 10px; letter-spacing: 0.12em; text-transform: lowercase; color: var(--bone);
-  text-shadow: 0 0 8px #000; opacity: 0; transition: opacity 0.3s var(--ease);
+  text-shadow: 0 0 8px rgb(var(--shade)); opacity: 0; transition: opacity 0.3s var(--ease);
 }
 .kada.is-active .kada-label { opacity: 1; }
 
@@ -211,7 +271,7 @@ html.has-kada, html.has-kada * { cursor: none !important; }
 
 /* ── infographic layer (P1-14) ─────────────────────────────────────────── */
 .age-ruler {
-  position: fixed; left: clamp(20px, 3vw, 40px); bottom: clamp(22px, 4vh, 40px); z-index: 12;
+  position: fixed; left: var(--gutter); bottom: var(--edge-y); z-index: 12;
   pointer-events: none; opacity: 0; color: var(--bone);
 }
 .age-ruler .age-label { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: lowercase; margin-bottom: 6px; opacity: 0.85; }
@@ -225,7 +285,7 @@ html.has-kada, html.has-kada * { cursor: none !important; }
 .margin-note {
   position: absolute; max-width: 26ch; visibility: hidden; opacity: 0;
   font-family: 'Fraunces Variable', serif; font-style: italic; font-size: clamp(14px, 1.15vw, 18px); line-height: 1.35;
-  color: rgba(237, 230, 214, 0.86); text-shadow: 0 0 14px rgba(0, 0, 0, 0.9);
+  color: rgba(237, 230, 214, 0.86); text-shadow: 0 0 14px rgba(var(--shade), 0.9);
 }
 
 .charts { position: fixed; inset: 0; z-index: 11; pointer-events: none; }

@@ -82,17 +82,16 @@ export function Sheet({ id, variant = '', children, label }: { id: string; varia
   )
 }
 
-/** Page header: a mono eyebrow, a display title that assembles, an optional lead paragraph. */
-export function PageHead({ eyebrow, title, lead }: { eyebrow: string; title: ReactNode; lead?: string }) {
+/**
+ * Page header: a display title that assembles and an optional lead that rises after it. The old
+ * mono eyebrow above the title is gone (it repeated what the title says: a template habit), so
+ * `eyebrow` is accepted but no longer drawn.
+ */
+export function PageHead({ title, lead }: { eyebrow?: string; title: ReactNode; lead?: string }) {
   return (
     <header className="page-head">
-      <span className="page-eyebrow">{eyebrow}</span>
       <h1 className="page-title">{title}</h1>
-      {lead && (
-        <p className="page-lead" data-reveal>
-          {lead}
-        </p>
-      )}
+      {lead && <p className="page-lead">{lead}</p>}
     </header>
   )
 }

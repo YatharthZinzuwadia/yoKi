@@ -1,5 +1,8 @@
-// The only control: a pill at the bottom that collapses to a hairline while
-// you scroll and opens when you rest, hover, or reach the very start/end.
+// The bottom MORPHING NAV: a hairline progress bar while you scroll that morphs (a clip-path
+// grows from the line itself) into a pill when you rest, hover, or reach the very start/end.
+// Hovering or focusing a chapter dot previews that chapter's name in the pill's label, so the
+// dots are never mystery meat. No backdrop blur: a blur over the live WebGL canvas made the
+// compositor re-blur the film every frame (the 2–5 fps lag on hover, 2026-12-14).
 
 import { useEffect, useRef, useState } from 'react'
 import { PHASES, PHASE_STARTS, RANGES, TOTAL } from '../content/film'
@@ -15,6 +18,8 @@ export function NavPill() {
   const phase = useUI((s) => s.phase)
   const setMuted = useUI((s) => s.setMuted)
   const [open, setOpen] = useState(false)
+  // the chapter whose dot is under the pointer / focus (null = show the current chapter)
+  const [preview, setPreview] = useState<number | null>(null)
   const hover = useRef(false)
   const fills = useRef<(HTMLSpanElement | null)[]>([])
   const bar = useRef<HTMLSpanElement>(null)
@@ -62,7 +67,17 @@ export function NavPill() {
         <ol className="navpill-phases">
           {PHASES.map((p, i) => (
             <li key={p.id} className={phase === p.index ? 'is-current' : ''}>
-              <button onClick={() => jumpTo(PHASE_STARTS[i])} data-cursor={p.name.toLowerCase()} aria-label={`${p.index}. ${p.name}`}>
+              <button
+                onClick={() => jumpTo(PHASE_STARTS[i])}
+                onPointerEnter={() => setPreview(p.index)}
+                // also on move: if the pill opened under a resting pointer, no enter event fires
+                onPointerMove={() => setPreview(p.index)}
+                onPointerLeave={() => setPreview(null)}
+                onFocus={() => setPreview(p.index)}
+                onBlur={() => setPreview(null)}
+                aria-label={`${p.index}. ${p.name}`}
+                aria-current={phase === p.index ? 'step' : undefined}
+              >
                 <span className="dot">
                   <span
                     ref={(el) => {
@@ -74,8 +89,9 @@ export function NavPill() {
             </li>
           ))}
         </ol>
-        <span className="navpill-name">
-          {String(phase).padStart(2, '0')} · {PHASES[phase - 1].name.toLowerCase()}
+        {/* keyed by chapter, so each change replays the label's short blur-in (CSS) */}
+        <span className={`navpill-name ${preview && preview !== phase ? 'is-preview' : ''}`} key={preview ?? phase} aria-live="off">
+          <span className="num">{String(preview ?? phase).padStart(2, '0')}</span> · {PHASES[(preview ?? phase) - 1].name.toLowerCase()}
         </span>
         <button
           className={`navpill-sound ${muted ? 'is-muted' : ''}`}

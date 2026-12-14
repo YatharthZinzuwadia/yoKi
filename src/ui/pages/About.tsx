@@ -6,7 +6,7 @@ import { ABOUT, MAP_LINES } from '../../content/pages'
 import { PHASES, PHASE_STARTS, RANGES } from '../../content/film'
 import { useUI } from '../../engine/director'
 import { jumpTo } from '../../engine/scroll'
-import { Ring, SplitChars, roman, sound } from '../kit'
+import { Arrow, Ring, SplitChars, roman, sound } from '../kit'
 import { leavePage, usePage } from './router'
 import { PageHead, Sheet } from './Sheet'
 
@@ -53,7 +53,7 @@ export function About() {
           </h2>
           <ol className="chapters">
             {PHASES.map((p, i) => (
-              <li key={p.id} data-reveal style={{ '--rd': `${i * 0.06}s` } as CSSProperties}>
+              <li key={p.id} data-reveal="moment" style={{ '--rd': `${i * 0.06}s` } as CSSProperties}>
                 <button className="chapter-row" onClick={() => goToChapter(i)} data-cursor="go there" {...sound}>
                   <Ring size={58}>
                     <span className="chapter-num">{roman(p.index)}</span>
@@ -61,9 +61,7 @@ export function About() {
                   <span className="chapter-name">{p.name}</span>
                   <span className="chapter-line">{MAP_LINES[p.index] ?? p.subtitle}</span>
                   <span className="chapter-count">{RANGES.filter((r) => r.phase === p.index).length} scenes</span>
-                  <span className="chapter-arrow" aria-hidden="true">
-                    →
-                  </span>
+                  <Arrow className="chapter-arrow" />
                 </button>
               </li>
             ))}
@@ -77,7 +75,7 @@ export function About() {
           <div className="making">
             {ABOUT.making.map((m, i) => (
               <article key={m.k} className="making-card" data-reveal style={{ '--rd': `${i * 0.07}s` } as CSSProperties}>
-                <span className="making-k">{String(i + 1).padStart(2, '0')} · {m.k}</span>
+                <span className="making-k">{m.k}</span>
                 <p>{m.v}</p>
               </article>
             ))}

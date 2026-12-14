@@ -21,6 +21,8 @@ export function ChapterPlate() {
   const entered = useUI((s) => s.entered)
   const [plate, setPlate] = useState(1)
   const [teaser, setTeaser] = useState(2)
+  // the teaser sits over the CURRENT chapter's last frames: on paper chapters it is set in ink
+  const [teaserInk, setTeaserInk] = useState(false)
   const plateEl = useRef<HTMLDivElement>(null)
   const teaserEl = useRef<HTMLDivElement>(null)
   const ringEl = useRef<HTMLSpanElement>(null)
@@ -40,7 +42,10 @@ export function ChapterPlate() {
         const next = f.phase < 5 ? f.phase + 1 : 0
         const ns = next ? PHASE_STARTS[next - 1] : Infinity
         const onTeaser = live && next > 0 && f.t >= ns - TEASER_UNITS && f.t < ns
-        if (onTeaser) setTeaser((p) => (p === next ? p : next))
+        if (onTeaser) {
+          setTeaser((p) => (p === next ? p : next))
+          setTeaserInk((v) => (v === INK.has(f.phase) ? v : INK.has(f.phase)))
+        }
         teaserEl.current?.classList.toggle('is-in', onTeaser)
         // the ring fills with the remaining distance (scrubbed: it is a gauge, not text)
         if (onTeaser && ringEl.current) {
@@ -74,7 +79,7 @@ export function ChapterPlate() {
           scroll
         </span>
       </div>
-      <div ref={teaserEl} className="teaser" aria-hidden="true">
+      <div ref={teaserEl} className={`teaser${teaserInk ? ' is-ink' : ''}`} aria-hidden="true">
         <span ref={ringEl} className="teaser-ring">
           <Ring size={54}>
             <span className="teaser-num">{roman(teaser)}</span>

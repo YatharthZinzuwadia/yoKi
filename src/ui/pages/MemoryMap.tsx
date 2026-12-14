@@ -41,7 +41,6 @@ export function MemoryMap() {
     <Sheet id="map" variant="is-map" label="Memory map">
       <div className="map">
         <header className="map-head">
-          <span className="page-eyebrow">memory map</span>
           <h1 className="map-title">
             <SplitChars text="Go anywhere. It all happened." delay={0.5} />
           </h1>

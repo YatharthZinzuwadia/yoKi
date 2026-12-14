@@ -84,12 +84,12 @@ export function Finish() {
         </section>
 
         <section className="finish-credits">
-          <h2 className="finish-mark" data-reveal>
+          <h2 className="finish-mark" data-reveal="moment">
             yo<em>K</em>i
           </h2>
           <dl>
             {FINISH.credits.map((c, i) => (
-              <div key={c.role} className="credit" data-reveal style={{ '--rd': `${(i % 3) * 0.05}s` } as CSSProperties}>
+              <div key={c.role} className="credit" data-reveal="moment" style={{ '--rd': `${(i % 3) * 0.05}s` } as CSSProperties}>
                 <dt>{c.role}</dt>
                 {c.names.map((n) => (
                   <dd key={n}>{n}</dd>

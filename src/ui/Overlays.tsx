@@ -49,7 +49,17 @@ export function Statements() {
           }}
           className={`statement at-${s.at ?? 'low'}${s.ink ? ' is-ink' : ''}${s.quote ? ' is-quote' : ''}${s.script === 'devanagari' ? ' is-deva' : ''}${s.script === 'gujarati' ? ' is-guj' : ''}`}
         >
-          {s.quote ? `“${s.text.replace(/^“|”$/g, '')}”` : s.text}
+          {s.quote ? (
+            // hung quotes: the marks sit outside the text block (negative margins in CSS), so the
+            // words, not the punctuation, line up with the frame
+            <>
+              <span className="q-open" aria-hidden="true">“</span>
+              {s.text.replace(/^“|”$/g, '')}
+              <span className="q-close" aria-hidden="true">”</span>
+            </>
+          ) : (
+            s.text
+          )}
           {s.tr && <span className="tr">{s.tr}</span>}
         </div>
       ))}

@@ -10,6 +10,7 @@ import { AgeRuler, Charts, Marginalia } from './ui/info/Info'
 import { Lab } from './lab/Lab'
 import { ChapterPlate } from './ui/ChapterPlate'
 import { Chrome } from './ui/Chrome'
+import { MenuDrawer } from './ui/Menu'
 import { Memories } from './ui/Memories'
 import { Pages } from './ui/pages/Pages'
 import './styles/pages.css'
@@ -40,6 +41,18 @@ export default function App() {
 
   return (
     <>
+      {/* keyboard users land here first: straight to the menu, past the film's overlays */}
+      <a
+        className="skip-link"
+        href="#menu-button"
+        onClick={(e) => {
+          // focus the control without a hash change (the hash addresses pages: ui/pages/router.ts)
+          e.preventDefault()
+          document.getElementById('menu-button')?.focus()
+        }}
+      >
+        skip to the menu
+      </a>
       <Stage />
       <Statements />
       <Annotations />
@@ -52,6 +65,8 @@ export default function App() {
       <Memories />
       <NavPill />
       <Chrome />
+      {/* the layered serif drawer behind the top-right menu button (chapters + every page) */}
+      <MenuDrawer />
       <Loader />
       {/* About, Contact, Finish, Settings and the memory map, over everything but the cursor */}
       <Pages />
