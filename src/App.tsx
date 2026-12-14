@@ -8,6 +8,11 @@ import { NavPill } from './ui/NavPill'
 import { Annotations, Statements, Threshold } from './ui/Overlays'
 import { AgeRuler, Charts, Marginalia } from './ui/info/Info'
 import { Lab } from './lab/Lab'
+import { ChapterPlate } from './ui/ChapterPlate'
+import { Chrome } from './ui/Chrome'
+import { Memories } from './ui/Memories'
+import { Pages } from './ui/pages/Pages'
+import './styles/pages.css'
 
 const LAB = new URLSearchParams(location.search).get('lab')
 
@@ -42,8 +47,14 @@ export default function App() {
       <Charts />
       <AgeRuler />
       <Threshold />
+      {/* the chapter ritual: arrival plates and next-chapter teasers (content/flow.ts) */}
+      <ChapterPlate />
+      <Memories />
       <NavPill />
+      <Chrome />
       <Loader />
+      {/* About, Contact, Finish, Settings and the memory map, over everything but the cursor */}
+      <Pages />
       <Cursor />
       <Debug />
     </>

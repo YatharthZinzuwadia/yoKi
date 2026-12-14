@@ -8,6 +8,15 @@ import { easeInOutCubic, range } from '../engine/math'
 import { startScroll } from '../engine/scroll'
 import { startIdle } from './sigil/idle'
 import { Sigil, Wordmark, type SigilHandle, type WordmarkHandle } from './sigil/Sigil'
+import { sound } from './kit'
+import { usePage, type PageId } from './pages/router'
+
+/** Doors on the start screen: read about the film or set it up before entering. */
+const DOORS: [PageId, string][] = [
+  ['about', 'about'],
+  ['settings', 'settings'],
+  ['contact', 'contact'],
+]
 
 const FIGURE = ['contour', 'beard', 'moustache'] as const
 
@@ -71,7 +80,8 @@ export function Loader() {
   }, [signing])
 
   const enter = async () => {
-    if (phase !== 'waiting') return
+    // a page open over the start screen owns clicks and keys until it closes
+    if (phase !== 'waiting' || usePage.getState().page) return
     // P1-02 — "through the sigil's eye": CSS zooms the sigil around its left eye while
     // film.intro (0 → 1 over 3 s) lifts the black and settles the camera into the cave.
     // Scroll stays locked until the camera has arrived, so the take never starts mid-move.
@@ -123,6 +133,19 @@ export function Loader() {
       <div className="loader-prompt">
         <span>click anywhere to enter · sound {muted ? 'off' : 'on'}</span>
         <small>18+ · violence · gore · sexuality · psychosis · death</small>
+      </div>
+      {/* the start screen's doors (clicks here must not enter the film) */}
+      <nav className="loader-doors" aria-label="Before you enter" onClick={(e) => e.stopPropagation()}>
+        {DOORS.map(([id, label]) => (
+          <button key={id} onClick={() => usePage.getState().open(id)} data-cursor={label} {...sound}>
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div className="loader-chips" aria-hidden="true">
+        <span>headphones</span>
+        <span>lights low</span>
+        <span>≈ 40 min</span>
       </div>
       <div className="loader-progress" aria-hidden="true">
         {Math.round(progress * 100)
