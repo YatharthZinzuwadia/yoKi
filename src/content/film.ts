@@ -9,6 +9,8 @@ export interface PhaseDef {
   id: string
   name: string
   subtitle: string
+  /** Short label where space is tight (the nav pill); falls back to `name`. */
+  short?: string
   /** Optional takiya-kalaam shown under the phase sigil. Empty until the creator supplies it. */
   quote?: string
 }
@@ -25,7 +27,7 @@ export const PHASES: PhaseDef[] = [
   { index: 1, id: 'p1', name: 'The Name', subtitle: 'born into the gaze' },
   { index: 2, id: 'p2', name: 'The Many', subtitle: 'every extreme, the same man' },
   { index: 3, id: 'p3', name: 'The Law of Force', subtitle: 'the centre of the room' },
-  { index: 4, id: 'p4', name: 'Love, Loyalty & the Cost of Staying', subtitle: 'the ones who left' },
+  { index: 4, id: 'p4', name: 'Love, Loyalty & the Cost of Staying', short: 'Love, Loyalty', subtitle: 'the ones who left' },
   { index: 5, id: 'p5', name: 'The Throne', subtitle: 'everything won, everyone lost' },
 ]
 

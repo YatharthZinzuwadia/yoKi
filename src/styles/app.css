@@ -272,7 +272,9 @@ html.has-kada :is(input:not([type='range'], [type='checkbox'], [type='radio'], [
 .navpill-phases button:hover .dot, .navpill-phases button:focus-visible .dot { background: rgba(255, 207, 138, 0.6); width: 22px; }
 /* a FIXED width: if the label resized the centred pill, the dots would slide out from under the
    pointer, end the preview, shrink back and re-enter (a hover feedback loop). Long names clip. */
-.navpill-name { width: 24ch; overflow: hidden; text-overflow: ellipsis; color: var(--bone); opacity: 0.8; transition: color 300ms ease, opacity 300ms ease; }
+/* fixed width (a resizing pill slides the dots away from the pointer: hover loop), sized for the
+   longest label, "03 · the law of force" (21 characters), letter-spacing included */
+.navpill-name { width: calc(21 * (1ch + 0.1em)); overflow: hidden; text-overflow: ellipsis; color: var(--bone); opacity: 0.8; transition: color 300ms ease, opacity 300ms ease; }
 /* previewing another chapter: the highlight colour says "not where you are" */
 .navpill-name.is-preview { color: var(--ember); opacity: 1; }
 .navpill-sound { display: flex; align-items: center; gap: 2px; height: 18px; padding: 0 2px; }
@@ -311,6 +313,9 @@ html.has-kada :is(input:not([type='range'], [type='checkbox'], [type='radio'], [
   position: fixed; left: var(--gutter); bottom: var(--edge-y); z-index: 12;
   pointer-events: none; opacity: 0; color: var(--bone);
 }
+/* below ~1080 px the ruler (left) and the nav pill (centre) share the bottom line and collide:
+   the ruler steps up one row so each keeps its own space */
+@media (max-width: 1080px) { .age-ruler { bottom: calc(var(--edge-y) + 56px); } }
 .age-ruler .age-label { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: lowercase; margin-bottom: 6px; opacity: 0.85; }
 .age-ruler svg { display: block; overflow: visible; }
 .age-axis { stroke: var(--ash); stroke-width: 1; }

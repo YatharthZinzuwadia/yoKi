@@ -6,6 +6,9 @@ import { CONTACT } from '../../content/pages'
 import { Arrow, SplitChars, sound, useMagnetic } from '../kit'
 import { PageHead, Sheet } from './Sheet'
 
+/** Touch screens tap, they don't click: the hint says what the hand does. */
+const TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(hover: none)').matches
+
 export function Contact() {
   const [copied, setCopied] = useState(false)
   const [sent, setSent] = useState(false)
@@ -40,7 +43,7 @@ export function Contact() {
         <section className="contact-mail" data-reveal>
           <button className={`contact-address ${copied ? 'is-copied' : ''}`} onClick={copy} data-cursor={copied ? 'copied' : 'copy'} {...sound}>
             <span className="contact-address-text">{CONTACT.email}</span>
-            <span className="contact-address-hint">{copied ? 'copied to clipboard' : 'click to copy'}</span>
+            <span className="contact-address-hint">{copied ? 'copied to clipboard' : TOUCH ? 'tap to copy' : 'click to copy'}</span>
           </button>
         </section>
 

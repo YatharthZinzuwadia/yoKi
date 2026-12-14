@@ -108,3 +108,17 @@ will think it's stuck".
   per stage: gathering the rooms → laying down the light → lighting the lamps → almost there →
   ready. The row blurs out where the "click anywhere" prompt then rises (same place).
 - The "enter" ring + word only appear once a click can enter.
+
+## Pass 4 (2026-12-14 night): live pass fixes
+
+From a full screenshot pass (desktop 1440, laptop 1000, phone 390) and the references in
+`docs/research/web-references-2026-12.md`:
+- Nav pill label was cut off ("03 · the law of for…"): the fixed width now fits the longest label
+  with its letter-spacing, and chapter 04 uses a `short` name ("love, loyalty") in the pill only.
+- Top bar over the bright paper chapter was nearly invisible: a soft eased shade behind the bar
+  (static gradient, comes and goes with the bar) and the same drop-shadow halo on "menu" as on
+  the wordmark.
+- Age ruler and nav pill collided below ~1080 px: the ruler steps up one row there.
+- Start screen: viewing notes are plain words with mid-dots instead of outlined badges.
+- Phones: "tap to copy" instead of "click to copy"; no "esc" hint under the close button.
+- Loader says "ready" only once the number reads 100.

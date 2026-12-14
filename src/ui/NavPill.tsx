@@ -92,7 +92,7 @@ export function NavPill() {
         </ol>
         {/* the label swaps text in place and only its colour eases (no remount flicker) */}
         <span className={`navpill-name ${preview && preview !== phase ? 'is-preview' : ''}`} aria-live="off">
-          <span className="num">{String(preview ?? phase).padStart(2, '0')}</span> · {PHASES[(preview ?? phase) - 1].name.toLowerCase()}
+          <span className="num">{String(preview ?? phase).padStart(2, '0')}</span> · {(PHASES[(preview ?? phase) - 1].short ?? PHASES[(preview ?? phase) - 1].name).toLowerCase()}
         </span>
         <button
           className={`navpill-sound ${muted ? 'is-muted' : ''}`}

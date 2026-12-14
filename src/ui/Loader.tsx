@@ -73,8 +73,10 @@ export function Loader() {
     let last = 0
     let swap = 0
     const S = shown.current
-    // critically damped spring toward the target (half-life 0.35 s: lumps of progress glide in)
-    const y = (4 * Math.LN2) / 0.35 / 2
+    // critically damped spring toward the target (half-life 0.35 s: lumps of progress glide in;
+    // 0.2 s once ready, so the last stretch to 100 doesn't dawdle while the name signs)
+    const yLoad = (4 * Math.LN2) / 0.35 / 2
+    const yReady = (4 * Math.LN2) / 0.2 / 2
     const tick = (now: number) => {
       const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60)
       last = now
@@ -91,6 +93,7 @@ export function Loader() {
       const t = (now - S.since) / 1000
       S.creep = Math.max(S.creep, real + Math.max(0, cap - real) * (t / (t + CREEP_HALF)))
       const goal = Math.max(real, S.creep)
+      const y = ui.ready ? yReady : yLoad
       // spring (monotonic: the shown value never steps back, even if the spring would dip)
       const j0 = S.p - goal
       const j1 = S.v + j0 * y
@@ -106,7 +109,8 @@ export function Loader() {
       // the line fills from the left (transform only)
       if (fill.current) fill.current.style.transform = `scaleX(${p.toFixed(4)})`
       // the status line: a quick blur-crossfade when the stage changes (CSS .is-swap)
-      const say = ui.ready ? 'ready' : stage.say
+      // "ready" only once the number has actually reached 100 (never "099 · ready")
+      const say = ui.ready && p > 0.995 ? 'ready' : stage.say
       if (say !== S.said && status.current && !swap) {
         const el = status.current
         el.classList.add('is-swap')
