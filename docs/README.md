@@ -34,6 +34,13 @@
 | [`10-life-source-map.md`](10-life-source-map.md) | The biography mapped to scenes |
 | [`11-voice.md`](11-voice.md) | How every on-screen word is written (tone, density, formats) |
 
+## Research
+
+| File | What |
+|---|---|
+| [`research/persepolis-getty-analysis.md`](research/persepolis-getty-analysis.md) | **Persepolis Reimagined (Getty) teardown:** flow, camera, light, sound, assets, phone, peers, design-lens review, and what yoKi should take (deep dives and screenshots in [`research/persepolis/`](research/persepolis/)) |
+| [`research/animation-and-motion.md`](research/animation-and-motion.md) | Character motion and camera feel research behind the v2 motion pass |
+
 ## Guides (copy-paste)
 
 | Guide | What |
