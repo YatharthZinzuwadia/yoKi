@@ -166,6 +166,9 @@ uniform float uVeilWhite;
 uniform float uVeilBlack;
 uniform float uBloodLeft;
 uniform float uInvert;
+// chapter seam matte (engine/flow.ts): coverage 0..1 and its colour (display space)
+uniform float uMatte;
+uniform vec3 uMatteColor;
 ${NOISE}
 vec3 yAces(vec3 x) {
   const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
@@ -204,6 +207,21 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
   g = mix(g, vec3(1.0), uVeilWhite);
   g = mix(g, vec3(0.0), uVeilBlack);
   g = mix(g, 1.0 - g, uInvert);
+  // seam matte: an organic front that closes from the edges and opens from the centre, like ink
+  // bleeding in or fog rolling in. Four octaves of value noise drifting slowly warp the radius;
+  // the front is soft (0.18 wide) so it never reads as a hard wipe. Skipped entirely at 0.
+  if (uMatte > 0.0005) {
+    vec2 mq = uv - 0.5;
+    mq.x *= aspect;
+    float r = length(mq);
+    vec2 nq = uv * vec2(aspect, 1.0) * 2.2 + vec2(time * 0.035, -time * 0.025);
+    float fbm = 0.5 * yNoise(nq) + 0.25 * yNoise(nq * 2.03 + 7.1) + 0.125 * yNoise(nq * 4.01 + 3.7) + 0.0625 * yNoise(nq * 8.05 + 1.3);
+    float d = r + (fbm - 0.47) * 0.55;
+    // uMatte 0 → the front sits beyond the corners; 1 → it has swallowed the centre
+    float front = mix(1.45, -0.42, uMatte);
+    float m = smoothstep(front - 0.09, front + 0.09, d);
+    g = mix(g, uMatteColor, clamp(m * 1.04, 0.0, 1.0));
+  }
   float n = yHash(fc + fract(time * 13.7) * 197.0) - 0.5;
   g += n * uGrain * 0.09;
   outputColor = vec4(pow(max(g, 0.0), vec3(2.2)), inputColor.a);
@@ -232,6 +250,8 @@ export class GradeEffect extends Effect {
             ['uVeilBlack', 0],
             ['uBloodLeft', 0],
             ['uInvert', 0],
+            ['uMatte', 0],
+            ['uMatteColor', new Vector3(0, 0, 0)],
           ] as [string, unknown][]
         ).map(([k, v]) => [k, new Uniform(v)]),
       ),

@@ -5,11 +5,13 @@ import { Suspense, useEffect, useRef } from 'react'
 import { DefaultLoadingManager, NoToneMapping, PCFShadowMap, type DirectionalLight, type HemisphereLight, type Material, type Texture } from 'three'
 import { film, useUI } from '../engine/director'
 import { env, fx, sceneLights } from '../engine/fx'
+import { flow } from '../engine/flow'
 import { useAdaptiveQuality } from '../engine/quality'
 import { tickScroll } from '../engine/scroll'
 import { SPECS } from '../scenes'
 import { warmup } from '../scenes/SceneRoot'
 import { CameraRig } from './CameraRig'
+import { usePage } from '../ui/pages/router'
 import { PostFX, atmosphere } from './PostFX'
 
 function Director() {
@@ -20,6 +22,8 @@ function Director() {
     env.reset()
     sceneLights.reset()
     film.update(delta)
+    // the chapter ritual (glide, seam matte, arrivals, finish) reads the new film time
+    flow.update()
   }, -100)
   return null
 }
@@ -107,9 +111,14 @@ function Warmup() {
 }
 
 export function Stage() {
+  // a page that fully covers the film stops the frame loop (no GPU work behind an opaque sheet)
+  // (only after entry: while loading, the warm-up needs frames even behind a page)
+  const entered = useUI((s) => s.entered)
+  const covered = usePage((s) => s.covered) && entered
   return (
     <Canvas
       className="stage"
+      frameloop={covered ? 'never' : 'always'}
       flat
       shadows={{ type: PCFShadowMap }}
       gl={{ antialias: false, alpha: false, stencil: false, depth: true, powerPreference: 'high-performance' }}

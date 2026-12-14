@@ -10,6 +10,8 @@ import { LOOK_DIMS, LOOK_INDEX as I } from '../content/looks'
 import { film, useUI } from '../engine/director'
 import { TIER_FX } from '../engine/quality'
 import { env, fx, sceneLights } from '../engine/fx'
+import { flow } from '../engine/flow'
+import { prefs } from '../engine/settings'
 import { fogTrack, lookTrack } from '../scenes'
 import { sharedUniforms } from './materials/painted'
 import { GradeEffect, InkEffect, PaintEffect, SanitizeEffect } from './post/effects'
@@ -140,10 +142,14 @@ export function PostFX() {
     g.u('uGrain').value = L[I.grain]
     g.u('uPaper').value = L[I.paper]
     g.u('uCA').value = L[I.ca] + fx.ca
-    g.u('uVeilWhite').value = Math.min(1, L[I.veilWhite] + fx.flash)
+    // scene flashes (camera flashes, strobes) are softened when the visitor asks for calm flashes
+    g.u('uVeilWhite').value = Math.min(1, L[I.veilWhite] + fx.flash * (prefs.calmFlashes ? 0.45 : 1))
     g.u('uVeilBlack').value = Math.min(1, L[I.veilBlack] + fx.black)
     g.u('uBloodLeft').value = Math.min(1, L[I.bloodLeft] + fx.blood)
     g.u('uInvert').value = L[I.invert]
+    // the chapter seam matte (engine/flow.ts)
+    g.u('uMatte').value = flow.matte
+    g.u('uMatteColor').value.set(...flow.matteColor)
 
     P.composer.render(delta)
     film.emitAfter()

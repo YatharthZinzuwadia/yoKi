@@ -11,6 +11,24 @@ let lenis: Lenis | null = null
 let track: HTMLDivElement | null = null
 let veil: HTMLDivElement | null = null
 let jumping = false
+/** Set once the entry transition hands the scroll to the visitor (startScroll). */
+let started = false
+/** Reasons the scroll is held (an open page, an open memory ring…); it runs only when empty. */
+const holds = new Set<string>()
+
+/** Run or stop Lenis from the current state: started and nothing holding it. */
+function applyHolds() {
+  if (!lenis) return
+  if (started && holds.size === 0) lenis.start()
+  else lenis.stop()
+}
+
+/** Hold (or release) the film's scroll for a reason, e.g. holdScroll('page', true) while a page is open. */
+export function holdScroll(reason: string, on: boolean) {
+  if (on) holds.add(reason)
+  else holds.delete(reason)
+  applyHolds()
+}
 
 const unitPx = () => window.innerHeight * UNIT_VH
 
@@ -75,6 +93,9 @@ export function initScroll() {
 
   window.addEventListener('keydown', (e) => {
     if (!useUI.getState().entered || e.metaKey || e.ctrlKey || e.altKey) return
+    // pages and forms own the keyboard while open (typing "1" in a form must not jump chapters)
+    const tag = (e.target as HTMLElement | null)?.tagName
+    if (holds.size > 0 || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
     if (e.key === 'm' || e.key === 'M') {
       const s = useUI.getState()
       s.setMuted(!s.muted)
@@ -95,7 +116,8 @@ export function tickScroll(timeMs: number) {
 }
 
 export function startScroll() {
-  lenis?.start()
+  started = true
+  applyHolds()
   // deep links (development + sharing): ?t=12.5 or ?scene=p2.court
   const q = new URLSearchParams(location.search)
   const sceneId = q.get('scene')
