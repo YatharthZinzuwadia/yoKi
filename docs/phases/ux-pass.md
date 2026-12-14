@@ -72,3 +72,39 @@ bit better". What changed in response (restraint first, then motion):
 - **Focus rings** no longer paint on mouse users after a page or the menu closes (programmatic
   focus uses `focusVisible: false`); the ring itself is thinner and softer.
 - Reduced motion: the drawer cross-fades instead of snapping.
+
+## Pass 3 (2026-12-14 night): mouse feel and the loader
+
+The creator: "the mouse movement is a bit weird" and "the loading numbers feel off; a casual user
+will think it's stuck".
+
+**Mouse** (why it felt weird, and the fix):
+- The kada ring was a DOM element chasing a hidden system cursor with a per-frame lerp (0.22 of
+  the gap each frame): it trailed ~80–150 ms behind the hand, trailed more whenever the film
+  dropped frames, and swam against the look-around camera. **The ring is now the system cursor**
+  (`cursor: image-set(...)` with 1×/2× PNGs in `public/cursor/`, made from SVG): drawn by the OS,
+  zero latency, never stalls. Rest = steel ring with a centre dot (precise aim); over anything
+  clickable = a tight ember ring. Text fields keep the caret. Touch/pen screens keep the
+  platform cursor.
+- The **label** (data-cursor words) still rides beside it in JS, on a critically damped spring
+  (45 ms half-life, frame-rate independent) and fades in from a slight blur.
+- **Magnetic buttons** jumped a few px the moment the pointer crossed their edge and snapped home;
+  and `.pill` / `.sheet-close` had a CSS `transform` transition that restarted on every write
+  (turning the lean into lag). Now a spring chases the lean, the pull fades in from the edge,
+  and the CSS transform transitions are gone.
+- **Camera glance** (`CameraRig.tsx` §5): a critically damped spring (eases in and out like a
+  neck) replaces the first-order damp that lurched on every pointer event; soft-centre curve;
+  pitch reach 11° → 9°; the head holds its aim while the pointer is on the interface (reaching
+  for the menu/nav no longer swings the shot) and drifts home when the pointer leaves the window;
+  touch ignored; off for reduced motion.
+
+**Loader** (`ui/Loader.tsx` header, `app.css` "progress"):
+- Real progress arrives in lumps (assets, then long silent texture upload + shader compile), so
+  the old 10 px grey counter in the corner froze at 80/88/97. Now a centred row: **number ·
+  hairline · status**. The number is a display value that springs to real progress and, while it
+  stalls, creeps toward the next checkpoint on a hyperbolic curve (never reaches it, never runs
+  backwards). The hairline fills with it, and an **ember glint travels along it forever** as a
+  CSS animation (compositor thread: it keeps moving even when a compile blocks JS). Status words
+  per stage: gathering the rooms → laying down the light → lighting the lamps → almost there →
+  ready. The row blurs out where the "click anywhere" prompt then rises (same place).
+- The "enter" ring + word only appear once a click can enter.

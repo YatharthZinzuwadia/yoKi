@@ -1,5 +1,16 @@
 // The loader: a point of light traces the sigil with REAL loading progress,
 // `yoKi` signs itself, then one click enters (and unlocks sound — on by default).
+//
+// Progress v2 (2026-12-14, "a casual user thinks it's stuck"): real progress arrives in lumps
+// (assets one by one, then long silent stretches while textures upload and shaders compile), so a
+// counter tied to it froze for seconds at 80, 88, 97. Now:
+//  • the number is a DISPLAY value: it springs toward real progress and, while real progress
+//    stalls, creeps on toward the next checkpoint (an exponential approach that never reaches
+//    it, so it never lies by more than one stage and never runs backwards);
+//  • a hairline under it fills with the same value, and a glint travels along it forever as a
+//    CSS animation (compositor thread: it keeps moving even if a shader compile blocks JS);
+//  • a short status line says what is happening, in the film's voice, and changes per stage.
+// The sigil's trace follows the same display value, so line, number and drawing agree.
 
 import { useEffect, useRef, useState } from 'react'
 import { audio } from '../audio/engine'
@@ -20,31 +31,105 @@ const DOORS: [PageId, string][] = [
 
 const FIGURE = ['contour', 'beard', 'moustache'] as const
 
+/**
+ * Loading stages: real progress checkpoints (set in gl/Stage.tsx: assets fill 0–0.8, then 0.82
+ * textures, 0.88 shader compile, 0.97 last frames) and what each one is called on screen.
+ * `to` is the next checkpoint: the creep may approach it but never reach it.
+ */
+const STAGES: { to: number; say: string }[] = [
+  { to: 0.8, say: 'gathering the rooms' },
+  { to: 0.88, say: 'laying down the light' },
+  { to: 0.97, say: 'lighting the lamps' },
+  { to: 1, say: 'almost there' },
+]
+const stageOf = (real: number) => STAGES.find((st) => real < st.to - 1e-4) ?? STAGES[STAGES.length - 1]
+/**
+ * Creep pace (s): a hyperbolic approach, half way to the cap after this long, three quarters after
+ * 3×, 90% after 9×. Unlike an exponential it never visibly stops, so even a long shader compile on
+ * a slow machine still ticks a digit now and then.
+ */
+const CREEP_HALF = 5
+/** How far ahead of real progress the creep may run (fraction), and how close to the cap. */
+const CREEP_LEAD = 0.14
+const CREEP_GAP = 0.012
+
 export function Loader() {
-  const progress = useUI((s) => s.progress)
   const ready = useUI((s) => s.ready)
   const muted = useUI((s) => s.muted)
   const [phase, setPhase] = useState<'loading' | 'signing' | 'waiting' | 'entering' | 'gone'>('loading')
   const sig = useRef<SigilHandle>(null)
   const word = useRef<WordmarkHandle>(null)
-  const shown = useRef(0)
+  // the display value 0..1 (what the number, the line and the trace show) and its velocity
+  // creep runs from `from` (real progress when the stall began, at time `since`) toward the cap
+  const shown = useRef({ p: 0, v: 0, creep: 0, said: STAGES[0].say, from: 0, since: 0 })
   const root = useRef<HTMLDivElement>(null)
+  const num = useRef<HTMLSpanElement>(null)
+  const fill = useRef<HTMLElement>(null)
+  const status = useRef<HTMLSpanElement>(null)
 
-  // trace the figure at (smoothed) loading progress
+  // one loop drives the display value, the number, the line and the sigil's trace
   useEffect(() => {
     let raf = 0
-    const tick = () => {
-      const target = useUI.getState().progress
-      shown.current += (target - shown.current) * 0.08
-      const p = shown.current
+    let last = 0
+    let swap = 0
+    const S = shown.current
+    // critically damped spring toward the target (half-life 0.35 s: lumps of progress glide in)
+    const y = (4 * Math.LN2) / 0.35 / 2
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, last ? (now - last) / 1000 : 1 / 60)
+      last = now
+      const ui = useUI.getState()
+      const real = ui.ready ? 1 : ui.progress
+      const stage = stageOf(real)
+      // creep: drift toward a cap just short of the next checkpoint (and not too far past real)
+      // every time real progress moves, the creep restarts from there
+      if (real !== S.from || !S.since) {
+        S.from = real
+        S.since = now
+      }
+      const cap = ui.ready ? 1 : Math.min(stage.to - CREEP_GAP, real + CREEP_LEAD)
+      const t = (now - S.since) / 1000
+      S.creep = Math.max(S.creep, real + Math.max(0, cap - real) * (t / (t + CREEP_HALF)))
+      const goal = Math.max(real, S.creep)
+      // spring (monotonic: the shown value never steps back, even if the spring would dip)
+      const j0 = S.p - goal
+      const j1 = S.v + j0 * y
+      const e = Math.exp(-y * dt)
+      const next = e * (j0 + j1 * dt) + goal
+      S.v = e * (S.v - j1 * y * dt)
+      S.p = Math.min(1, Math.max(S.p, next))
+      const p = S.p
+
+      // the number: three tabular digits, written only when it changes
+      const n = Math.min(100, Math.floor(p * 100 + 1e-6)).toString().padStart(3, '0')
+      if (num.current && num.current.textContent !== n) num.current.textContent = n
+      // the line fills from the left (transform only)
+      if (fill.current) fill.current.style.transform = `scaleX(${p.toFixed(4)})`
+      // the status line: a quick blur-crossfade when the stage changes (CSS .is-swap)
+      const say = ui.ready ? 'ready' : stage.say
+      if (say !== S.said && status.current && !swap) {
+        const el = status.current
+        el.classList.add('is-swap')
+        swap = window.setTimeout(() => {
+          el.textContent = say
+          S.said = say
+          el.classList.remove('is-swap')
+          swap = 0
+        }, 220)
+      }
+
+      // trace the figure at the same display value
       FIGURE.forEach((part, i) => {
         const local = easeInOutCubic(range(p, i * 0.22, 0.6 + i * 0.2))
-        sig.current?.set(part, { draw: local, alpha: 1, glow: 0.15 + 0.15 * Math.sin(performance.now() / 600) })
+        sig.current?.set(part, { draw: local, alpha: 1, glow: 0.15 + 0.15 * Math.sin(now / 600) })
       })
       if (phase === 'loading' || phase === 'signing') raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(swap)
+    }
   }, [phase])
 
   // P1-03 idle life (breath, moustache twirl, blink) while the sigil is on screen. It stops when
@@ -124,7 +209,9 @@ export function Loader() {
       role="button"
       tabIndex={0}
       aria-label="Enter yoKi"
-      data-cursor="enter"
+      aria-busy={phase === 'loading'}
+      // the "enter" ring and word only once a click can actually enter
+      data-cursor={phase === 'waiting' ? 'enter' : undefined}
     >
       <div className="loader-figure">
         <Sigil ref={sig} className="loader-sigil" stroke={2.2} />
@@ -147,10 +234,15 @@ export function Loader() {
         <span>lights low</span>
         <span>≈ 40 min</span>
       </div>
+      {/* progress: number · a hairline with a travelling glint · what is happening (all written
+          by the loop above, never by React renders) */}
       <div className="loader-progress" aria-hidden="true">
-        {Math.round(progress * 100)
-          .toString()
-          .padStart(3, '0')}
+        <span ref={num} className="lp-num num">000</span>
+        <span className="lp-line">
+          <i ref={fill} className="lp-fill" />
+          <i className="lp-glint" />
+        </span>
+        <span ref={status} className="lp-status">{STAGES[0].say}</span>
       </div>
     </div>
   )

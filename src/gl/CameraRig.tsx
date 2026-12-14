@@ -12,7 +12,12 @@
 //     rotation (rotation, not position, is what reads as "a person holding still").
 //  4. SHAKE — fx.shake drives band-limited noise instead of sines (smooth, never periodic;
 //     after Eiserloh, "Juicing Your Cameras With Math", GDC 2016).
-//  5. GLANCE — the cursor turns the head (damped), as before.
+//  5. GLANCE — the cursor turns the head. v2 (2026-12-14, "the mouse feels weird"): a critically
+//     damped spring (eases in AND out, like a neck) instead of a first-order damp (which jerked
+//     into motion on every pointer event); a soft centre so small hand moves don't rock the room;
+//     the head holds still while the pointer is on the chrome (reaching for the menu or the nav
+//     must not swing the shot) and drifts home when the pointer leaves the window; touch is
+//     ignored (a scrolling finger is not a glance); off for reduced motion.
 // Every layer is scaled by the key's `hand` (0 = locked off) and off for reduced motion.
 //  6. MEMORY GLIDE (2026-12-14, after Persepolis) — flow.calm (engine/flow.ts) fades the body
 //     layers, the lead and the bank out and halves the glance, so chapter arrivals, reflective
@@ -30,6 +35,7 @@ import { fx } from '../engine/fx'
 import { clamp, damp, easeInOutCubic, smoothstep } from '../engine/math'
 import { cameraTrack } from '../scenes'
 
+/** Where the glance points, -1..1 per axis (screen space, y down); written by pointer events. */
 export const pointer = { x: 0, y: 0 }
 const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -37,7 +43,12 @@ const AUTHORED_ASPECT = 16 / 9
 // how far the mouse can turn the head away from the authored shot: enough to look around a
 // room (creator, 2026-12-09: the old ±4.5° felt like a locked, confined screen)
 const MAX_YAW = MathUtils.degToRad(20)
-const MAX_PITCH = MathUtils.degToRad(11)
+// vertical reach is kept lower: the eye travels to the bottom nav far more than to the sky
+const MAX_PITCH = MathUtils.degToRad(9)
+/** Glance spring half-life (s): a neck turn, not a gimbal; settles in about half a second. */
+const HL_GLANCE = 0.2
+/** Pointer over these = using the interface, not looking around: the glance holds its aim. */
+const CHROME = 'button, a, input, textarea, select, label, nav, [role="dialog"], [data-cursor], .menu, .sheet'
 
 // spring half-lives (seconds): the body lags the track a touch more than the eyes' aim
 const HL_POS = 0.16
@@ -72,7 +83,9 @@ export function CameraRig() {
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const scene = useThree((s) => s.scene)
   const sample = useRef<number[]>(new Array(9).fill(0))
-  const state = useRef({ yaw: 0, pitch: 0, lastFov: 0, lastAspect: 0, lastT: NaN, step: 0, walk: 0, bank: 0, yawPrev: NaN })
+  // glance springs: [yaw, yawVel, pitch, pitchVel]
+  const glance = useRef(new Float32Array(4))
+  const state = useRef({ lastFov: 0, lastAspect: 0, lastT: NaN, step: 0, walk: 0, bank: 0, yawPrev: NaN })
   // spring state: [x, v] pairs for px py pz ax ay az fov roll
   const sp = useRef(new Float32Array(16))
   const prevGoal = useRef(new Vector3())
@@ -90,11 +103,29 @@ export function CameraRig() {
     view.camera = camera
     view.scene = scene
     const onMove = (e: PointerEvent) => {
+      // a finger dragging to scroll is not a glance
+      if (e.pointerType === 'touch') return
+      // on the interface the head holds where it was (no swing when reaching for a button)
+      if ((e.target as Element | null)?.closest?.(CHROME)) return
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1
       pointer.y = (e.clientY / window.innerHeight) * 2 - 1
     }
+    // pointer out of the window or the tab loses focus: the head drifts back to the authored shot
+    const home = () => {
+      pointer.x = 0
+      pointer.y = 0
+    }
+    const onOut = (e: PointerEvent) => {
+      if (!e.relatedTarget) home()
+    }
     window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
+    document.addEventListener('pointerout', onOut)
+    window.addEventListener('blur', home)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.removeEventListener('pointerout', onOut)
+      window.removeEventListener('blur', home)
+    }
   }, [])
 
   useFrame(() => {
@@ -188,13 +219,20 @@ export function CameraRig() {
     st.yawPrev = yaw
     st.bank = damp(st.bank, clamp(-yawRate * 0.035, -0.045, 0.045) * (1 - calm), 3, dt)
 
-    // ── 5. GLANCE toward the cursor (ease curve: small moves subtle, edges turn fully) ────
-    const lx = Math.sign(pointer.x) * Math.pow(Math.abs(pointer.x), 1.4)
-    const ly = Math.sign(pointer.y) * Math.pow(Math.abs(pointer.y), 1.4)
+    // ── 5. GLANCE toward the cursor ───────────────────────────────────────────────────────
+    // soft centre: smoothstep-like curve (x²(3-2|x|)·sign) keeps the middle third calm and still
+    // turns fully at the edges, without the kink of a dead zone
+    const curve = (v: number) => {
+      const a = Math.min(1, Math.abs(v))
+      return Math.sign(v) * a * a * (3 - 2 * a)
+    }
     // in a glide the glance is half as wide and slower: you look around a memory, not a room
-    const reach = 1 - calm * 0.5
-    st.yaw = damp(st.yaw, -lx * MAX_YAW * reach, 2.6 - calm, dt)
-    st.pitch = damp(st.pitch, -ly * MAX_PITCH * reach, 2.6 - calm, dt)
+    const reach = reduced ? 0 : 1 - calm * 0.5
+    const G = glance.current
+    spring(G, 0, -curve(pointer.x) * MAX_YAW * reach, HL_GLANCE * (1 + calm * 0.6), dt)
+    spring(G, 2, -curve(pointer.y) * MAX_PITCH * reach, HL_GLANCE * (1 + calm * 0.6), dt)
+    const gYaw = G[0]
+    const gPitch = G[2]
 
     // handheld rotation noise + the step nod + shake. Shake keeps the scenes' authored
     // amplitudes (fx.shake ≈ metres; ~0.6 of it in radians) but is band-limited noise now
@@ -208,8 +246,8 @@ export function CameraRig() {
       camera.position.x += noise(k * 9.1, 3.3) * a
       camera.position.y += noise(k * 8.3, 6.6) * a
     }
-    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(0, 1, 0), st.yaw + hy))
-    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(1, 0, 0), st.pitch + hp))
+    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(0, 1, 0), gYaw + hy))
+    camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(1, 0, 0), gPitch + hp))
     const roll = S[14] + st.bank + hr
     if (roll !== 0) camera.quaternion.multiply(q.current.setFromAxisAngle(axis.current.set(0, 0, 1), roll))
 

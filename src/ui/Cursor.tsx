@@ -1,74 +1,108 @@
-// The kada: a small steel ring that follows the pointer, tightens and labels
-// meaningful things (any element with data-cursor="label").
+// The kada: a small steel ring as the pointer, which tightens to ember and names meaningful
+// things (any element with data-cursor="label").
 //
-// Perf notes (2026-12-14, the hover lag): the ring is its own compositor layer (will-change in
-// CSS) and only writes a transform when it actually moved; the "what is under a still pointer"
-// re-check runs on a slow timer outside the frame (document.elementFromPoint forces a style +
-// layout flush, and doing that inside a frame right after the film's overlays wrote their styles
-// cost a full synchronous layout every 20 frames).
+// v2 (2026-12-14, "the mouse feels weird"): the ring IS the system cursor now. It used to be a
+// DOM ring chasing a hidden pointer with a per-frame lerp (0.22 of the gap each frame): it
+// trailed 80–150 ms behind the hand, trailed more when the film dropped frames (the lerp was
+// frame-rate dependent) and swam against the look-around camera. A CSS `cursor: image-set(...)`
+// is drawn by the OS: zero latency, never stalls with the main thread. The two ring images
+// (rest / on) live in public/cursor and are swapped by CSS (app.css, "kada cursor").
+//
+// What stays in JS is only the LABEL: a word that rides beside the ring on a critically damped
+// spring (frame-rate independent, never overshoots) so it trails by a breath and feels attached,
+// not glued. Nothing runs while the label is hidden and settled.
 
 import { useEffect, useRef } from 'react'
 
+/** Label offset from the hotspot (px): right of and just below the ring. */
+const OFF_X = 16
+const OFF_Y = 6
+/** Spring half-life of the label (s): ~45 ms, a short trail that reads as weight, not lag. */
+const HL = 0.045
+
+/** Holden's critically damped spring on [x, v] at s[i], s[i+1] (same as CameraRig's). */
+function spring(s: Float32Array, i: number, goal: number, dt: number) {
+  const y = (4 * Math.LN2) / HL / 2
+  const j0 = s[i] - goal
+  const j1 = s[i + 1] + j0 * y
+  const e = Math.exp(-y * dt)
+  s[i] = e * (j0 + j1 * dt) + goal
+  s[i + 1] = e * (s[i + 1] - j1 * y * dt)
+}
+
 export function Cursor() {
-  const ring = useRef<HTMLDivElement>(null)
   const label = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    if (matchMedia('(pointer: coarse)').matches) return
+    // touch screens and pens keep the platform's own behaviour (no cursor, no label)
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
     document.documentElement.classList.add('has-kada')
-    const st = { x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2, vy: 0, lastY: 0, sx: 1, sy: 1 }
+    // pointer target (tx, ty) and the label's spring state [x, vx, y, vy]
+    let tx = -100
+    let ty = -100
+    const s = new Float32Array([tx, 0, ty, 0])
     let raf = 0
-    // set the label and the tightened state from whatever element is under the pointer
+    let last = 0
+    let text = ''
+    let seen = false
+
+    // one frame of the label's spring; keeps running only while it still moves or shows
+    const tick = (now: number) => {
+      // the spring is exact for any step, so only a tab-switch gap is capped
+      const dt = Math.min(0.25, last ? (now - last) / 1000 : 1 / 60)
+      last = now
+      spring(s, 0, tx, dt)
+      spring(s, 2, ty, dt)
+      const el = label.current
+      if (el) el.style.transform = `translate3d(${(s[0] + OFF_X).toFixed(1)}px, ${(s[2] + OFF_Y).toFixed(1)}px, 0)`
+      const settled = Math.abs(s[0] - tx) < 0.1 && Math.abs(s[2] - ty) < 0.1 && Math.abs(s[1]) + Math.abs(s[3]) < 1
+      raf = settled && !text ? 0 : requestAnimationFrame(tick)
+      if (!raf) last = 0
+    }
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+
+    // name whatever labelled element is under the pointer (fades in via .is-on in CSS)
     const show = (el: Element | null) => {
-      const text = el?.closest<HTMLElement>('[data-cursor]')?.dataset.cursor ?? ''
-      ring.current?.classList.toggle('is-active', !!text)
-      if (label.current && label.current.textContent !== text) label.current.textContent = text
+      const next = el?.closest<HTMLElement>('[data-cursor]')?.dataset.cursor ?? ''
+      if (next === text) return
+      text = next
+      const node = label.current
+      if (!node) return
+      if (next) node.textContent = next
+      node.classList.toggle('is-on', !!next)
+      wake()
     }
+
     const onMove = (e: PointerEvent) => {
-      st.tx = e.clientX
-      st.ty = e.clientY
-      show(e.target as Element | null)
-    }
-    const onLeave = () => ring.current?.classList.add('is-hidden')
-    const onEnter = () => ring.current?.classList.remove('is-hidden')
-    // things appear and vanish under a still pointer (plates, rings): re-check 4× a second
-    const recheck = window.setInterval(() => show(document.elementFromPoint(st.tx, st.ty)), 250)
-    const tick = () => {
-      const px = st.x, py = st.y
-      st.x += (st.tx - st.x) * 0.22
-      st.y += (st.ty - st.y) * 0.22
-      const sy = window.scrollY
-      st.vy += (Math.min(40, Math.abs(sy - st.lastY)) - st.vy) * 0.15
-      st.lastY = sy
-      // the ring stretches along the scroll (a little motion blur, made of shape)
-      const stretch = 1 + st.vy * 0.012
-      const sx = 1 / Math.sqrt(stretch)
-      // skip the style write when nothing visible changed (a resting ring costs nothing)
-      const moved = Math.abs(st.x - px) > 0.05 || Math.abs(st.y - py) > 0.05 || Math.abs(stretch - st.sy) > 0.001
-      if (moved && ring.current) {
-        st.sx = sx
-        st.sy = stretch
-        ring.current.style.transform = `translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${stretch.toFixed(3)})`
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return
+      tx = e.clientX
+      ty = e.clientY
+      // the first move places the label at the pointer instead of flying in from a corner
+      if (!seen) {
+        seen = true
+        s[0] = tx
+        s[2] = ty
       }
-      raf = requestAnimationFrame(tick)
+      show(e.target as Element | null)
+      wake()
     }
+    const onLeave = () => show(null)
+    // things appear and vanish under a still pointer (plates, rings): re-check 4× a second.
+    // elementFromPoint forces a style + layout flush, so it runs on a slow timer, never per frame
+    const recheck = window.setInterval(() => seen && show(document.elementFromPoint(tx, ty)), 250)
+
     window.addEventListener('pointermove', onMove, { passive: true })
-    document.addEventListener('pointerleave', onLeave)
-    document.addEventListener('pointerenter', onEnter)
-    raf = requestAnimationFrame(tick)
+    document.documentElement.addEventListener('pointerleave', onLeave)
     return () => {
       cancelAnimationFrame(raf)
       window.clearInterval(recheck)
       window.removeEventListener('pointermove', onMove)
-      document.removeEventListener('pointerleave', onLeave)
-      document.removeEventListener('pointerenter', onEnter)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
       document.documentElement.classList.remove('has-kada')
     }
   }, [])
 
-  return (
-    <div ref={ring} className="kada" aria-hidden="true">
-      <span ref={label} className="kada-label" />
-    </div>
-  )
+  return <span ref={label} className="kada-label" aria-hidden="true" />
 }

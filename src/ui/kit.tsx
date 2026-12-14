@@ -72,46 +72,92 @@ export function Ring({ children, size = 96, className = '', progress }: { childr
 export const roman = (n: number) => ['', 'I', 'II', 'III', 'IV', 'V'][n] ?? String(n)
 
 /**
- * Magnetic hover: the element leans toward the pointer (up to `strength` px) and springs back on
- * leave. Pure transform; disabled on touch screens and for reduced motion.
+ * Magnetic hover: the element leans toward the pointer (up to `strength` px) and settles back on
+ * leave. Pure transform; off for touch screens and reduced motion.
+ *
+ * v2 (2026-12-14): the old version wrote the raw offset straight into `transform`, so the button
+ * jumped a few px the instant the pointer crossed its edge and snapped home on leave. Now a
+ * critically damped spring (frame-rate independent, no overshoot) chases the offset, so the lean
+ * eases in, follows smoothly and glides home; the pull also fades in from the edge (eased by
+ * distance), so entering never kicks. The loop stops once the element is home and at rest.
  */
 export function useMagnetic<T extends HTMLElement>(strength = 10) {
   const ref = useRef<T>(null)
   useEffect(() => {
     const el = ref.current
-    if (!el || matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) return
+    if (!el || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     // the rect is read ONCE on enter, not on every move: reading layout inside pointermove while
     // the film writes overlay styles every frame forces a synchronous layout per event (jank)
-    let r: DOMRect | null = null
-    let raf = 0
-    let x = 0
-    let y = 0
-    const enter = () => {
-      el.style.transform = ''
-      r = el.getBoundingClientRect()
+    // spring state [x, vx, y, vy] of the lean (px)
+    const s = new Float32Array(4)
+    // the element's centre AT REST and half-size, measured on enter (minus any lean it still has)
+    let c: { x: number; y: number; hw: number; hh: number } | null = null
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      c = { x: r.left + r.width / 2 - s[0], y: r.top + r.height / 2 - s[2], hw: r.width / 2, hh: r.height / 2 }
+      return c
     }
-    // pointer events can fire several times a frame: keep the latest and write once per frame
+    let raf = 0
+    let last = 0
+    // goal offset (px) the spring chases
+    let gx = 0
+    let gy = 0
+    // ~90 ms half-life: quick enough to feel attached, soft enough to read as weight
+    const y = (4 * Math.LN2) / 0.09 / 2
+    const step = (i: number, goal: number, dt: number) => {
+      const j0 = s[i] - goal
+      const j1 = s[i + 1] + j0 * y
+      const e = Math.exp(-y * dt)
+      s[i] = e * (j0 + j1 * dt) + goal
+      s[i + 1] = e * (s[i + 1] - j1 * y * dt)
+    }
+    const tick = (now: number) => {
+      // the spring is exact for any step, so only a tab-switch gap is capped
+      const dt = Math.min(0.25, last ? (now - last) / 1000 : 1 / 60)
+      last = now
+      step(0, gx, dt)
+      step(2, gy, dt)
+      const rest = Math.abs(s[0] - gx) < 0.02 && Math.abs(s[2] - gy) < 0.02 && Math.abs(s[1]) + Math.abs(s[3]) < 0.5
+      // home and still: clear the inline transform so CSS (press scale etc.) owns it again
+      if (rest && gx === 0 && gy === 0) {
+        el.style.transform = ''
+        raf = 0
+        last = 0
+        return
+      }
+      el.style.transform = `translate3d(${s[0].toFixed(2)}px, ${s[2].toFixed(2)}px, 0)`
+      raf = rest ? 0 : requestAnimationFrame(tick)
+      if (!raf) last = 0
+    }
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick)
+    }
+    const enter = () => measure()
     const move = (e: PointerEvent) => {
-      if (!r) r = el.getBoundingClientRect()
-      x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
-      y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
-      if (!raf)
-        raf = requestAnimationFrame(() => {
-          raf = 0
-          el.style.transform = `translate3d(${(x * strength).toFixed(2)}px, ${(y * strength).toFixed(2)}px, 0)`
-        })
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return
+      const m = c ?? measure()
+      const nx = (e.clientX - m.x) / m.hw
+      const ny = (e.clientY - m.y) / m.hh
+      // ease the pull by distance from the centre: full near the middle, ~0 at the edge, so the
+      // element never jumps when the pointer first crosses its border
+      const d = Math.min(1, Math.hypot(nx, ny))
+      const k = strength * (1 - d * d * d) * 0.85 + strength * 0.15 * (1 - d)
+      gx = nx * k
+      gy = ny * k
+      wake()
     }
     const leave = () => {
-      cancelAnimationFrame(raf)
-      raf = 0
-      r = null
-      el.style.transform = ''
+      c = null
+      gx = 0
+      gy = 0
+      wake()
     }
     el.addEventListener('pointerenter', enter)
     el.addEventListener('pointermove', move)
     el.addEventListener('pointerleave', leave)
     return () => {
       cancelAnimationFrame(raf)
+      el.style.transform = ''
       el.removeEventListener('pointerenter', enter)
       el.removeEventListener('pointermove', move)
       el.removeEventListener('pointerleave', leave)
