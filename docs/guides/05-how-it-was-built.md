@@ -273,6 +273,13 @@ tone is dark enough, plus redrawn contours, paper tooth, and a fade to unfinishe
 **A set from parts** (`src/gl/parts/setkit.ts`). Builders put boxes, cylinders and bars into a set by
 material; `build()` merges each material's pieces into one mesh. A whole street is a few dozen draw calls.
 
+**Real bikes from parts** (`src/gl/parts/bikes.ts`, 2026-12-14). The Hunter 350, the street commuter and
+the Activa are built to their spec-sheet sizes (wheelbase, rake, wheel sizes). Tanks are lathed (a
+profile spun round), seats, panels and the scooter's shell are side profiles rounded by a spline and
+extruded, frames and exhausts are tubes along curves, wire wheels have 36 laced spokes. The front end is
+drawn in a tilted "steering frame", so turning the bars turns the wheel too, and a parked bike rolls onto
+its side stand. See them all at `/?lab=bike` (`&cam=side|three|front|back|top`, `&lean=0.13&steer=0.3`).
+
 **Crowds of real people** (`src/scenes/crowd.ts`). A cast figure is posed once and baked into one plain
 mesh with its clothes as vertex colours (`bakeCast`). Hundreds of copies are then one instanced draw.
 The club's strobe shows a different baked pose on each flash, which reads as dancing.

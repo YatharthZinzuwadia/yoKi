@@ -5,6 +5,8 @@
 //   /?lab=fig    — whole-body figures in every named pose, side view, as black shadows
 //   /?lab=cast&who=yoki&clip=b_foot&strip=0,0.5,1   — one person at several moments of a clip
 //   /?lab=cast   — the clothed cast: &who=mother,father &clip=idle&t=1 &face=shout:1 &cam=face|full|back
+//   /?lab=bike   — the two-wheelers (Hunter, commuter, scooter): &cam=side|three|front|back|top
+//                  &who=hunter|commuter|scooter (default all three) &lean=0.13 &steer=0.3
 //   /?lab=sigil  — the sigil fully drawn, idle running (P1-03); freeze it with
 //                  &blink=0..1&twirlL=0..1&twirlR=0..1, light the kada with &sheen=0..1 (P1-15)
 // Used by tools/qa (screenshots) and by you, to see one thing at a time.
@@ -13,7 +15,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { poseIdle, startIdle } from '../ui/sigil/idle'
 import { Sigil, SIGIL_ORDER, type SigilHandle } from '../ui/sigil/Sigil'
-import { MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three'
+import { Group, MeshBasicMaterial, PerspectiveCamera, Vector3, type Mesh } from 'three'
+import { makeSet } from '../gl/parts/setkit'
+import { buildCommuter, buildHunter, buildScooter } from '../gl/parts/bikes'
 import { sceneLights } from '../engine/fx'
 import { mixPose, newPose, POSES, useArm, type ArmAge } from '../gl/parts/arm'
 import { buildFigure, FIG, useFigureSource, walk } from '../gl/parts/figure'
@@ -234,6 +238,41 @@ function PicBench() {
   )
 }
 
+// ── /?lab=bike — the two-wheelers side by side, with their triangle counts in the console ──
+function BikeBench() {
+  const camera = useThree((st) => st.camera)
+  const who = (Q.get('who') ?? 'hunter,commuter,scooter').split(',')
+  const group = useMemo(() => {
+    const g = new Group()
+    who.forEach((w, i) => {
+      // each bike in its own set so its triangle count can be read off on its own
+      const s = makeSet()
+      const o = { lean: Number(Q.get('lean') ?? 0), steer: Number(Q.get('steer') ?? 0), lit: Q.has('lit') }
+      if (w === 'hunter') buildHunter(s, o)
+      else if (w === 'scooter') buildScooter(s, o)
+      else buildCommuter(s, o)
+      const b = s.build()
+      // a row along x, each bike seen from its left side (front toward +x) unless cam=front/back
+      b.position.x = (i - (who.length - 1) / 2) * 2.3
+      b.rotation.y = Q.get('cam') === 'front' ? 0 : Q.get('cam') === 'back' ? Math.PI : Math.PI / 2 + (Q.get('cam') === 'side' ? 0 : -0.6)
+      let tris = 0
+      b.traverse((m) => { if ((m as Mesh).isMesh) tris += (m as Mesh).geometry.attributes.position.count / 3 })
+      console.log(`bike ${w}: ${Math.round(tris)} triangles, ${b.children.length} draws`)
+      g.add(b)
+    })
+    return g
+  }, [])
+  useFrame(() => {
+    const span = who.length * 1.35 + 0.9
+    const c = Q.get('cam') ?? 'three'
+    if (c === 'side' || c === 'front' || c === 'back') camera.position.set(0, 0.7, span)
+    else if (c === 'top') camera.position.set(0, span * 1.2, 0.01)
+    else camera.position.set(span * 0.25, 1.4, span * 0.9)
+    camera.lookAt(0, c === 'top' ? 0 : 0.55, 0)
+  })
+  return <primitive object={group} />
+}
+
 // ── /?lab=sigil — DOM only (no canvas): the sigil drawn in full, alive or frozen ──────────
 function SigilBench() {
   const sig = useRef<SigilHandle>(null)
@@ -270,7 +309,7 @@ export function Lab({ name }: { name: string }) {
       <color attach="background" args={[name === 'fig' || name === 'mo' ? '#e9dcc4' : name === 'pic' ? '#b49a7a' : '#18181c']} />
       <Lights />
       <Suspense fallback={null}>
-        {name === 'cast' ? <CastBench /> : name === 'arm' ? <ArmBench /> : name === 'fig' ? <FigBench /> : name === 'mo' ? <MoBench /> : name === 'pic' ? <PicBench /> : <TexBench />}
+        {name === 'cast' ? <CastBench /> : name === 'arm' ? <ArmBench /> : name === 'fig' ? <FigBench /> : name === 'mo' ? <MoBench /> : name === 'pic' ? <PicBench /> : name === 'bike' ? <BikeBench /> : <TexBench />}
       </Suspense>
     </Canvas>
   )

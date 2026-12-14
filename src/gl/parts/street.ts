@@ -9,6 +9,7 @@ import { rng } from '../../engine/math'
 import { canvasTex, glow } from '../../scenes/kit'
 import { painted, triSet } from '../materials/painted'
 import { bx, cy, makeSet, rb, sp, to, type SetKit } from './setkit'
+import { buildParked } from './bikes'
 
 // ── shared materials (made once, so every set merges into the same few draws) ──────────────
 let mats: ReturnType<typeof make> | null = null
@@ -175,31 +176,12 @@ export function buildWires(s: SetKit, a: readonly [number, number, number], b: r
   }
 }
 
-/** A commuter motorbike, front toward +z, on its side stand. */
-export function buildBike(s: SetKit, color: number) {
-  const m = street(), body = m.paint[color % 4], T = Math.PI / 2
-  for (const z of [0.64, -0.62]) {
-    s.put(to(0.265, 0.045, 32), m.rubber, [0, 0.31, z], [0, T, 0])
-    s.put(to(0.222, 0.012, 32), m.steel, [0, 0.31, z], [0, T, 0])
-    s.put(cy(0.05, 0.05, 0.12), m.steel, [0, 0.31, z], [0, 0, T])
-    for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; s.bar([k % 2 ? 0.03 : -0.03, 0.31 + Math.cos(a) * 0.04, z + Math.sin(a) * 0.04], [0, 0.31 + Math.cos(a + 0.3) * 0.22, z + Math.sin(a + 0.3) * 0.22], 0.0025, m.steel, 4) }
-  }
-  // fork, mudguards, headlamp, handlebar with mirrors
-  for (const x of [-0.075, 0.075]) { s.bar([x, 0.31, 0.64], [x, 0.93, 0.4], 0.018, m.steel); s.bar([x, 0.31, -0.62], [x, 0.66, -0.5], 0.026, m.steel); s.bar([x, 0.31, -0.62], [x, 0.36, -0.05], 0.018, m.iron) }
-  s.put(to(0.31, 0.04, 20), body, [0, 0.33, 0.64], [0, T, 0], [1, 1, 1.1])
-  s.put(sp(0.1), m.black, [0, 0.89, 0.5], [0, 0, 0], [1, 1, 0.8]); s.put(cy(0.08, 0.08, 0.02, 20), m.head, [0, 0.89, 0.58], [T, 0, 0])
-  s.bar([-0.34, 1.02, 0.26], [0.34, 1.02, 0.26], 0.012, m.steel)
-  for (const x of [-1, 1]) { s.put(cy(0.018, 0.018, 0.12), m.rubber, [x * 0.31, 1.02, 0.26], [0, 0, T]); s.bar([x * 0.22, 1.02, 0.27], [x * 0.27, 1.2, 0.24], 0.005, m.steel, 5); s.put(rb(0.11, 0.07, 0.02, 0.02), m.glass, [x * 0.28, 1.22, 0.23]) }
-  // tank, seat, side panels, tail
-  s.put(sp(0.2, 22), body, [0, 0.81, 0.16], [-0.1, 0, 0], [0.75, 0.68, 1.45])
-  s.put(rb(0.25, 0.1, 0.72, 0.05), m.seat, [0, 0.79, -0.36], [0.05, 0, 0])
-  s.put(rb(0.2, 0.2, 0.42, 0.06), body, [0, 0.65, -0.3]); s.put(rb(0.16, 0.12, 0.26, 0.05), body, [0, 0.75, -0.78], [0.2, 0, 0]); s.put(rb(0.12, 0.05, 0.03), m.tail, [0, 0.76, -0.92])
-  s.put(rb(0.2, 0.1, 0.01, 0.004), m.white, [0, 0.56, -0.9], [-0.2, 0, 0])
-  // engine: block, finned barrel, exhaust
-  s.put(rb(0.24, 0.22, 0.34, 0.06), m.steel, [0, 0.38, 0.05]); for (let i = 0; i < 7; i++) s.put(rb(0.19, 0.012, 0.19, 0.005), m.iron, [0, 0.5 + i * 0.024, 0.13], [0.25, 0, 0])
-  s.put(cy(0.075, 0.075, 0.27), m.iron, [0, 0.38, 0.0], [0, 0, T])
-  s.bar([0.1, 0.5, 0.25], [0.12, 0.26, 0.2], 0.018, m.steel); s.bar([0.12, 0.26, 0.2], [0.15, 0.3, -0.2], 0.02, m.steel); s.bar([0.15, 0.3, -0.2], [0.17, 0.38, -0.78], 0.042, m.steel, 14)
-  s.bar([0, 0.9, 0.38], [0, 0.4, 0.28], 0.022, m.iron); s.bar([-0.1, 0.28, 0], [-0.3, 0.0, 0.05], 0.012, m.iron); for (const x of [-0.2, 0.2]) s.bar([0, 0.28, 0.02], [x, 0.28, 0.02], 0.012, m.rubber)
+/**
+ * A parked two-wheeler, front toward +z: the i-th of a street's mix (mostly commuters on their
+ * side stands, a Hunter-type roadster and an Activa-type scooter among them). Built in bikes.ts.
+ */
+export function buildBike(s: SetKit, i: number) {
+  buildParked(s, i)
 }
 
 /** Extrude a side profile [z, y] to a width with soft edges; used for vehicle bodies. */

@@ -35,6 +35,8 @@ export interface SetKit {
   put: Put
   /** Run `fn` with everything it puts moved to p, turned by ry (and scaled by s). */
   at(p: N3, ry: number, fn: () => void, s?: number): void
+  /** Like `at`, but with a full rotation [rx, ry, rz] (XYZ order): a bike's lean, a raked fork. */
+  atR(p: N3, r: N3, fn: () => void, s?: number): void
   /** A thin round bar between two points. */
   bar(a: N3, b: N3, r: number, mat: Material, n?: number): void
   build(): Group
@@ -68,6 +70,12 @@ export function makeSet(shadows = true): SetKit {
     put,
     at(p, ry, fn, s = 1) {
       const m = new Matrix4().compose(new Vector3(...p), new Quaternion().setFromEuler(new Euler(0, ry, 0)), new Vector3(s, s, s))
+      stack.push(m.premultiply(stack[stack.length - 1]))
+      fn()
+      stack.pop()
+    },
+    atR(p, r, fn, s = 1) {
+      const m = new Matrix4().compose(new Vector3(...p), new Quaternion().setFromEuler(new Euler(r[0], r[1], r[2])), new Vector3(s, s, s))
       stack.push(m.premultiply(stack[stack.length - 1]))
       fn()
       stack.pop()

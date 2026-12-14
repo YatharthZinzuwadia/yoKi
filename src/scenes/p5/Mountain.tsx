@@ -54,6 +54,9 @@ import { range, rng, smoothstep } from '../../engine/math'
 import { makeTriggers } from '../../engine/triggers'
 import { mixPose, newPose, POSES, preloadArms, useArm } from '../../gl/parts/arm'
 import { buildFigure, FIG, useFigureSource } from '../../gl/parts/figure'
+import type { Object3D } from 'three'
+import { buildHunter } from '../../gl/parts/bikes'
+import { makeSet } from '../../gl/parts/setkit'
 import { Animator, drive, type MKey } from '../../gl/motion/animator'
 import { useMotionLibrary } from '../../gl/motion/clips'
 import { painted, sharedUniforms } from '../../gl/materials/painted'
@@ -263,7 +266,7 @@ function Mountain({ range: r, summit }: { range: SceneRange; summit: SceneRange 
   // tokens on the climb: things we know, among the dead
   const tokens = useMemo(() => {
     const g = new Group()
-    const at = (k: number, dx: number, m: Mesh, y = 0.3) => {
+    const at = (k: number, dx: number, m: Object3D, y = 0.3) => {
       const p = pathAt(k, new Vector3())
       m.position.set(p.x + dx, p.y + y, p.z)
       g.add(m)
@@ -277,9 +280,13 @@ function Mountain({ range: r, summit }: { range: SceneRange; summit: SceneRange 
     const fr = new Mesh(new BoxGeometry(0.7, 0.08, 0.1), painted({ color: '#0d0c0e', roughness: 0.2 }))
     fr.rotation.z = 0.5
     at(0.6, -1.4, fr)
-    const wreck = new Mesh(new BoxGeometry(0.4, 0.4, 1.0), painted({ color: '#3a4030', roughness: 0.6, metalness: 0.6 }))
-    wreck.rotation.set(0.3, 0.8, 1.2)
-    at(0.7, 1.8, wreck, 0.5)
+    // the wreck of the Hunter: the real model (bikes.ts), lamp glass gone, bars bent, dull paint,
+    // dropped on its side among the dead
+    const ws = makeSet()
+    buildHunter(ws, { paint: painted({ color: '#3a4030', roughness: 0.6, spec: 0.8 }), wreck: true, steer: 0.7 })
+    const wreck = ws.build()
+    wreck.rotation.set(0.15, 0.8, 1.45)
+    at(0.7, 1.8, wreck, 0.35)
     const gt = new Mesh(new CylinderGeometry(0.3, 0.3, 0.08, 24), painted({ color: '#a8743a', roughness: 0.5 }))
     gt.rotation.x = 1.1
     at(0.8, -1.1, gt, 0.35)

@@ -19,7 +19,9 @@
 
 // v2 motion: the Activa rider is posed through livePose (breath, drift).
 import { useMemo } from 'react'
-import { BoxGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, TorusGeometry, Vector3 } from 'three'
+import { BoxGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping, SphereGeometry, TorusGeometry, Vector3 } from 'three'
+import { buildHunter, buildHunterWheel, buildScooter, HUNTER_BAR, HUNTER_GRIP } from '../../gl/parts/bikes'
+import { makeSet } from '../../gl/parts/setkit'
 import { audio } from '../../audio/engine'
 import type { SceneRange } from '../../content/film'
 import { view } from '../../engine/anchors'
@@ -65,72 +67,55 @@ function Crash({ range: r }: { range: SceneRange }) {
   const chrome = useMemo(() => painted({ color: '#d0d4d8', roughness: 0.12, metalness: 1, rim: [1, 0.9, 0.8, 0.6] }), [])
   const black = useMemo(() => painted({ color: '#121214', roughness: 0.5 }), [])
   const skin = useMemo(() => painted({ color: '#a87a5e', roughness: 0.6 }), [])
-  // the front of the Hunter 350 as the rider sees it: bars, grips, tank, speedo, mirror
+  // the Hunter 350 as the rider sees it: the real model (bikes.ts) hung in camera space with its
+  // handlebar centre at the group's origin and its front toward −z (the camera's forward), so the
+  // tank, speedo pod, headlamp shell and fork tops all sit where a rider's eyes find them
   const bike = useMemo(() => {
     const g = new Group()
-    const bar = new Mesh(new CylinderGeometry(0.012, 0.012, 0.72, 10), chrome)
-    bar.rotation.z = Math.PI / 2
-    bar.position.set(0, 0, 0)
-    const tank = new Mesh(new SphereGeometry(0.22, 24, 16), painted({ color: '#4a5a3a', roughness: 0.2, metalness: 0.5, rim: [1, 0.9, 0.7, 0.5] }))
-    tank.scale.set(1, 0.6, 1.5)
-    tank.position.set(0, -0.2, 0.25)
-    const speedo = new Mesh(new CylinderGeometry(0.05, 0.05, 0.03, 24), black)
-    speedo.rotation.x = Math.PI / 2 - 0.5
-    speedo.position.set(0, 0.05, -0.05)
-    const dial = new Mesh(new CylinderGeometry(0.044, 0.044, 0.002, 24), glow('#f4f0e0'))
-    dial.rotation.x = Math.PI / 2 - 0.5
-    dial.position.set(0, 0.055, -0.035)
-    const needle = new Mesh(new BoxGeometry(0.002, 0.035, 0.002), glow('#d01010'))
-    needle.position.set(0, 0.062, -0.03)
-    needle.rotation.set(-0.5, 0, 0.5)
-    g.add(bar, tank, speedo, dial, needle)
-    for (const x of [-0.33, 0.33]) {
-      const grip = new Mesh(new CylinderGeometry(0.018, 0.018, 0.12, 10), black)
-      grip.rotation.z = Math.PI / 2
-      grip.position.set(x, 0, 0.01)
-      // a fist on each grip (simple, dark gloveless knuckles in the dawn)
+    const s = makeSet(false)
+    buildHunter(s, { mirrors: false })
+    const hunter = s.build()
+    // turned half a circle (front to −z), then shifted so the bar centre lands on the origin
+    hunter.rotation.y = Math.PI
+    hunter.position.set(HUNTER_BAR.x, -HUNTER_BAR.y, HUNTER_BAR.z)
+    g.add(hunter)
+    // a fist on each grip (simple, dark gloveless knuckles in the dawn); the grips mirror in x
+    const gx = HUNTER_GRIP.x, gy = HUNTER_GRIP.y - HUNTER_BAR.y, gz = -(HUNTER_GRIP.z - HUNTER_BAR.z)
+    for (const x of [-gx, gx]) {
       const fist = new Mesh(new SphereGeometry(0.045, 12, 10), skin)
       fist.scale.set(1.3, 0.9, 1)
-      fist.position.set(x, 0.015, 0.0)
-      g.add(grip, fist)
+      fist.position.set(x, gy + 0.015, gz)
+      g.add(fist)
     }
     // the kada on the right wrist, just inside the right fist
     const kada = new Mesh(new TorusGeometry(0.035, 0.007, 10, 28), chrome)
     kada.rotation.y = Math.PI / 2
-    kada.position.set(0.25, 0.01, 0.05)
+    kada.position.set(gx - 0.08, gy + 0.01, gz + 0.04)
     g.add(kada)
     return g
-  }, [chrome, black, skin])
-  // the Activa: a scooter shape crossing from the left divider; its rider is helmetless
+  }, [chrome, skin])
+  // the Activa: the scooter model, headlamp lit, crossing from the left divider; its rider is helmetless
   const activa = useMemo(() => {
-    const g = new Group()
-    const shell = new Mesh(new BoxGeometry(0.5, 0.6, 1.5), painted({ color: '#c9c3b6', roughness: 0.4, metalness: 0.2 }))
-    shell.position.y = 0.5
-    const front = new Mesh(new BoxGeometry(0.45, 0.9, 0.2), shell.material)
-    front.position.set(0, 0.75, 0.7)
-    const lamp = new Mesh(new SphereGeometry(0.07, 10, 8), glow('#fff6d8'))
-    lamp.position.set(0, 1.0, 0.82)
-    g.add(shell, front, lamp)
-    for (const z of [-0.55, 0.6]) {
-      const w = new Mesh(new TorusGeometry(0.2, 0.06, 8, 20), black)
-      w.rotation.y = Math.PI / 2
-      w.position.set(0, 0.22, z)
-      g.add(w)
-    }
-    return g
-  }, [black])
-  // the wheel seen spinning after we stop
+    const s = makeSet()
+    buildScooter(s, { lit: true })
+    return s.build()
+  }, [])
+  // the wheel seen spinning after we stop: the Hunter's own front wheel, axle turned to face us
   const wheel = useMemo(() => {
     const g = new Group()
-    const tyre = new Mesh(new TorusGeometry(0.32, 0.07, 10, 36), black)
-    g.add(tyre)
-    for (let i = 0; i < 8; i++) {
-      const spoke = new Mesh(new BoxGeometry(0.008, 0.62, 0.008), chrome)
-      spoke.rotation.z = (i / 8) * Math.PI
-      g.add(spoke)
-    }
+    const s = makeSet(false)
+    buildHunterWheel(s)
+    const w = s.build()
+    w.rotation.y = Math.PI / 2 // axle from x to z, so the group's rotation.z spins it
+    g.add(w)
     return g
-  }, [black, chrome])
+  }, [])
+  // the repaired Hunter in the morning sun: on its side stand, bars turned to the left
+  const repaired = useMemo(() => {
+    const s = makeSet()
+    buildHunter(s, { lean: 0.13, steer: 0.32 })
+    return s.build()
+  }, [])
   const sparks = useMemo(() => {
     const im = new InstancedMesh(new BoxGeometry(0.004, 0.004, 0.05), new MeshBasicMaterial({ color: '#ffb347', toneMapped: false }), SPARKS)
     im.frustumCulled = false
@@ -262,16 +247,7 @@ function Crash({ range: r }: { range: SceneRange }) {
       <primitive object={wheel} />
       <primitive object={birds} />
       {/* the repaired Hunter, standing in the morning light at the end */}
-      <group position={[O.x + 2.2, 0, O.z - 54]} rotation-y={0.9}>
-        <mesh position={[0, 0.75, 0]} material={painted({ color: '#4a5a3a', roughness: 0.18, metalness: 0.6, rim: [1, 0.9, 0.7, 0.7] })}>
-          <boxGeometry args={[0.35, 0.35, 0.9]} />
-        </mesh>
-        {[-0.7, 0.7].map((z) => (
-          <mesh key={z} position={[0, 0.34, z]} rotation-y={Math.PI / 2} material={black}>
-            <torusGeometry args={[0.3, 0.07, 10, 28]} />
-          </mesh>
-        ))}
-      </group>
+      <primitive object={repaired} position={[O.x + 2.2, 0, O.z - 54]} rotation-y={0.9} />
     </SceneRoot>
   )
 }
