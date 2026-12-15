@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { initScroll } from './engine/scroll'
 import { Stage } from './gl/Stage'
+import { HudClock } from './gl/HudClock'
 import { Cursor } from './ui/Cursor'
 import { Debug } from './ui/Debug'
 import { Loader } from './ui/Loader'
@@ -16,6 +17,8 @@ import { Pages } from './ui/pages/Pages'
 import './styles/pages.css'
 
 const LAB = new URLSearchParams(location.search).get('lab')
+// QA only: `?debug&hud` runs the overlays on the film clock without the 3D canvas (gl/HudClock.tsx)
+const HUD = /[?&]debug\b/.test(location.search) && new URLSearchParams(location.search).has('hud')
 
 function hasWebGL2() {
   try {
@@ -53,7 +56,7 @@ export default function App() {
       >
         skip to the menu
       </a>
-      <Stage />
+      {HUD ? <HudClock /> : <Stage />}
       <Statements />
       <Annotations />
       <Marginalia />

@@ -122,3 +122,30 @@ From a full screenshot pass (desktop 1440, laptop 1000, phone 390) and the refer
 - Start screen: viewing notes are plain words with mid-dots instead of outlined badges.
 - Phones: "tap to copy" instead of "click to copy"; no "esc" hint under the close button.
 - Loader says "ready" only once the number reads 100.
+
+## Pass 5 (2026-12-15): one voice at a time
+
+Creator, on the first frame after entering: "overlapping UI… can you notice the cluttering?"
+At 1440×900 and below, the Chapter 01 title plate landed on a context card ("I · the first
+throne / a house of five") under the wordmark, with a statement and the age ruler on screen too.
+Hand-picked screenshots had missed it, so the fix starts with a tool that checks everything.
+
+- **`tools/qa/hud-audit.mjs`**: sweeps the start screen and the whole film (every 0.1 unit) at
+  seven sizes (1920×1080 → 390×844), measures the real DOM ink boxes of every layer, and reports
+  overlaps, text spilling off screen, and moments with more than two text groups at once.
+  Runs in ~4 min per size via `?debug&hud` (gl/HudClock.tsx: the film clock without the 3D canvas).
+  Before this pass: 9 to 30 problem intervals per size. After: 0 at every size.
+  `tools/qa/hud-shots.mjs` takes the matching screenshots on the real canvas.
+- **ui/hush.ts** sets the order. Leads: the chapter title plate and the full-screen sigils; while
+  one is up, every other layer steps back. Below them a fixed pecking order: statement > margin
+  note > age ruler; the next-chapter teaser yields to a sigil and to a statement still being said.
+- **The title plate** is one centred stack (ring · name · subtitle), like Persepolis's room titles.
+  The "chapter 01" eyebrow is gone (the numeral says it; impeccable bans eyebrows). The scroll hint
+  only shows in Chapter 01, and not on short windows. When a chapter opens or closes on a sigil
+  (03, 04, 05), the title waits for the sigil to finish.
+- **Removed** the two Chapter 01 context cards: they repeated the title and the age ruler.
+- **Moved** two margin notes so they never share the frame with a statement, and the film's first
+  line to just after the title (p1.ghodiyu 1.18–1.82; the Gujarati line after it 1.9–2.45).
+- **Start screen** speaks from one place: the viewing notes moved from the bottom-left corner into
+  the centred prompt stack.
+- Not covered by the sweep: memory rings (they need the 3D anchors). Check them on the real GPU.

@@ -9,6 +9,7 @@ import { film } from '../engine/director'
 import { clamp, easeInOutCubic, range, smoothstep } from '../engine/math'
 import { Sigil, Wordmark, type SigilHandle, type WordmarkHandle } from './sigil/Sigil'
 import type { SigilPart } from './sigil/paths'
+import { hush, voices } from './hush'
 
 const fade = (u: number, from: number, to: number) => {
   const len = to - from
@@ -23,12 +24,16 @@ export function Statements() {
   useEffect(
     () =>
       film.onAfterFrame((f) => {
+        // one voice at a time: statements step back while a chapter title or sigil leads (hush.ts)
+        const quiet = 1 - hush(f.t)
+        let loudest = 0
         STATEMENTS.forEach((s, i) => {
           const el = els.current[i]
           if (!el) return
           const r = sceneRange(s.scene)
           const u = f.t - r.start
-          const o = u < s.from - 0.1 || u > s.to + 0.1 ? 0 : fade(u, s.from, s.to)
+          const o = u < s.from - 0.1 || u > s.to + 0.1 ? 0 : fade(u, s.from, s.to) * quiet
+          loudest = Math.max(loudest, o)
           if (Math.abs((last.current[i] ?? -1) - o) < 0.002) return
           last.current[i] = o
           el.style.opacity = o.toFixed(3)
@@ -36,6 +41,8 @@ export function Statements() {
           el.style.visibility = o > 0.001 ? 'visible' : 'hidden'
           el.style.filter = o < 0.999 ? `blur(${((1 - o) * 6).toFixed(2)}px)` : 'none'
         })
+        // margin notes and the ruler yield to whatever a statement is saying (hush.ts voices)
+        voices.statement = loudest
       }),
     [],
   )
@@ -75,12 +82,14 @@ export function Annotations() {
   useEffect(
     () =>
       film.onAfterFrame((f) => {
+        // annotations yield to the chapter title and the sigil too (hush.ts)
+        const quiet = 1 - hush(f.t)
         ANNOTATIONS.forEach((a, i) => {
           const el = els.current[i]
           if (!el) return
           const r = sceneRange(a.scene)
           const u = f.t - r.start
-          let o = u < a.from - 0.1 || u > a.to + 0.1 ? 0 : fade(u, a.from, a.to)
+          let o = u < a.from - 0.1 || u > a.to + 0.1 ? 0 : fade(u, a.from, a.to) * quiet
           if (o <= 0.001) {
             if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'
             return

@@ -8,6 +8,7 @@ import { AGE_SCALE, AGE_SPANS, CHARTS, MARGINALIA, type Chart } from '../../cont
 import { sceneRange } from '../../content/film'
 import { film, useUI } from '../../engine/director'
 import { clamp, damp, easeInOutCubic, range, smoothstep } from '../../engine/math'
+import { hush, voices } from '../hush'
 
 const fade = (u: number, from: number, to: number) => {
   const e = Math.min(0.55, (to - from) * 0.22)
@@ -32,8 +33,13 @@ export function AgeRuler() {
         const s = st.current
         const span = AGE_SPANS.find((a) => a.scene === f.scene.id)
         const entered = useUI.getState().entered
-        const target = span && entered ? 1 : 0
-        s.alpha = damp(s.alpha, target, 4, f.dt)
+        // the ruler steps back while a chapter title or sigil owns the frame (hush.ts)
+        // …and is the quietest voice: it also yields to a statement or a margin note (voices)
+        // (a hard yield: any other voice at all sends it away, quickly, so the two never overlap
+        // mid-fade; it returns slowly once the frame is quiet again)
+        const other = Math.max(voices.statement, voices.margin)
+        const target = span && entered && other < 0.01 ? 1 - hush(f.t) : 0
+        s.alpha = damp(s.alpha, target, target < s.alpha ? 14 : 3, f.dt)
         el.style.opacity = s.alpha.toFixed(3)
         if (s.alpha < 0.002) return
         const [lo, hi] = AGE_SCALE[f.phase] ?? [0, 15]
@@ -101,11 +107,16 @@ export function Marginalia() {
   useEffect(
     () =>
       film.onAfterFrame((f) => {
+        // margin notes wait for the chapter title / sigil to finish (hush.ts)
+        // and yield to a statement, the louder voice (hush.ts voices)
+        const quiet = (1 - hush(f.t)) * (1 - voices.statement)
+        let loudest = 0
         MARGINALIA.forEach((m, i) => {
           const el = els.current[i]
           if (!el) return
           const u = f.t - sceneRange(m.scene).start
-          const o = u < m.from - 0.1 || u > m.to + 0.1 ? 0 : fade(u, m.from, m.to)
+          const o = u < m.from - 0.1 || u > m.to + 0.1 ? 0 : fade(u, m.from, m.to) * quiet
+          loudest = Math.max(loudest, o)
           if (Math.abs((last.current[i] ?? -1) - o) < 0.003) return
           last.current[i] = o
           el.style.opacity = o.toFixed(3)
@@ -113,6 +124,8 @@ export function Marginalia() {
           // the note "writes" in: a clip that opens left → right
           el.style.clipPath = `inset(-20% ${((1 - clamp(o * 1.6)) * 100).toFixed(1)}% -20% 0)`
         })
+        // the ruler yields to a margin note too
+        voices.margin = loudest
       }),
     [],
   )

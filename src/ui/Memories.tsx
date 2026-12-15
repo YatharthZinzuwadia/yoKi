@@ -13,6 +13,7 @@ import { holdScroll } from '../engine/scroll'
 import { audio } from '../audio/engine'
 import { sound } from './kit'
 import { usePage } from './pages/router'
+import { hush } from './hush'
 
 /** Pixels below the anchor where the ring sits (anchors mark the top edge of a frame). */
 const DROP = 46
@@ -29,6 +30,8 @@ export function Memories() {
     () =>
       film.onAfterFrame((f) => {
         const pageOpen = !!usePage.getState().page
+        // rings stay away while a chapter title or sigil owns the frame (hush.ts)
+        const quiet = hush(f.t) < 0.5
         MEMORIES.forEach((m, i) => {
           const el = els.current[i]
           if (!el) return
@@ -36,7 +39,7 @@ export function Memories() {
           const a = anchors.get(m.anchor)
           const s = !pageOpen && f.t >= r.start && f.t <= r.end && a ? project(a, pos.current) : null
           const W = window.innerWidth, H = window.innerHeight
-          const on = !!s && s.x > W * 0.08 && s.x < W * 0.92 && s.y > H * 0.08 && s.y < H * 0.85
+          const on = quiet && !!s && s.x > W * 0.08 && s.x < W * 0.92 && s.y > H * 0.08 && s.y < H * 0.85
           el.classList.toggle('is-on', on)
           if (on && s) el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${(s.y + DROP).toFixed(1)}px, 0)`
         })

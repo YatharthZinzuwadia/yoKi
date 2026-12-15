@@ -26,11 +26,13 @@ export interface MarginNote {
 }
 // at most one short note per scene (docs/11-voice.md)
 export const MARGINALIA: MarginNote[] = [
-  { scene: 'p1.ghodiyu', from: 4.0, to: 4.95, text: 'mom wiped her cheeks before every photo. I learned to smile from her.', x: 66, y: 74, rot: -2 },
+  // 2026-12-15: each note now has the frame to itself (it used to share it with a statement)
+  { scene: 'p1.ghodiyu', from: 4.3, to: 5.25, text: 'mom wiped her cheeks before every photo. I learned to smile from her.', x: 66, y: 74, rot: -2 },
   { scene: 'p1.frame', from: 1.0, to: 2.3, text: 'chin up. hands in pockets. don’t blink.', x: 66, y: 70, rot: 2.5 },
   { scene: 'p1.gallery', from: 1.2, to: 2.6, text: 'every flash felt like being loved. I learned to earn it.', x: 68, y: 76, rot: 2 },
   // the seed of the hunger that drives the rest of the film (money, then power)
-  { scene: 'p1.house', from: 2.3, to: 3.3, text: 'money was the third voice in every argument. I swore it would never speak for us again.', x: 64, y: 72, rot: 1.5 },
+  // before the argument, not under its subtitles (it foreshadows the shouting)
+  { scene: 'p1.house', from: 0.2, to: 1.2, text: 'money was the third voice in every argument. I swore it would never speak for us again.', x: 64, y: 72, rot: 1.5 },
   { scene: 'p1.name', from: 0.6, to: 1.9, text: 'the first thing I owned that nobody gave me.', x: 64, y: 20, rot: 2 },
 ]
 

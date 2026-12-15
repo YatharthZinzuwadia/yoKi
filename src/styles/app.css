@@ -91,6 +91,9 @@ html.has-kada :is(input:not([type='range'], [type='checkbox'], [type='radio'], [
 .loader {
   position: fixed; inset: 0; z-index: 50;
   display: grid; place-items: center;
+  /* the sigil centres in the space ABOVE the prompt stack (three lines at the bottom), so the two
+     never crowd each other on short windows (tools/qa/hud-audit.mjs checks the start screen) */
+  padding-bottom: clamp(110px, 19svh, 190px);
   background: var(--ink);
   transition: opacity 1.4s var(--ease), background-color 1.2s var(--ease);
   outline: none;
@@ -101,14 +104,18 @@ html.has-kada :is(input:not([type='range'], [type='checkbox'], [type='radio'], [
   transition: transform 1.6s cubic-bezier(0.7, 0, 0.2, 1), opacity 1.2s var(--ease), filter 1.4s var(--ease);
 }
 .loader-sigil { width: min(36svh, 48vw); height: auto; overflow: visible; }
+/* short windows: a smaller bust, so bust + name + prompt all fit with air between them */
+@media (max-height: 700px) { .loader-sigil { width: min(30svh, 48vw); } }
 .loader-word { width: min(14svh, 26vw); height: auto; overflow: visible; }
 .loader-prompt {
   position: absolute; left: 0; right: 0; bottom: clamp(28px, 7svh, 72px);
-  display: grid; justify-items: center; gap: 10px;
+  display: grid; justify-items: center; gap: 8px; padding: 0 var(--gutter); text-align: center;
   font-size: 12px; letter-spacing: 0.12em; text-transform: lowercase; color: var(--bone);
   opacity: 0; transform: translateY(6px); transition: opacity 1s var(--ease), transform 1s var(--ease);
 }
-.loader-prompt small { font-size: 10px; letter-spacing: 0.14em; color: var(--ash); }
+.loader-prompt small { font-size: 10px; letter-spacing: 0.14em; color: var(--ash); text-wrap: balance; }
+/* the prompt line stands a step apart from the two notes under it */
+.loader-prompt span { margin-bottom: 6px; }
 /* progress (2026-12-14 v2): number · hairline · what is happening, centred where the prompt will
    appear, so loading hands over to "click anywhere" in the same place (crossfade). Columns 1fr auto
    1fr keep the line dead centre whatever the status says. */
@@ -172,7 +179,8 @@ html.has-kada :is(input:not([type='range'], [type='checkbox'], [type='radio'], [
   text-shadow: 0 1px 24px rgba(var(--shade), 0.7), 0 0 2px rgba(var(--shade), 0.85);
   opacity: 0; visibility: hidden; will-change: opacity, transform, filter;
 }
-.statement.at-low { bottom: 15svh; }
+/* low lines keep a clear row above the nav pill even on short windows (15svh alone ran into it) */
+.statement.at-low { bottom: max(15svh, calc(var(--edge-y) + 96px)); }
 .statement.at-mid { top: 50%; translate: -50% -50%; font-size: clamp(26px, 3.2vw, 56px); }
 .statement.at-high { top: 13svh; }
 .statement.at-left { left: 8vw; translate: 0 0; top: 40%; text-align: left; max-width: 30ch; }

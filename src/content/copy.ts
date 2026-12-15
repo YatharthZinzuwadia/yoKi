@@ -26,16 +26,17 @@ export interface Statement {
 export const STATEMENTS: Statement[] = [
   // 01 THE NAME
   {
+    // starts after the chapter title has had the frame (ui/hush.ts quiets everything under it)
     scene: "p1.ghodiyu",
-    from: 0.45,
-    to: 1.4,
+    from: 1.18,
+    to: 1.82,
     text: "Before I had a name, the light already knew my face.",
   },
   // the family's Gujarati, confirmed by the creator (2026-12-10)
   {
     scene: "p1.ghodiyu",
-    from: 1.6,
-    to: 2.3,
+    from: 1.9,
+    to: 2.45,
     text: "કેવો રૂપાળો છે!",
     tr: "how handsome he is!",
     script: "gujarati",
@@ -334,26 +335,11 @@ export interface Annotation {
   counter?: { from: number; to: number; decimals?: number; suffix?: string };
 }
 
-export const ANNOTATIONS: Annotation[] = [
-  // Chapter 01 keeps only two quiet context cards (creator, 2026-12-09: no callouts, labels,
-  // counters or graphs — the images and the few statements carry the meaning)
-  {
-    scene: "p1.ghodiyu",
-    from: 0.25,
-    to: 1.5,
-    anchor: "screen.context",
-    text: "I · the first throne",
-    sub: "a house of five",
-  },
-  {
-    scene: "p1.house",
-    from: 0.15,
-    to: 1.4,
-    anchor: "screen.context",
-    text: "home · ages 7–12",
-    sub: "two rooms, a corridor, and me in it",
-  },
-];
+// 2026-12-15: the two Chapter 01 context cards ("I · the first throne / a house of five", "home ·
+// ages 7–12") are gone: they sat under the top bar on top of the chapter title and said what the
+// title and the age ruler already say (creator: "overlapping UI… cluttering"). The layer stays
+// for 3D-pinned notes; anything added here must not repeat the ruler or the plate.
+export const ANNOTATIONS: Annotation[] = [];
 
 export interface Threshold {
   scene: string;

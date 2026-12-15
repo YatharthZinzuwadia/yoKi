@@ -221,8 +221,12 @@ export function Loader() {
         <Sigil ref={sig} className="loader-sigil" stroke={2.2} />
         <Wordmark ref={word} className="loader-word" />
       </div>
+      {/* the start screen speaks from ONE place (2026-12-15): the prompt, then the viewing notes,
+          then the content warning, centred under the sigil. The notes used to sit alone in the
+          bottom-left corner, a third cluster competing with the prompt and the doors. */}
       <div className="loader-prompt">
         <span>click anywhere to enter · sound {muted ? 'off' : 'on'}</span>
+        <small>headphones · lights low · ≈ 40 min</small>
         <small>18+ · violence · gore · sexuality · psychosis · death</small>
       </div>
       {/* the start screen's doors (clicks here must not enter the film) */}
@@ -233,11 +237,6 @@ export function Loader() {
           </button>
         ))}
       </nav>
-      <div className="loader-chips" aria-hidden="true">
-        <span>headphones</span>
-        <span>lights low</span>
-        <span>≈ 40 min</span>
-      </div>
       {/* progress: number · a hairline with a travelling glint · what is happening (all written
           by the loop above, never by React renders) */}
       <div className="loader-progress" aria-hidden="true">

@@ -51,52 +51,71 @@
 .kring-in { position: relative; }
 @keyframes kring-spin { to { transform: rotate(360deg); } }
 
-/* ── arrival plate ─────────────────────────────────────────────────────────── */
+/* ── arrival plate ───────────────────────────────────────────────────────────
+   2026-12-15: ONE centred stack (ring · name · subtitle · the Chapter 01 scroll hint), set a
+   little above the optical centre, like Persepolis's room titles. Nothing else shares the frame
+   while it is up (ui/hush.ts quiets the other layers), and it sits clear of the top bar and the
+   bottom nav at every size (tools/qa/hud-audit.mjs checks seven sizes). */
 .plate {
-  position: fixed; z-index: 14; left: var(--gutter); top: clamp(80px, 13svh, 140px);
-  display: grid; grid-template-columns: auto 1fr; align-items: start; gap: clamp(14px, 1.6vw, 26px);
-  max-width: min(82vw, 1100px); pointer-events: none; color: var(--bone);
+  position: fixed; z-index: 14; inset: 0;
+  display: grid; place-content: center; justify-items: center; align-content: center;
+  /* clear of the top bar (wordmark / menu) and the nav hairline at the bottom */
+  padding: calc(var(--edge-y) + 64px) var(--gutter) calc(var(--edge-y) + 72px);
+  /* a touch above the middle: the eye's centre sits higher than the frame's */
+  translate: 0 -3svh;
+  text-align: center; pointer-events: none; color: var(--bone);
   /* a filter, not text-shadow: the word masks would clip a text-shadow into boxes */
   filter: drop-shadow(0 2px 18px rgba(var(--shade), 0.55));
   visibility: hidden; opacity: 0;
   transition: opacity 0.6s var(--ease-io), visibility 0s linear 0.6s;
 }
 .plate.is-in { visibility: visible; opacity: 1; transition: opacity 0.3s var(--ease-io); }
+/* a soft pool of shade behind the stack: the title lands over whatever the scene shows (Chapter
+   01 opens on the lit TV), so the subtitle needs a calm patch to read. Eased stops (no visible
+   edge), static, fades with the plate: one composited layer, no per-frame cost. */
+.plate::before {
+  content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1100px, 120vw); height: min(640px, 90svh);
+  translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--shade), 0.5) 0%, rgba(var(--shade), 0.42) 30%, rgba(var(--shade), 0.24) 58%, rgba(var(--shade), 0.08) 82%, rgba(var(--shade), 0) 100%);
+}
+/* on paper the shade would read as a smudge: a pale pool instead */
+.plate.is-ink::before { background: radial-gradient(closest-side, rgba(255, 250, 238, 0.55) 0%, rgba(255, 250, 238, 0.3) 50%, rgba(255, 250, 238, 0) 100%); }
 .plate:not(.is-in) .kring-line { stroke-dashoffset: 1; }
-.plate-ring { margin-top: 0.4svh; color: var(--bone); }
+/* ring → name is the tight pair; name → subtitle tighter still; the hint stands apart */
+.plate-ring { margin-bottom: clamp(14px, 2.6svh, 28px); color: var(--bone); }
 .plate-num, .teaser-num, .chapter-num, .map-num {
   font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: 0.02em;
   font-variation-settings: 'opsz' 72, 'SOFT' 50;
 }
-.plate-text { display: grid; gap: 10px; }
-.plate-eyebrow {
-  font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ember);
-  opacity: 0; transform: translateY(6px); transition: opacity 0.6s var(--ease-io), transform 0.6s var(--ease-io);
-}
-.plate.is-in .plate-eyebrow { opacity: 1; transform: none; transition-delay: 0.15s; }
+.plate .plate-num { font-size: 20px; }
 .plate-title {
   margin: 0; font-family: var(--serif); font-weight: 300; font-style: normal;
   font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1;
-  font-size: min(13svh, max(44px, calc(8px + 6.6vw))); line-height: 0.92; letter-spacing: -0.035em;
-  max-width: 13ch; text-wrap: balance;
+  /* capped by height too, so a short window never pushes the stack into the chrome */
+  font-size: min(14svh, max(40px, calc(8px + 6.4vw))); line-height: 0.95; letter-spacing: -0.035em;
+  max-width: 12ch; text-wrap: balance;
 }
 .plate-sub {
-  margin: 4px 0 0; font-family: var(--serif); font-style: italic; font-weight: 340;
-  font-size: clamp(17px, 1.5vw, 26px); color: rgba(237, 230, 214, 0.82);
+  margin: clamp(10px, 1.6svh, 18px) 0 0; font-family: var(--serif); font-style: italic; font-weight: 340;
+  font-size: clamp(16px, 1.5vw, 26px); color: rgba(237, 230, 214, 0.94);
 }
 .plate-hint {
-  grid-column: 2; display: inline-flex; align-items: center; gap: 12px; margin-top: 3svh;
-  font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(237, 230, 214, 0.7);
+  display: inline-grid; justify-items: center; gap: 10px; margin-top: clamp(22px, 5svh, 56px);
+  font-size: 10px; letter-spacing: 0.24em; text-transform: lowercase; color: rgba(237, 230, 214, 0.62);
   opacity: 0; transition: opacity 0.6s var(--ease-io);
 }
 .plate.is-in .plate-hint { opacity: 1; transition-delay: 1.6s; }
-.plate-hint i { position: relative; width: 1px; height: 34px; background: rgba(237, 230, 214, 0.18); overflow: hidden; }
+.plate-hint i { position: relative; width: 1px; height: 30px; background: rgba(237, 230, 214, 0.18); overflow: hidden; }
 .plate-hint i::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--bone); animation: hint-drop 1.4s var(--ease-io) infinite; }
 @keyframes hint-drop { to { top: 100%; } }
+/* short windows (a split screen, a landscape phone): the hint goes, the ring shrinks */
+@media (max-height: 560px) {
+  .plate-hint { display: none; }
+  .plate-ring { margin-bottom: 10px; }
+}
 /* chapters that open on bright paper: graphite instead of bone */
 .plate.is-ink { color: #24232a; filter: drop-shadow(0 0 16px rgba(255, 250, 238, 0.75)); }
 .plate.is-ink .plate-ring, .plate.is-ink .plate-sub, .plate.is-ink .plate-hint { color: #34333a; }
-.plate.is-ink .plate-eyebrow { color: #8a4b1c; }
 .plate.is-ink .plate-hint i::after { background: #24232a; }
 
 /* ── next-chapter teaser ───────────────────────────────────────────────────── */
@@ -243,12 +262,7 @@ html.menu-open .statements, html.menu-open .annotations, html.menu-open .margina
 .loader-doors button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ember); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.6s var(--ease-glide); }
 .loader-doors button:hover { color: var(--bone); }
 .loader-doors button:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
-.loader-chips { position: absolute; left: var(--gutter); bottom: clamp(16px, 3svh, 32px); display: flex; gap: 8px; transition: opacity 0.8s var(--ease-io); }
-/* the viewing notes: plain words with mid-dots, no outlined badges (less chrome on the first screen) */
-.loader-chips { gap: 0; }
-.loader-chips span { font-size: 10px; letter-spacing: 0.16em; text-transform: lowercase; color: var(--ash); }
-.loader-chips span + span::before { content: '·'; margin: 0 0.9em; opacity: 0.6; }
-.loader.is-entering .loader-doors, .loader.is-entering .loader-chips { opacity: 0; pointer-events: none; }
+.loader.is-entering .loader-doors { opacity: 0; pointer-events: none; }
 
 /* ── page sheet ────────────────────────────────────────────────────────────── */
 .sheet { position: fixed; inset: 0; z-index: 55; }
@@ -592,9 +606,6 @@ kbd { font: 11px var(--mono); }
   .keys { grid-template-columns: 1fr; }
   html.menu-open .stage { transform: scale(0.96); }
   .set-row { grid-template-columns: 1fr; gap: 12px; }
-  .loader-chips { display: none; }
-  .plate { grid-template-columns: 1fr; }
-  .plate-hint { grid-column: 1; }
 }
 
 /* ── reduced motion: fades instead of travel, no idle loops ────────────────── */
